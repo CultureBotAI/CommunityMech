@@ -124,7 +124,7 @@ def test_the_gated_modules_survive_an_unavailable_ontology(tmp_path):
     # Prove the simulation took before trusting anything it produces. If OAK
     # still finds a database here, every assertion below would pass for the
     # ordinary reason and certify nothing -- a false green of exactly the kind
-    # CLAUDE.md's first mutation rule is about.
+    # the first rule in docs/agents/gate-mutation-testing.md is about.
     armed = subprocess.run(
         [
             sys.executable,

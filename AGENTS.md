@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 This file is read by Codex and Antigravity directly and by Claude Code through
-the `CLAUDE.md` symlink; keep it the only instruction file. Project skills live
-in `.claude/skills/` and are exposed at `.agents/skills/` for Codex and Antigravity.
+the `CLAUDE.md` symlink; keep it the only root instruction file. Project skills
+live in `.claude/skills/` and are exposed at `.agents/skills/` for Codex and Antigravity.
 
 ## Project model
 
@@ -61,9 +61,9 @@ delete them.
 ## Environment
 
 - Maintained development and CI runtime: Python 3.13; package metadata floor: Python 3.10+.
-  CI runs each test tier on that one version (`.python-version`); the
-  `requires-python` floor is not a promise of a CI matrix. Add another CI
-  version only for a documented dependency or consumer requirement.
+  CI runs each test tier on that one version (`.python-version` locally; workflows
+  pin 3.13); the `requires-python` floor is not a promise of a CI matrix. Add
+  another CI version only for a documented dependency or consumer requirement.
 - Use `uv` (do not add `requirements.txt`) and `just`; install development
   dependencies with `just install`. Black and Ruff, line length 100; mypy over `src/`.
 - `just gen-qc-dashboard`, `just knowledge-gap-scan`, `just gen-discussions-data`,
@@ -124,10 +124,12 @@ corpus has a known evidence-repair backlog (#417). It is not a CI gate.
 
 ## Editing a community or taxon record
 
-Skills: [curate-yaml-record](.claude/skills/curate-yaml-record/SKILL.md) audits
-or improves one named record (read-only for review requests);
-[review-yaml-category](.claude/skills/review-yaml-category/SKILL.md) audits a
-category, including member selection and lump/split boundaries, without edits.
+Use [curate-yaml-record](.claude/skills/curate-yaml-record/SKILL.md) when the
+request is to audit or improve one named community, isolate, or reusable taxon
+record; it is read-only for review requests. Use
+[review-yaml-category](.claude/skills/review-yaml-category/SKILL.md) when the
+request is to audit a coherent community, isolate, or reusable taxon category
+without editing records, including member selection and lump/split boundaries.
 Before record or category reviews, read [docs/record-reviews.md](docs/record-reviews.md).
 
 1. Read the target, schema, and strong neighboring records.
@@ -149,11 +151,12 @@ into YAML. Record LLM assistance in the new history entry.
 ## Validation and generated outputs
 
 Common: `just test`, `just lint`, `just validate FILE`, `just validate-strict FILE`,
-`just validate-terms FILE`, `just validate-references-explained FILE`, `just qc`,
+`just validate-gtdb FILE`, `just validate-gtdb-domain FILE`, `just validate-terms FILE`,
+`just validate-references-explained FILE`, `just validate-history PATH`, `just qc`,
 `just gen-python`, `just gen-html`, and `just check-docs-current` (the drift
-gate after community or template edits). GTDB, history and corpus validators,
-KGX, browser and UMAP outputs, deep-research ranking and dry runs, and a
-focused-test example: [docs/agents/commands.md](docs/agents/commands.md).
+gate after community or template edits). Corpus validators, KGX, browser and
+UMAP outputs, deep-research ranking and dry runs, and a focused-test example:
+[docs/agents/commands.md](docs/agents/commands.md).
 
 `just qc` runs lint, pytest, schema validation, closed-schema/cross-field checks,
 GTDB checks, scalar checks, and ontology-term checks. Evidence/reference checking

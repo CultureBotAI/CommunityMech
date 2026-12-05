@@ -37,10 +37,6 @@ Use a focused test during development:
 uv run pytest tests/test_datamodel.py::test_name -v
 ```
 
-`just qc` runs lint, pytest, schema validation, closed-schema/cross-field checks,
-GTDB checks, scalar checks, and ontology-term checks. Evidence/reference checking
-is deliberately outside it.
-
 ## Generated outputs
 
 ```bash
@@ -53,10 +49,7 @@ just kgx-validate
 ```
 
 - `just gen-html` renders the committed `docs/` site.
-- `just check-docs-current` is the drift gate after community or template edits.
 - `just gen-umap` needs a large local embedding artifact that is absent in CI.
-- `just kgx-export` uses the custom Python emitter under
-  `src/communitymech/export/`; it is not a Koza transform.
 
 ## Deep research
 
@@ -67,9 +60,7 @@ just deep-research-providers
 just deep-research-provider claude_code ecological_mechanism
 ```
 
-Commands that invoke `deep-research-client` or Edison require Python 3.12+, an
-available provider, and appropriate authorization. They can incur cost. Use a
-dry run before an authorized call:
+Dry run (the authorization, cost, and Python rules are in the root `AGENTS.md`):
 
 ```bash
 just research-community claude_code CommunityMech:000164 --dry-run
