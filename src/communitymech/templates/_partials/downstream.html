@@ -1,0 +1,32 @@
+<section aria-labelledby="downstream-heading">
+  <h3 id="downstream-heading">Downstream interaction graph</h3>
+  <p>Each arrow points from an interaction to its recorded downstream target. The interaction descriptions below give the evidence.</p>
+  <div role="region" tabindex="0" aria-label="Scrollable downstream interaction graph" style="overflow-x:auto">
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="downstream-title downstream-desc"
+         viewBox="0 0 760 {{ downstream.height }}" style="display:block;width:100%;min-width:38rem;max-width:58rem;height:auto">
+      <title id="downstream-title">Downstream interactions in {{ community.name }}</title>
+      <desc id="downstream-desc">{{ downstream.edges|length }} directed links. Sources are on the left and targets on the right.</desc>
+      <defs><marker id="downstream-arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto"><path d="M0 0 10 4 0 8Z" fill="currentColor"/></marker></defs>
+      <g font-family="system-ui, sans-serif" font-size="14" fill="currentColor">
+        <text x="18" y="25" font-weight="bold">Source interaction</text>
+        <text x="478" y="25" font-weight="bold">Downstream interaction</text>
+        {% for edge in downstream.edges %}
+        <path class="downstream-edge" data-source="{{ edge.source }}" data-target="{{ edge.target }}"
+              d="M300 {{ edge.y1 }} C375 {{ edge.y1 }} 385 {{ edge.y2 }} 459 {{ edge.y2 }}"
+              fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#downstream-arrow)">
+          <title>{{ edge.source }} → {{ edge.target }}</title>
+        </path>
+        {% endfor %}
+        {% for column in downstream.columns %}
+          {% set x = 4 if loop.first else 460 %}
+          {% for node in column %}
+          <g class="downstream-node">
+            <rect x="{{ x }}" y="{{ node.y }}" width="296" height="{{ node.height }}" rx="5" stroke="currentColor" fill="none"/>
+            <text x="{{ x + 12 }}" y="{{ node.y + 22 }}">{% for line in node.lines %}<tspan x="{{ x + 12 }}" dy="{{ 0 if loop.first else 18 }}">{{ line }}</tspan>{% endfor %}</text>
+          </g>
+          {% endfor %}
+        {% endfor %}
+      </g>
+    </svg>
+  </div>
+</section>

@@ -15,6 +15,7 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from communitymech.downstream_diagram import downstream_diagram
 from communitymech.paths import DOCS, record_files
 
 
@@ -100,6 +101,7 @@ class CommunityRenderer:
         # Render
         html = template.render(
             community=community,
+            downstream=downstream_diagram(community),
             source_file=yaml_path.name,
             related_pages=self._related_pages(community),
         )
