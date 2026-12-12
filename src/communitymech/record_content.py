@@ -7,9 +7,27 @@ from jinja2 import Environment
 from communitymech.claw_facets.facets import STATES, Facets, verify
 
 SECTIONS = (
-    ("datasets", "Data", "Associated datasets", "associated_datasets", ("title", "accession")),
-    ("resources", "Res", "External resources", "external_resources", ("name", "resource_id")),
-    ("related", "Rel", "Related communities", "related_communities", ("identifier",)),
+    (
+        "datasets",
+        "Data",
+        "Associated datasets",
+        "associated_datasets",
+        ("title", "accession", "description", "dataset_type", "repository", "url"),
+    ),
+    (
+        "resources",
+        "Res",
+        "External resources",
+        "external_resources",
+        ("name", "resource_id", "description", "repository", "url", "evidence"),
+    ),
+    (
+        "related",
+        "Rel",
+        "Related communities",
+        "related_communities",
+        ("identifier", "relation", "basis", "description", "evidence"),
+    ),
 )
 PROFILE = {
     "version": 1,
@@ -20,22 +38,14 @@ PROFILE = {
 FACETS = Facets(PROFILE)
 
 
-def content_vector(record: dict) -> str:
-    """Assess populated metadata entries in the full YAML used to render the card's detail page."""
-    return "".join(
-        (
-            "+"
-            if any(
-                value is not None and str(value).strip()
-                for row in record.get(section) or []
-                if isinstance(row, dict)
-                for field in fields
-                for value in [row.get(field)]
-            )
-            else "-"
-        )
-        for _, _, _, section, fields in SECTIONS
-    )
+def _has_value(value: object) -> bool:
+    if isinstance(value, dict):
+        return any(_has_value(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_value(item) for item in value)
+    if isinstance(value, str):
+        return bool(value.strip())
+    return value is not None
 
 
 def populated_sections(record: dict) -> dict:
@@ -44,11 +54,15 @@ def populated_sections(record: dict) -> dict:
         section: [
             row
             for row in record.get(section) or []
-            if isinstance(row, dict)
-            and any(value is not None and str(value).strip() for value in row.values())
+            if isinstance(row, dict) and any(_has_value(row.get(field)) for field in fields)
         ]
-        for _, _, _, section, _ in SECTIONS
+        for _, _, _, section, fields in SECTIONS
     }
+
+
+def content_vector(record: dict) -> str:
+    """Assess the same ordered metadata sections the detail page renders."""
+    return "".join("+" if rows else "-" for rows in populated_sections(record).values())
 
 
 def configure_browser(env: Environment) -> None:

@@ -173,6 +173,13 @@ def browser_check(url, vectors):
             "selected content filters are unavailable"
         )
         expect(broken.locator(".community-card:not(.hidden)")).to_have_count(0)
+        remove = broken.get_by_role("button", name="Remove External resources: Recorded")
+        remove.focus()
+        remove.press("Enter")
+        expect(broken.locator("#search")).to_be_focused()
+        expect(broken).to_have_url(url + "?ref=reader&content-layout=cards")
+        expect(broken.locator(".community-card:not(.hidden)")).to_have_count(len(vectors))
+        broken.goto(url + "?ref=reader&content-layout=cards&content-resources=present")
         broken.locator("#reset-all").click()
         expect(broken).to_have_url(url + "?ref=reader&content-layout=cards")
         expect(broken.locator(".community-card:not(.hidden)")).to_have_count(len(vectors))

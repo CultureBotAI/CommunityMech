@@ -45,12 +45,32 @@ def test_documented_sections_match_detail_cards_and_counts(tmp_path, monkeypatch
             },
             "+++",
         ),
+        "containers": (
+            {
+                "associated_datasets": [{"accession": {}, "description": [[], {"nested": " "}]}],
+                "external_resources": [{"resource_id": [], "evidence": [{}, []]}],
+                "related_communities": [{"identifier": [{}]}],
+            },
+            "---",
+        ),
+        "notes": (
+            {
+                "associated_datasets": [{"description": "Dataset note"}],
+                "external_resources": [{"description": "Resource note"}],
+                "related_communities": [{"description": "Relationship note"}],
+            },
+            "+++",
+        ),
     }
     paths = []
     for key, (fields, vector) in fixtures.items():
         source = tmp_path / (key + ".yaml")
         source.write_text(yaml.safe_dump({"id": key, "name": key, **fields}))
         detail = renderer.render_community(source)
+        if key == "notes":
+            assert all(
+                note in detail for note in ("Dataset note", "Resource note", "Relationship note")
+            )
         assert content_vector(fields) == vector
         for marker, code in zip(
             (

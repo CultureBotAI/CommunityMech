@@ -1123,8 +1123,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                 remove.onclick = () => {
                     select.value = '';
                     select.dispatchEvent(new Event('change'));
-                    if (select.getClientRects().length) select.focus();
-                    else document.querySelector('.filter-sidebar-toggle')?.focus();
+                    const toggle = document.querySelector('.filter-sidebar-toggle');
+                    const target = [select, toggle, document.getElementById('search')]
+                        .find(control => control && control.getClientRects().length);
+                    target?.focus();
                 };
                 tag.append(remove);
                 tagsContainer.append(tag);
