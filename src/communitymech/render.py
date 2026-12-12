@@ -17,6 +17,12 @@ from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
 from communitymech.paths import DOCS, record_files
+from communitymech.record_content import (
+    FACETS,
+    configure_browser,
+    content_vector,
+    populated_sections,
+)
 
 
 @lru_cache(maxsize=1)
@@ -75,6 +81,7 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        configure_browser(self.env)
 
     def render_community(
         self,
@@ -94,6 +101,7 @@ class CommunityRenderer:
         # Load community data
         with open(yaml_path) as f:
             community = yaml.safe_load(f)
+        community.update(populated_sections(community))
 
         # Load template
         template = self.env.get_template("community.html")
@@ -199,6 +207,7 @@ class CommunityRenderer:
                 communities.append(
                     {
                         "id": yaml_file.stem,
+                        "content_vector": content_vector(data),
                         "name": data.get("name", ""),
                         "description": data.get("description", ""),
                         "ecological_state": data.get("ecological_state", ""),
@@ -214,7 +223,10 @@ class CommunityRenderer:
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
         browser_template = self.env.get_template("index.html")
-        browser_html = browser_template.render(communities=communities)
+        browser_html = browser_template.render(
+            communities=communities,
+            content_counts=FACETS.counts(row["content_vector"] for row in communities),
+        )
 
         browser_path = output_dir.parent / "browser.html"  # docs/browser.html
         browser_path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,7 +250,13 @@ class CommunityRenderer:
 
         print(f"  ✓ Generated landing at {index_path}")
 
-        self._generate_downloads(communities, output_dir.parent)
+        self._generate_downloads(
+            [
+                {key: value for key, value in row.items() if key != "content_vector"}
+                for row in communities
+            ],
+            output_dir.parent,
+        )
         self._generate_schema_and_404(len(communities), output_dir.parent)
         self._generate_embedding_maps(yaml_files, output_dir)
 
