@@ -17,6 +17,7 @@ from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
 from communitymech.paths import DOCS, record_files
+from communitymech.record_content import FACETS, configure_browser, content_vector
 
 
 @lru_cache(maxsize=1)
@@ -75,6 +76,7 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        configure_browser(self.env)
 
     def render_community(
         self,
@@ -184,9 +186,11 @@ class CommunityRenderer:
     ) -> None:
         """Generate index.html listing all communities."""
         communities = []
+        content_vectors = {}
         for yaml_file in yaml_files:
             with open(yaml_file) as f:
                 data = yaml.safe_load(f)
+                content_vectors[yaml_file.stem] = content_vector(data)
 
                 # Compute member count from taxonomy
                 member_count = len(data.get("taxonomy", []))
@@ -214,7 +218,11 @@ class CommunityRenderer:
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
         browser_template = self.env.get_template("index.html")
-        browser_html = browser_template.render(communities=communities)
+        browser_html = browser_template.render(
+            communities=communities,
+            content_vectors=content_vectors,
+            content_counts=FACETS.counts(content_vectors.values()),
+        )
 
         browser_path = output_dir.parent / "browser.html"  # docs/browser.html
         browser_path.parent.mkdir(parents=True, exist_ok=True)

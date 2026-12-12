@@ -508,6 +508,13 @@
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent, #2563eb); outline-offset: 3px; }
 </style>
     {% include "_facet_sidebar.html" %}
+    <style>
+        {{ content_css|safe }}
+        .mech-content-filters { margin: 1rem 0; border: 1px solid var(--border); border-radius: 6px; }
+        .mech-content-filters select { background: var(--surface); color: var(--text); }
+        .mech-content-legend { margin: .75rem 0; font-size: .85rem; color: var(--text); }
+        .community-card .mech-content-strip { margin-bottom: .6rem; }
+    </style>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to communities</a>
@@ -559,6 +566,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                 </div>
 
                 <!-- Category facet -->
+                <div id="content-filters" hidden>
+                    {% if content_counts is defined %}{{ content_facets.controls(content_counts)|safe }}{% endif %}
+                </div>
                 <div class="facet-section">
                     <h2 class="facet-heading"><button type="button" class="facet-header" onclick="toggleFacet('category-facet')" aria-controls="category-facet" aria-expanded="true">
                         <span>Category</span>
@@ -639,11 +649,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                     <a href="sequence_map.html">ESM-2 Sequence Map →</a>
                 </div>
 
+                {{ content_facets.legend()|safe }}
                 <div class="community-grid" id="community-grid">
                     {% for community in communities %}
                     <a href="communities/{{ community.id }}.html"
                        class="community-card"
                        data-id="{{ community.id }}"
+                       data-content-vector="{{ content_vectors[community.id] }}"
                        data-name="{{ community.name|lower }}"
                        data-description="{{ community.description|lower }}"
                        data-category="{{ community.community_category }}"
@@ -654,6 +666,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                        data-member-count="{{ community.member_count }}">
                         <h2>{{ community.name }}</h2>
                         <p class="description">{{ community.description }}</p>
+                        {{ content_facets.strip(content_vectors[community.id])|safe }}
                         <div class="card-footer">
                             <div class="card-footer-left">
                                 <span class="badge badge-member-count" title="Number of member taxa">
@@ -681,8 +694,15 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
         </div>
     </footer>
 
+    <script>{{ content_js|safe }}</script>
     <script>
-        // ===== FILTERING SYSTEM =====
+        const contentFacets = MechContentFacets.create({{ content_profile|tojson }});
+        const contentStates = {{ content_states|tojson }};
+        const contentControls = Array.from(document.querySelectorAll('[data-content-filter]'));
+        document.getElementById('content-filters').hidden = false;
+        const contentSelection = () => Object.fromEntries(contentControls.map(
+            select => [select.dataset.contentFilter, select.value]
+        ));
 
         // Filter state
         const filterState = {
@@ -696,6 +716,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 
             hasActiveFilters() {
                 return this.searchTerm ||
+                       contentControls.some(select => select.value) ||
                        this.categories.size > 0 ||
                        this.ecologicalStates.size > 0 ||
                        this.metals.size > 0 ||
@@ -711,6 +732,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                 this.metals.clear();
                 this.rareEarthElements.clear();
                 this.metalRelevance.clear();
+                contentControls.forEach(select => { select.value = ''; });
             }
         };
 
@@ -901,7 +923,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 
         // Core filtering function
         function applyFilters() {
+            const matchesContent = contentFacets.matching(contentSelection());
             return allCards.filter(card => {
+                if (!matchesContent(card.dataset.contentVector)) return false;
                 // Search filter (multi-field)
                 if (filterState.searchTerm) {
                     const term = filterState.searchTerm.toLowerCase();
@@ -1060,6 +1084,26 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
             }
 
             container.style.display = 'block';
+
+            contentControls.filter(select => select.value).forEach(select => {
+                const tag = document.createElement('div');
+                tag.className = 'filter-tag';
+                const label = select.labels[0].querySelector('span').textContent;
+                const description = label + ': ' + contentStates[select.value];
+                tag.append(document.createTextNode(description));
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'filter-tag-remove';
+                remove.setAttribute('aria-label', 'Remove ' + description);
+                remove.textContent = '✕';
+                remove.onclick = () => {
+                    select.value = '';
+                    select.dispatchEvent(new Event('change'));
+                    select.focus();
+                };
+                tag.append(remove);
+                tagsContainer.append(tag);
+            });
 
             // Add search tag
             if (filterState.searchTerm) {
@@ -1227,6 +1271,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
             setListParam('metals', filterState.metals);
             setListParam('ree', filterState.rareEarthElements);
             setListParam('relevance', filterState.metalRelevance);
+            contentControls.forEach(select => {
+                if (select.value) url.searchParams.set(select.name, select.value);
+                else url.searchParams.delete(select.name);
+            });
             window.history.replaceState({}, '', url.toString());
         }
 
@@ -1333,6 +1381,19 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
         // Initialize facets when page loads
         initializeFacets();
         const initialUrlParams = new URLSearchParams(window.location.search);
+        contentControls.forEach(select => {
+            const value = initialUrlParams.get(select.name);
+            if (Object.hasOwn(contentStates, value)) {
+                if (!Array.from(select.options).some(option => option.value === value)) {
+                    select.add(new Option(contentStates[value] + ' (0)', value));
+                }
+                select.value = value;
+            }
+            select.addEventListener('change', () => {
+                syncUrlQuery();
+                updateFiltering();
+            });
+        });
         const initialQuery = initialUrlParams.get('q');
         if (initialQuery) {
             document.getElementById('search').value = initialQuery;

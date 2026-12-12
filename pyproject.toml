@@ -98,7 +98,7 @@ where = ["src"]
 # go and ~3 real errors appear behind them, which is the point - and the
 # overrides below take it to 106 with import-untyped at zero.
 [tool.setuptools.package-data]
-communitymech = ["py.typed", "culturemech-record-links.json"]
+communitymech = ["py.typed", "culturemech-record-links.json", "claw_facets/*"]
 
 [tool.black]
 line-length = 100
@@ -112,6 +112,7 @@ target-version = ["py310", "py311", "py312"]
 # directory form is excluded, the explicit form was not (#412 review).
 force-exclude = '''
 /scripts/record_review\.py$
+|/src/communitymech/claw_facets/facets\.py$
 |/tests/test_record_review_contract\.py$
 |/tests/test_id_label_(empty_adapter|unknown_prefix|plausibility)\.py$
 |/scripts/(check_vendored_sync|validate_id_label_correspondence|chem_formula|auto_merge_ready_prs|verify_merge_integrity)\.py$
@@ -132,6 +133,7 @@ target-version = "py310"
 # restyling (e.g. N802 test_NOT_empty→test_not_empty, E501 wraps) would break that
 # cross-repo pin, so they are excluded from both ruff and black here.
 extend-exclude = [
+    "src/communitymech/claw_facets/facets.py",
     "scripts/record_review.py",
     "tests/test_record_review_contract.py",
     "src/communitymech/datamodel/communitymech.py",
@@ -216,6 +218,11 @@ disallow_untyped_defs = false
 # signal. Excluded for the same reason ruff excludes it.
 exclude = ["src/communitymech/datamodel/communitymech\\.py"]
 
+# The upstream release is hash-verified. Type-check its native consumers here.
+[[tool.mypy.overrides]]
+module = "communitymech.claw_facets.facets"
+ignore_errors = true
+
 # Optional/external modules without bundled type info — silence import-
 # resolution noise. `anthropic` is an opt-in dep (LLM extra);
 # `kg_microbe_browser` lives in a sibling repo. The internal modules
@@ -223,6 +230,7 @@ exclude = ["src/communitymech/datamodel/communitymech\\.py"]
 # reports their import as an untyped follow-import.
 [[tool.mypy.overrides]]
 module = [
+    "playwright.*",  # optional browser acceptance runner
     "anthropic.*",
     # Installed but shipping no py.typed. These are what remained in scripts/
     # once the marker was added to communitymech itself; with both, scripts/ has
