@@ -94,12 +94,35 @@ def browser_check(url, vectors):
                 control.focus()
                 expect(control).to_be_focused()
                 for state, code in (("present", "+"), ("missing", "-")):
+                    count = sum(vector[i] == code for vector in vectors.values())
+                    option = control.locator(f'option[value="{state}"]')
+                    expect(option).to_contain_text(f"({count})")
                     control.select_option(state)
                     check_records({i: code})
                 control.select_option("")
             page.select_option('[data-content-filter="resources"]', "missing")
             page.select_option('[data-content-filter="datasets"]', "present")
             check_records({0: "+", 1: "-"})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            named = page.locator(".community-card:not(.hidden)").first.get_attribute("data-name")
+            page.locator("#search").fill(named)
+            expect(page.locator(".community-card:not(.hidden)").first).to_have_attribute(
+                "data-name", named
+            )
+            page.locator("#search").fill("")
+            check_records({0: "+", 1: "-"})
+            remove = page.get_by_role("button", name="Remove Associated datasets: Recorded")
+            remove.focus()
+            remove.press("Enter")
+            datasets = page.locator('[data-content-filter="datasets"]')
+            expect(datasets).to_be_focused()
+            check_records({1: "-"})
+            if width == 320:
+                page.get_by_role("button", name="Close filters").click()
+                expect(page.locator(".filter-sidebar-toggle")).to_be_focused()
+                expect(page.locator(".filter-tag-remove:visible")).to_have_count(0)
+                open_controls()
+            datasets.select_option("present")
             bookmark = page.url
             page.reload()
             expect(page).to_have_url(bookmark)
@@ -112,11 +135,48 @@ def browser_check(url, vectors):
             expect(page.locator("#results-count")).to_have_text("0")
             page.locator("#reset-all").click()
             check_records({})
+            expect(page).to_have_url(url)
             page.goto(url + "?content-related=unassessed")
             expect(page.locator("#results-count")).to_have_text("0")
             expect(page.locator('[data-content-filter="related"]')).to_have_value("unassessed")
+            open_controls()
+            page.locator("#reset-all").click()
+            expect(
+                page.locator('[name="content-related"] option[value="unassessed"]')
+            ).to_have_count(0)
             assert not errors, errors
             page.close()
+        restricted = browser.new_page()
+        restricted.add_init_script(
+            "history.replaceState = () => { throw new DOMException('History disabled', 'SecurityError'); }"
+        )
+        restricted.goto(url)
+        restricted.locator('[name="content-datasets"]').select_option("present")
+        expect(restricted.locator("#results-count")).to_have_text(
+            str(sum(v[0] == "+" for v in vectors.values()))
+        )
+        expect(restricted).to_have_url(url)
+        restricted.close()
+        broken = browser.new_page()
+
+        def omit_component(route):
+            response = route.fetch()
+            html = response.text()
+            assignment = "globalThis.MechContentFacets = {create};"
+            assert html.count(assignment) == 1
+            route.fulfill(response=response, body=html.replace(assignment, ""))
+
+        broken.route(url + "*", omit_component)
+        broken.goto(url + "?ref=reader&content-layout=cards&content-resources=present")
+        expect(broken.locator("#content-filters")).to_be_hidden()
+        expect(broken.locator("#content-unavailable")).to_contain_text(
+            "selected content filters are unavailable"
+        )
+        expect(broken.locator(".community-card:not(.hidden)")).to_have_count(0)
+        broken.locator("#reset-all").click()
+        expect(broken).to_have_url(url + "?ref=reader&content-layout=cards")
+        expect(broken.locator(".community-card:not(.hidden)")).to_have_count(len(vectors))
+        broken.close()
         offline = browser.new_page(java_script_enabled=False)
         offline.goto(url)
         assert offline.locator(".community-card .mech-content-strip[aria-label]").count() == len(

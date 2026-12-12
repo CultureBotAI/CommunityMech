@@ -17,7 +17,12 @@ from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
 from communitymech.paths import DOCS, record_files
-from communitymech.record_content import FACETS, configure_browser, content_vector
+from communitymech.record_content import (
+    FACETS,
+    configure_browser,
+    content_vector,
+    populated_sections,
+)
 
 
 @lru_cache(maxsize=1)
@@ -96,6 +101,7 @@ class CommunityRenderer:
         # Load community data
         with open(yaml_path) as f:
             community = yaml.safe_load(f)
+        community.update(populated_sections(community))
 
         # Load template
         template = self.env.get_template("community.html")
@@ -186,11 +192,9 @@ class CommunityRenderer:
     ) -> None:
         """Generate index.html listing all communities."""
         communities = []
-        content_vectors = {}
         for yaml_file in yaml_files:
             with open(yaml_file) as f:
                 data = yaml.safe_load(f)
-                content_vectors[yaml_file.stem] = content_vector(data)
 
                 # Compute member count from taxonomy
                 member_count = len(data.get("taxonomy", []))
@@ -203,6 +207,7 @@ class CommunityRenderer:
                 communities.append(
                     {
                         "id": yaml_file.stem,
+                        "content_vector": content_vector(data),
                         "name": data.get("name", ""),
                         "description": data.get("description", ""),
                         "ecological_state": data.get("ecological_state", ""),
@@ -220,8 +225,7 @@ class CommunityRenderer:
         browser_template = self.env.get_template("index.html")
         browser_html = browser_template.render(
             communities=communities,
-            content_vectors=content_vectors,
-            content_counts=FACETS.counts(content_vectors.values()),
+            content_counts=FACETS.counts(row["content_vector"] for row in communities),
         )
 
         browser_path = output_dir.parent / "browser.html"  # docs/browser.html
@@ -246,7 +250,13 @@ class CommunityRenderer:
 
         print(f"  ✓ Generated landing at {index_path}")
 
-        self._generate_downloads(communities, output_dir.parent)
+        self._generate_downloads(
+            [
+                {key: value for key, value in row.items() if key != "content_vector"}
+                for row in communities
+            ],
+            output_dir.parent,
+        )
         self._generate_schema_and_404(len(communities), output_dir.parent)
         self._generate_embedding_maps(yaml_files, output_dir)
 

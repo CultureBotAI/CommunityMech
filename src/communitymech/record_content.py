@@ -26,14 +26,29 @@ def content_vector(record: dict) -> str:
         (
             "+"
             if any(
-                str(row.get(field) or "").strip()
+                value is not None and str(value).strip()
                 for row in record.get(section) or []
+                if isinstance(row, dict)
                 for field in fields
+                for value in [row.get(field)]
             )
             else "-"
         )
         for _, _, _, section, fields in SECTIONS
     )
+
+
+def populated_sections(record: dict) -> dict:
+    """Keep documented metadata, including partial notes, while omitting empty rows."""
+    return {
+        section: [
+            row
+            for row in record.get(section) or []
+            if isinstance(row, dict)
+            and any(value is not None and str(value).strip() for value in row.values())
+        ]
+        for _, _, _, section, _ in SECTIONS
+    }
 
 
 def configure_browser(env: Environment) -> None:

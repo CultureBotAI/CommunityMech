@@ -1,4 +1,9 @@
+import json
+
+import yaml
+
 from communitymech.record_content import FACETS, content_vector
+from communitymech.render import CommunityRenderer
 
 
 def test_record_content_checks_sections_that_will_display():
@@ -15,3 +20,57 @@ def test_record_content_checks_sections_that_will_display():
     assert content_vector(record) == "+--"
     assert FACETS.matching({"datasets": "present", "related": "missing"})(content_vector(record))
     assert not FACETS.matching({"related": "unassessed"})(content_vector(record))
+
+
+def test_documented_sections_match_detail_cards_and_counts(tmp_path, monkeypatch):
+    renderer = CommunityRenderer()
+    renderer._record_stems = {}
+    monkeypatch.setattr(renderer, "_generate_embedding_maps", lambda *_: None)
+    monkeypatch.setattr(renderer, "_generate_schema_and_404", lambda *_: None)
+    fixtures = {
+        "empty": ({}, "---"),
+        "blank": (
+            {
+                "associated_datasets": [{}, {"title": "  "}],
+                "external_resources": [None, {}],
+                "related_communities": [{"identifier": " "}],
+            },
+            "---",
+        ),
+        "named": (
+            {
+                "associated_datasets": [{"accession": "ARCHIVE:17"}],
+                "external_resources": [{"resource_id": 0}],
+                "related_communities": [{"identifier": "example:related"}],
+            },
+            "+++",
+        ),
+    }
+    paths = []
+    for key, (fields, vector) in fixtures.items():
+        source = tmp_path / (key + ".yaml")
+        source.write_text(yaml.safe_dump({"id": key, "name": key, **fields}))
+        detail = renderer.render_community(source)
+        assert content_vector(fields) == vector
+        for marker, code in zip(
+            (
+                "<h2>Associated Datasets</h2>",
+                "<h2>External Resources</h2>",
+                '<section id="related-communities">',
+            ),
+            vector,
+            strict=True,
+        ):
+            assert (marker in detail) == (code == "+")
+        paths.append(source)
+    renderer._generate_index(paths, tmp_path / "docs/communities")
+    html = (tmp_path / "docs/browser.html").read_text()
+    for key, (_, vector) in fixtures.items():
+        card = html.split(f'data-id="{key}"', 1)[1].split("</a>", 1)[0]
+        assert f'data-content-vector="{vector}"' in card
+        assert FACETS.strip(vector) in card
+    assert FACETS.controls(FACETS.counts(row[1] for row in fixtures.values())) in html
+    assert all(
+        "content_vector" not in row
+        for row in json.loads((tmp_path / "docs/communities.json").read_text())
+    )

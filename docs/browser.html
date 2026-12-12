@@ -896,6 +896,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 
             <!-- Right side: Community grid -->
             <div class="content-area">
+                <p id="content-unavailable" role="status" hidden></p>
                 <div class="search-results-count" role="status" aria-live="polite" aria-atomic="true">
                     Showing <span id="results-count">512</span> of 512 communities
                 </div>
@@ -17393,13 +17394,14 @@ The whole syntrophic network is built from gene presence and transcript expressi
 })();
 </script>
     <script>
-        const contentFacets = MechContentFacets.create({"features": [{"key": "datasets", "label": "Associated datasets", "short": "Data"}, {"key": "resources", "label": "External resources", "short": "Res"}, {"key": "related", "label": "Related communities", "short": "Rel"}], "version": 1});
+        const contentProfile = {"features": [{"key": "datasets", "label": "Associated datasets", "short": "Data"}, {"key": "resources", "label": "External resources", "short": "Res"}, {"key": "related", "label": "Related communities", "short": "Rel"}], "version": 1};
+        const contentLabels = new Map(contentProfile.features.map(feature => [feature.key, feature.label]));
         const contentStates = {"inapplicable": "Inapplicable", "missing": "Not recorded", "present": "Recorded", "unassessed": "Not assessed"};
         const contentControls = Array.from(document.querySelectorAll('[data-content-filter]'));
-        document.getElementById('content-filters').hidden = false;
-        const contentSelection = () => Object.fromEntries(contentControls.map(
-            select => [select.dataset.contentFilter, select.value]
-        ));
+        const contentPanel = document.getElementById('content-filters');
+        const selectedContent = new Map();
+        const contentBlocked = () => selectedContent.size > 0 && (!contentFacets ||
+            [...selectedContent.values()].some(state => !Object.hasOwn(contentStates, state)));
 
         // Filter state
         const filterState = {
@@ -17413,7 +17415,7 @@ The whole syntrophic network is built from gene presence and transcript expressi
 
             hasActiveFilters() {
                 return this.searchTerm ||
-                       contentControls.some(select => select.value) ||
+                       selectedContent.size > 0 ||
                        this.categories.size > 0 ||
                        this.ecologicalStates.size > 0 ||
                        this.metals.size > 0 ||
@@ -17429,12 +17431,23 @@ The whole syntrophic network is built from gene presence and transcript expressi
                 this.metals.clear();
                 this.rareEarthElements.clear();
                 this.metalRelevance.clear();
+                selectedContent.clear();
                 contentControls.forEach(select => { select.value = ''; });
             }
         };
 
         // Get all community cards
         const allCards = Array.from(document.querySelectorAll('.community-card'));
+        let contentFacets;
+        let contentCounts;
+        try {
+            const reader = window.MechContentFacets.create(contentProfile);
+            contentCounts = reader.counts(allCards.map(card => card.dataset.contentVector));
+            if (contentControls.length === contentLabels.size &&
+                [...contentLabels.keys()].every(key => contentControls.some(c => c.dataset.contentFilter === key))) {
+                contentFacets = reader;
+            }
+        } catch { /* The static catalogue and its native controls remain usable. */ }
 
         // Initialize facets on page load
         function initializeFacets() {
@@ -17620,9 +17633,10 @@ The whole syntrophic network is built from gene presence and transcript expressi
 
         // Core filtering function
         function applyFilters() {
-            const matchesContent = contentFacets.matching(contentSelection());
+            if (contentBlocked()) return [];
+            const matchesContent = selectedContent.size && contentFacets.matching(Object.fromEntries(selectedContent));
             return allCards.filter(card => {
-                if (!matchesContent(card.dataset.contentVector)) return false;
+                if (matchesContent && !matchesContent(card.dataset.contentVector)) return false;
                 // Search filter (multi-field)
                 if (filterState.searchTerm) {
                     const term = filterState.searchTerm.toLowerCase();
@@ -17681,6 +17695,9 @@ The whole syntrophic network is built from gene presence and transcript expressi
 
         // Update visualization with filtered data
         function updateFiltering() {
+            contentControls.forEach(select => {
+                select.querySelectorAll('option[data-bookmark]:not(:checked)').forEach(option => option.remove());
+            });
             sortCards();
             const filteredCards = applyFilters();
             const filteredIds = new Set(filteredCards.map(card => card.dataset.id));
@@ -17696,6 +17713,12 @@ The whole syntrophic network is built from gene presence and transcript expressi
 
             // Update counts
             document.getElementById('results-count').textContent = filteredCards.length;
+            document.getElementById('results-count').parentElement.hidden = contentBlocked();
+            const note = document.getElementById('content-unavailable');
+            note.hidden = Boolean(contentFacets) && !contentBlocked();
+            note.textContent = contentBlocked()
+                ? 'Results for the selected content filters are unavailable. Reload to retry or clear all filters.'
+                : 'Content filters are unavailable. You can still browse and search.';
             updateFilterCounts(filteredCards);
             updateActiveFiltersSummary();
         }
@@ -17785,8 +17808,9 @@ The whole syntrophic network is built from gene presence and transcript expressi
             contentControls.filter(select => select.value).forEach(select => {
                 const tag = document.createElement('div');
                 tag.className = 'filter-tag';
-                const label = select.labels[0].querySelector('span').textContent;
-                const description = label + ': ' + contentStates[select.value];
+                const label = contentLabels.get(select.dataset.contentFilter);
+                const state = Object.hasOwn(contentStates, select.value) ? contentStates[select.value] : 'Unsupported content state';
+                const description = label + ': ' + state;
                 tag.append(document.createTextNode(description));
                 const remove = document.createElement('button');
                 remove.type = 'button';
@@ -17796,7 +17820,8 @@ The whole syntrophic network is built from gene presence and transcript expressi
                 remove.onclick = () => {
                     select.value = '';
                     select.dispatchEvent(new Event('change'));
-                    select.focus();
+                    if (select.getClientRects().length) select.focus();
+                    else document.querySelector('.filter-sidebar-toggle')?.focus();
                 };
                 tag.append(remove);
                 tagsContainer.append(tag);
@@ -17968,11 +17993,12 @@ The whole syntrophic network is built from gene presence and transcript expressi
             setListParam('metals', filterState.metals);
             setListParam('ree', filterState.rareEarthElements);
             setListParam('relevance', filterState.metalRelevance);
-            contentControls.forEach(select => {
-                if (select.value) url.searchParams.set(select.name, select.value);
-                else url.searchParams.delete(select.name);
+            contentLabels.forEach((label, key) => {
+                if (selectedContent.has(key)) url.searchParams.set('content-' + key, selectedContent.get(key));
+                else url.searchParams.delete('content-' + key);
             });
-            window.history.replaceState({}, '', url.toString());
+            try { window.history.replaceState({}, '', url.toString()); }
+            catch (error) { if (error.name !== 'SecurityError') throw error; }
         }
 
         // Event handlers
@@ -18078,17 +18104,30 @@ The whole syntrophic network is built from gene presence and transcript expressi
         // Initialize facets when page loads
         initializeFacets();
         const initialUrlParams = new URLSearchParams(window.location.search);
+        contentLabels.forEach((label, key) => {
+            const state = initialUrlParams.get('content-' + key);
+            if (state) selectedContent.set(key, state);
+        });
         contentControls.forEach(select => {
-            const value = initialUrlParams.get(select.name);
-            if (Object.hasOwn(contentStates, value)) {
+            const key = select.dataset.contentFilter;
+            const value = selectedContent.get(key);
+            select.value = '';
+            if (value) {
                 if (!Array.from(select.options).some(option => option.value === value)) {
-                    select.add(new Option(contentStates[value] + ' (0)', value));
+                    const known = Object.hasOwn(contentStates, value);
+                    const total = contentFacets && known ? contentCounts[key][value] : null;
+                    const label = known ? contentStates[value] : 'Unsupported content state';
+                    const option = new Option(label + ' (' + (total ?? 'count unavailable') + ')', value);
+                    option.dataset.bookmark = '';
+                    select.add(option);
                 }
                 select.value = value;
             }
             select.addEventListener('change', () => {
-                syncUrlQuery();
+                if (select.value) selectedContent.set(key, select.value);
+                else selectedContent.delete(key);
                 updateFiltering();
+                syncUrlQuery();
             });
         });
         const initialQuery = initialUrlParams.get('q');
@@ -18115,9 +18154,8 @@ The whole syntrophic network is built from gene presence and transcript expressi
         restoreFacet('metals', 'metals', filterState.metals);
         restoreFacet('ree', 'ree', filterState.rareEarthElements);
         restoreFacet('relevance', 'relevance', filterState.metalRelevance);
-        if (filterState.hasActiveFilters() || filterState.sortBy !== 'name-asc') {
-            updateFiltering();
-        }
+        updateFiltering();
+        if (contentFacets) contentPanel.hidden = false;
     </script>
     <script src="theme-toggle.js"></script>
 </body>
