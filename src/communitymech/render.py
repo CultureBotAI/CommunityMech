@@ -210,7 +210,7 @@ class CommunityRenderer:
                         "label": data["name"],
                         "group": "Communities",
                         "categories": [data.get("community_category") or "Unassigned category"],
-                        "url": f"communities/{yaml_file.stem}.html",
+                        "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
                     }
                 )
 

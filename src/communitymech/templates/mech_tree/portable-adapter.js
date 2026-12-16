@@ -38,7 +38,11 @@ function createPortableTree(data) {
     },
     record(id) {
       const record = byId.get(id);
-      return record ? {...record, relations: record.relations || []} : null;
+      if (!record) return null;
+      const relations = (record.relations || []).map(relation => ({
+        ...relation, targetLocal: byId.has(relation.target),
+      }));
+      return {...record, relations};
     },
   };
 }
