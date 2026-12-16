@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community tree · CommunityMech</title>
+<script src="theme-toggle.js"></script>
+<!-- Shared viewer and portable adapter, vendored from ProteinTraitsMech revision
+9352c9602571c3e74a8eecfc0b5a45dbd8f11bc5. See the upstream BSD licence below.
+{% include "mech_tree/LICENSE-CODE" %}
+-->
+<style>{% include "mech_tree/mech-tree.css" %}</style>
+</head>
+<body class="mt-page">
+<a class="mt-skip" href="#main">Skip to tree</a>
+<header class="mt-header"><div><a class="mt-brand" href="index.html">CommunityMech</a>
+<nav aria-label="Catalogue navigation"><a href="browser.html">Record browser</a><a href="https://culturebotai.github.io/mechs/">All Mech projects</a></nav></div></header>
+<main class="mt-wrap" id="main" tabindex="-1">
+<div class="mt-intro"><h1>Community tree</h1><p>Browse communities by their recorded community category.</p></div>
+<div id="mech-tree"></div>
+<noscript><p><a href="browser.html">Open the record browser</a>.</p></noscript>
+</main>
+<script id="tree-records" type="application/json">{{ tree_rows|tojson }}</script>
+<script>{% include "mech_tree/mech-tree.js" %}</script>
+<script>{% include "mech_tree/portable-adapter.js" %}</script>
+<script>
+  const records = JSON.parse(document.getElementById("tree-records").textContent);
+  const adapter = createPortableTree({title: "Community tree", records});
+  adapter.relationshipsNote = "This tree shows catalogue classifications. Open the full record for annotations and links.";
+  MechTree.mount(document.getElementById("mech-tree"), adapter);
+  document.querySelector(".mt-skip").addEventListener("click", event => {
+    event.preventDefault();
+    document.getElementById("main").focus();
+  });
+</script>
+</body></html>
