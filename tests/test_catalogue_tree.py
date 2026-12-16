@@ -22,7 +22,11 @@ def test_tree_agrees_with_the_catalogue():
     indexed = {row["id"]: row for row in rows}
     assert len(indexed) == len(rows)
     sources = set()
-    for source in (ROOT / "kb/communities").glob("*.yaml"):
+    paths = list((ROOT / "kb/communities").glob("*.yaml"))
+    catalogue = json.loads((site / "communities.json").read_text(encoding="utf-8"))
+    assert len(paths) == len(catalogue)
+    assert {path.stem for path in paths} == {entry["id"] for entry in catalogue}
+    for source in paths:
         record = yaml.safe_load(source.read_bytes())
         identifier = record["id"]
         assert identifier not in sources

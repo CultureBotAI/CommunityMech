@@ -230,6 +230,7 @@ class CommunityRenderer:
                 )
 
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
+        output_dir.parent.mkdir(parents=True, exist_ok=True)
         tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
         (output_dir.parent / "tree.html").write_text(
             _strip_trailing_whitespace(tree), encoding="utf-8"
@@ -243,7 +244,6 @@ class CommunityRenderer:
         )
 
         browser_path = output_dir.parent / "browser.html"  # docs/browser.html
-        browser_path.parent.mkdir(parents=True, exist_ok=True)
         with open(browser_path, "w") as f:
             f.write(_strip_trailing_whitespace(browser_html))
 
