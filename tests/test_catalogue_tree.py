@@ -6,21 +6,22 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_tree_agrees_with_the_catalogue():
     site = ROOT / "docs"
     html = (site / "tree.html").read_text(encoding="utf-8")
-    match = re.search(r'<script id="tree-records" type="application/json">(.*?)</script>', html, re.S)
+    match = re.search(
+        r'<script id="tree-records" type="application/json">(.*?)</script>', html, re.S
+    )
     assert match
     rows = json.loads(match[1])
     indexed = {row["id"]: row for row in rows}
     assert len(indexed) == len(rows)
     sources = set()
     for source in (ROOT / "kb/communities").glob("*.yaml"):
-        record = yaml.load(source.read_bytes(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        record = yaml.safe_load(source.read_bytes())
         identifier = record["id"]
         assert identifier not in sources
         sources.add(identifier)

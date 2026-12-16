@@ -204,11 +204,15 @@ class CommunityRenderer:
                 metals = data.get("metals_present", [])
                 ree = data.get("rare_earth_elements_present", [])
                 metal_relevance = data.get("metal_relevance", "NOT_APPLICABLE")
-                tree_rows.append({
-                    "id": data["id"], "label": data["name"], "group": "Communities",
-                    "categories": [data.get("community_category") or "Unassigned category"],
-                    "url": f"communities/{yaml_file.stem}.html",
-                })
+                tree_rows.append(
+                    {
+                        "id": data["id"],
+                        "label": data["name"],
+                        "group": "Communities",
+                        "categories": [data.get("community_category") or "Unassigned category"],
+                        "url": f"communities/{yaml_file.stem}.html",
+                    }
+                )
 
                 communities.append(
                     {
@@ -227,7 +231,9 @@ class CommunityRenderer:
 
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
         tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
-        (output_dir.parent / "tree.html").write_text(_strip_trailing_whitespace(tree), encoding="utf-8")
+        (output_dir.parent / "tree.html").write_text(
+            _strip_trailing_whitespace(tree), encoding="utf-8"
+        )
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
         browser_template = self.env.get_template("index.html")
