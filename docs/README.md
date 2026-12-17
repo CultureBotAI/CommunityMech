@@ -37,4 +37,6 @@ See **../README.md** in the project root for:
 
 ## Developer Instructions
 
-See **../CLAUDE.md** for AI assistant instructions and project conventions.
+See **../CLAUDE.md** for AI assistant instructions and project conventions. It links to two agent-facing pages in this directory:
+- **agents/commands.md** - Command reference: validation, generated outputs, and deep-research dry runs
+- **agents/gate-mutation-testing.md** - Rules for proving a gate test can fail

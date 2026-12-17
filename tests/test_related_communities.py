@@ -257,7 +257,8 @@ def test_every_record_passes():
 
 def test_the_check_can_actually_fail():
     """Mutate a real computed relation and see it caught; the unmutated record,
-    through the identical call, is the control arm (CLAUDE.md rule 5)."""
+    through the identical call, is the control arm (rule 5 in
+    docs/agents/gate-mutation-testing.md)."""
     path = record_path("Brachypodium_Natural_Variation_Dopamine_SynCom16.yaml")
     assert path is not None
     original = yaml.safe_load(path.read_text(encoding="utf-8"))
