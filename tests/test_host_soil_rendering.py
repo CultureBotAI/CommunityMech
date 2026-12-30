@@ -80,8 +80,11 @@ def test_links_only_name_pages_in_the_current_render_population(tmp_path, monkey
     for stem, record in records.items():
         (source / f"{stem}.yaml").write_text(yaml.safe_dump(record))
     renderer = CommunityRenderer()
-    monkeypatch.setattr(renderer, "_generate_index", lambda *args: None)
+    monkeypatch.setattr(renderer, "_generate_embedding_maps", lambda *args: None)
+    monkeypatch.setattr(renderer, "_generate_schema_and_404", lambda *args: None)
     assert renderer.render_all(source, output) == []
+    browser = output.parent / "browser.html"
+    assert 'data-id="second"' in browser.read_text()
     html = (output / "first.html").read_text()
     assert 'href="second.html"' in html
     assert "CommunityMech:000488" in html
@@ -91,5 +94,10 @@ def test_links_only_name_pages_in_the_current_render_population(tmp_path, monkey
     (source / "second.yaml").unlink()
     assert renderer.render_all(source, output) == []
     assert 'href="second.html"' not in (output / "first.html").read_text()
+    # The relationship remains documented even when its target has no page.
+    catalogue = browser.read_text()
+    assert 'data-id="second"' not in catalogue
+    card = catalogue.split('data-id="first"', 1)[1].split("</a>", 1)[0]
+    assert 'data-content-vector="--+"' in card
     # A standalone rendering declares no neighboring generated pages.
     assert 'href="second.html"' not in renderer.render_community(source / "first.yaml")
