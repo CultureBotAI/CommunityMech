@@ -294,6 +294,58 @@ def test_git_inventory_rejects_modified_and_extra_records(tmp_path):
         coverage.declared_records(tmp_path)
 
 
+@pytest.mark.parametrize(
+    "args, error",
+    [
+        (["--record", coverage.ASGARD] * 2, "unique members"),
+        (["--record", "unknown.yaml"], "unique members"),
+        (["--canary"], "exactly the complete Asgard record"),
+        (["--canary", "--record", "other.yaml"], "exactly the complete Asgard record"),
+    ],
+)
+def test_plan_and_run_refuse_invalid_selections(args, error, tmp_path, monkeypatch, capsys):
+    inventory = [coverage.ASGARD, "other.yaml"]
+    monkeypatch.setattr(coverage, "declared_records", lambda root=None: ("revision", inventory))
+    output = tmp_path / "unused"
+    for mode in (["--output", str(output)], ["--plan"]):
+        monkeypatch.setattr("sys.argv", ["coverage", *mode, *args])
+        assert coverage.main() == 2
+        captured = capsys.readouterr()
+        assert error in captured.err
+        assert captured.out == ""
+        assert not output.exists()
+
+
+def test_plan_selects_only_the_requested_canary(monkeypatch, capsys):
+    inventory = [coverage.ASGARD, "other.yaml"]
+    monkeypatch.setattr(coverage, "declared_records", lambda root=None: ("revision", inventory))
+    monkeypatch.setattr("sys.argv", ["coverage", "--plan", "--canary", "--record", coverage.ASGARD])
+    assert coverage.main() == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "revision": "revision",
+        "declared": 2,
+        "selected": [coverage.ASGARD],
+    }
+
+
+def test_markdown_stdout_matches_report_with_one_final_newline(monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts/adhoc"))
+    import report_reference_coverage_20261115 as report
+
+    directory = ROOT / "reports/reference-assertion-coverage-20261115"
+    reports = json.loads((directory / "m5-measurements.json").read_text())
+    argv = ["report", "--format", "markdown"]
+    for item in reports:
+        argv.extend(["--receipt", item["attempt"]])
+    monkeypatch.setattr("sys.argv", argv)
+    # Use the published summaries in place of private M5 receipt directories.
+    with patch.object(report, "checked_summary", side_effect=reports):
+        report.main()
+    output = capsys.readouterr().out
+    assert output == output.rstrip("\n") + "\n"
+    assert output == (directory / "README.md").read_text()
+
+
 def test_output_refuses_non_temp_and_existing_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(coverage, "declared_records", lambda root: ("revision", ["one"]))
     with pytest.raises(ValueError, match="beneath this checkout"):

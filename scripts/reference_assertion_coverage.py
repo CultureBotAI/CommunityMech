@@ -566,17 +566,22 @@ def write_json(path, value):
         handle.write("\n")
 
 
+def select_records(inventory, selected, canary):
+    selected = selected or inventory
+    if len(set(selected)) != len(selected) or any(p not in inventory for p in selected):
+        raise ValueError("Selected records must be unique members of the exact Git inventory")
+    if canary and selected != [ASGARD]:
+        raise ValueError("The literal-bracket canary requires exactly the complete Asgard record")
+    return selected
+
+
 def run(root, output, selected, canary=False):
     if version("linkml-reference-validator") != SUPPORTED_VERSION:
         raise ValueError(
             f"Instrumentation requires reviewed linkml-reference-validator {SUPPORTED_VERSION}"
         )
     revision, inventory = declared_records(root)
-    selected = selected or inventory
-    if len(set(selected)) != len(selected) or any(p not in inventory for p in selected):
-        raise ValueError("Selected records must be unique members of the exact Git inventory")
-    if canary and selected != [ASGARD]:
-        raise ValueError("The literal-bracket canary requires exactly the complete Asgard record")
+    selected = select_records(inventory, selected, canary)
     output = output.resolve()
     temp_root = (root / ".temp").resolve()
     if not output.is_relative_to(temp_root) or output == temp_root:
@@ -682,14 +687,13 @@ def main():
     try:
         if args.plan:
             revision, records = declared_records()
-            if args.record and any(p not in records for p in args.record):
-                raise ValueError("Unknown selected record")
+            selected = select_records(records, args.record, args.canary)
             print(
                 json.dumps(
                     {
                         "revision": revision,
                         "declared": len(records),
-                        "selected": args.record or records,
+                        "selected": selected,
                     },
                     indent=2,
                 )

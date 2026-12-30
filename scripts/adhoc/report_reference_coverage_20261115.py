@@ -267,7 +267,6 @@ def markdown(reports):
                     f"title-only validations: {case['counts']['title_only_invocations']}; "
                     f"uncompared SupportingReference surfaces: {case['omission_classes'].get('SupportingReference', 0)}."
                 )
-    lines.append("")
     return "\n".join(lines)
 
 
