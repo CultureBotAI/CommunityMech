@@ -129,4 +129,3 @@ The JSON also hashes the retained Python-version receipt, exact Git-bound launch
 
 Verified runtime: Python 3.13.2 on M5.
 Complete corpus native prefix skips: 0; title-only validations: 0; uncompared SupportingReference surfaces: 522.
-
