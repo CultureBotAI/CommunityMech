@@ -21,7 +21,8 @@ TARGET = "data/isolates/Terrabacter_2APm3_Sulfadiazine_Isolate_Baseline.yaml"
 AFTER = "068a38e5be07ab6756b1fe32683c166d8562e8405fae7bc4429575a33e2578ec"
 APPLIED = STATE / "terrabacter-applied-m5-001/receipt.json"
 APPLIED_SHA = "1de5702ca3382b2d6cc5b84552abf169280a17dbb646a420bd2ed6ae340b8f03"
-CLAW = Path("/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw")
+CLAW_SOURCE = (ROOT / os.environ.get("CLAW_SRC", "../../culturebotai-claw/src")).resolve()
+CLAW = CLAW_SOURCE.parent
 CLAW_REVISION = "23899092a4a2aedf53ff4435c0bdc03ebd79e6be"
 HISTORY = "history/records/Terrabacter_2APm3_Sulfadiazine_Isolate_Baseline"
 RECIPES = {
@@ -85,7 +86,7 @@ def main():
         command.append("--dry-run")
     command.append(RECIPES[args.gate])
     if args.gate == "new-history":
-        if head(CLAW) != CLAW_REVISION:
+        if CLAW_SOURCE.name != "src" or head(CLAW) != CLAW_REVISION:
             raise ValueError("native history scaffolder revision changed")
         paths.extend(sorted((CLAW / "src/kg_microbe_history").glob("*.py")))
         paths.append(CLAW / "src/kg_microbe_governance/artifacts/schema/history.yaml")
@@ -141,14 +142,11 @@ def main():
             raise ValueError("reviewed application input changed: " + name)
     env = dict(os.environ)
     env.update(
-        PATH="/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
         UV_NO_SYNC="true",
         UV_OFFLINE="true",
         JUST_NO_DOTENV="true",
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONUNBUFFERED="1",
-        PYSTOW_HOME="/Users/marcin/.data",
-        CLAW_SRC=str(CLAW / "src"),
         KG_MICROBE_DIR=str(STATE / "kg-microbe"),
     )
     output.mkdir()

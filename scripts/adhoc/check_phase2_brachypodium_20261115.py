@@ -100,11 +100,12 @@ def main():
     record_copy = None
     if args.gate == "terms":
         config_path = STATE / (args.name + "-oak.yaml")
+        cache = Path(os.environ.get("PYSTOW_HOME", Path.home() / ".data")) / "oaklib"
         adapters = {
-            "NCBITaxon": "/Users/marcin/.data/oaklib/ncbitaxon.db",
-            "ENVO": "/Users/marcin/.data/oaklib/envo.db",
-            "CHEBI": "/Users/marcin/.data/oaklib/chebi.db",
-            "GO": "/Users/marcin/.data/oaklib/go.db",
+            "NCBITaxon": str(cache / "ncbitaxon.db"),
+            "ENVO": str(cache / "envo.db"),
+            "CHEBI": str(cache / "chebi.db"),
+            "GO": str(cache / "go.db"),
         }
         if config_path.exists() or any(not Path(path).is_file() for path in adapters.values()):
             raise ValueError("local adapter prerequisite or exclusive config failed")

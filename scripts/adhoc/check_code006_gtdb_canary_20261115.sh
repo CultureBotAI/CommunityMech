@@ -17,11 +17,8 @@ target=kb/communities/Acidic_Nitrification_Minimal_Consortium.yaml
 expected_record=d58669e049476d801fa68cdb50184e6ac9c21c07cdbc2517ef32579f75acb7f8
 [[ "$(shasum -a 256 "$target" | cut -d ' ' -f 1)" == "$expected_record" ]]
 [[ "$(cat "$state/install-001.exit")" == 0 ]]
-export PATH=/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin
 export UV_NO_SYNC=true UV_OFFLINE=true JUST_NO_DOTENV=true PYTHONUNBUFFERED=1
-export PYSTOW_HOME=/Users/marcin/.data
 export KG_MICROBE_DIR="$PWD/$state/kg-microbe"
-export CLAW_SRC=/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/src
 command=(just --verbose --no-dotenv --color never)
 case "$mode" in
   plan) command+=(--dry-run) ;;

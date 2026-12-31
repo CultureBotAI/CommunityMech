@@ -16,19 +16,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from checkpoint_phase2_review_inputs_20261115 import (
-    REMOTE_CHECKOUT,
-    REMOTE_HOST,
     ROOT,
     digest,
     private_output,
+    remote_location,
     verify,
 )
 
 VERIFIER = ROOT / "scripts/adhoc/verify_phase2_review_checkpoint_20261115.py"
-REMOTE_PARENT = REMOTE_CHECKOUT + "/.temp/phase2-review-input-checkpoints-20261115"
+
+
+def remote_paths():
+    host, checkout = remote_location()
+    return host, checkout, checkout + "/.temp/phase2-review-input-checkpoints-20261115"
 
 
 def prepare(snapshot, output, attempt):
+    host, _, parent = remote_paths()
     output = private_output(output)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", attempt):
         raise ValueError("simple explicit attempt label required")
@@ -61,8 +65,8 @@ def prepare(snapshot, output, attempt):
     result = {
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "attempt": attempt,
-        "remote_host": REMOTE_HOST,
-        "remote_destination": REMOTE_PARENT + "/" + attempt,
+        "remote_host": host,
+        "remote_destination": parent + "/" + attempt,
         "snapshot": checked,
         "standalone_verifier_sha256": digest(verifier_raw),
         "transfer_helper_sha256": digest(Path(__file__).read_bytes()),
@@ -80,6 +84,7 @@ def prepare(snapshot, output, attempt):
 
 
 def transfer(plan_path, run=subprocess.run):
+    host, checkout, parent = remote_paths()
     directory = plan_path.resolve().parent
     if not directory.is_relative_to(ROOT / ".temp"):
         raise ValueError("transfer plan must remain in this checkout's private .temp")
@@ -89,9 +94,9 @@ def transfer(plan_path, run=subprocess.run):
     if marker.exists() or marker.is_symlink() or (directory / "transfer-receipt.json").exists():
         raise ValueError("this transfer was already attempted; preserve its outputs")
     if (
-        plan["remote_host"] != REMOTE_HOST
+        plan["remote_host"] != host
         or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", plan["attempt"])
-        or plan["remote_destination"] != REMOTE_PARENT + "/" + plan["attempt"]
+        or plan["remote_destination"] != parent + "/" + plan["attempt"]
         or plan["transfer_helper_sha256"] != digest(Path(__file__).read_bytes())
     ):
         raise ValueError("reviewed transfer destination/helper differs")
@@ -150,7 +155,7 @@ def transfer(plan_path, run=subprocess.run):
         return completed.stdout.decode()
 
     def ssh(name, text):
-        return command(name, ["ssh", REMOTE_HOST, text])
+        return command(name, ["ssh", host, text])
 
     def rsync(name, filelist):
         return command(
@@ -163,7 +168,7 @@ def transfer(plan_path, run=subprocess.run):
                 "--files-from=" + str(directory / filelist),
                 "--",
                 str(payload) + "/",
-                REMOTE_HOST + ":" + plan["remote_destination"] + "/",
+                host + ":" + plan["remote_destination"] + "/",
             ],
         )
 
@@ -171,17 +176,17 @@ def transfer(plan_path, run=subprocess.run):
     try:
         q = shlex.quote
         destination = plan["remote_destination"]
-        actual_root = ssh("remote-checkout", "cd " + q(REMOTE_CHECKOUT) + " && pwd -P").strip()
-        if actual_root != REMOTE_CHECKOUT:
+        actual_root = ssh("remote-checkout", "cd " + q(checkout) + " && pwd -P").strip()
+        if actual_root != checkout:
             raise ValueError("M5 checkout resolves to a different location")
         preflight = " && ".join(
             [
-                "test -d " + q(REMOTE_CHECKOUT),
-                "test ! -L " + q(REMOTE_CHECKOUT + "/.temp"),
-                "test ! -L " + q(REMOTE_PARENT),
+                "test -d " + q(checkout),
+                "test ! -L " + q(checkout + "/.temp"),
+                "test ! -L " + q(parent),
                 "test ! -e " + q(destination),
                 "test ! -L " + q(destination),
-                "mkdir -p " + q(REMOTE_PARENT),
+                "mkdir -p " + q(parent),
                 "mkdir " + q(destination),
             ]
         )

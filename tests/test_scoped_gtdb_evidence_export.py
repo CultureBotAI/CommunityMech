@@ -174,10 +174,12 @@ def test_metadata_copy_is_byte_identical_and_bound(gate):
     assert artifact["sha256"] == artifact["raw_sha256"] == module.audit.digest(raw)
 
 
-def test_metadata_requiring_redaction_cannot_be_byte_identical(gate):
+@pytest.mark.parametrize("account", ["reader", "worker-2.test"])
+def test_metadata_requiring_redaction_cannot_be_byte_identical(gate, account):
     module, review, captured, _row, directory, _receipt = gate
     source = directory / "source.json"
-    captured[source] = b'{"path":"/Users/example/private/input"}\n'
+    private = Path("/") / "Users" / account / "private/input"
+    captured[source] = json.dumps({"path": str(private)}).encode()
     rebind(module, review, captured)
     with pytest.raises(ValueError, match="private content"):
         module.raw_metadata(review, source, module.ROOT / "reports/source.json", captured)

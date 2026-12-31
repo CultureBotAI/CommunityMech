@@ -8,6 +8,7 @@ No source/canonical/history mutation; --plan validates everything without writes
 import argparse
 import copy
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -34,7 +35,9 @@ REVIEW_SHA = "2adc93fb4ea6d0386b873b1310c95c9121f997e3fcf5349961e1ca49ba50d214"
 REVISION = "56138e068c7b2d73d366fdcf9d6d95173cd599c6"
 OUT = ROOT / "reports/br1-source-review-20261115"
 SIDECAR = HISTORY + "/2026-11-15T053038Z-codex-1c781b.yaml"
-M5_ROOT = "/Users/marcin/agent-work/CommunityMech/br1-grounding-20261115"
+M5_ROOT = Path(os.environ.get("COMMUNITYMECH_M5_CHECKOUT", ROOT))
+if not M5_ROOT.is_absolute() or Path("/") == M5_ROOT or ".." in M5_ROOT.parts:
+    raise ValueError("expected an absolute M5 checkout path")
 
 
 class FrozenSchema:
@@ -185,7 +188,7 @@ def prepare():
         if (
             receipt["revision"] != REVISION
             or receipt["plan"] is not False
-            or receipt["inputs"].get(M5_ROOT + "/" + TARGET) != AFTER
+            or receipt["inputs"].get(str(M5_ROOT / TARGET)) != AFTER
             or receipt["exit_code"] != 0
             or int(exit_raw) != 0
             or not receipt.get("finished_at")

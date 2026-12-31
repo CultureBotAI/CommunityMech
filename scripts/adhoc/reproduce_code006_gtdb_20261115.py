@@ -18,9 +18,6 @@ import m5_completion_checks as native
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".temp/gtdb-code006-20261115"
 REVISION = "c9e151eb9f22afb5c531dd5a8b3346ce1d58b12a"
-CROSSWALK = Path(
-    "/Users/marcin/agent-work/CommunityMech/completion-20261114/.temp/m5-completion-20261114/yolo-sources/NCBI2GTDB.tsv.gz"
-)
 CROSSWALK_SHA = "761d5537a7edb4b0133e88e7bbc85570cf3cb6f2555b9f9ce6cca3e1056a0ddd"
 TESTS = [
     "tests/test_gtdb_coherence_validator.py::test_the_stored_statuses_reproduce_from_the_classifier",
@@ -40,15 +37,16 @@ def main():
         raise ValueError("wrong source revision")
     if (STATE / "install-001.exit").read_text().strip() != "0":
         raise ValueError("frozen installation did not pass")
-    if sha(CROSSWALK) != CROSSWALK_SHA:
+    crosswalk = Path(os.environ["COMMUNITYMECH_CROSSWALK"]).resolve(strict=True)
+    if sha(crosswalk) != CROSSWALK_SHA:
         raise ValueError("preserved crosswalk differs")
-    ncbi = Path.home() / ".data/oaklib/ncbitaxon.db"
+    ncbi = Path(os.environ.get("PYSTOW_HOME", Path.home() / ".data")) / "oaklib/ncbitaxon.db"
     stat = ncbi.stat()
     if stat.st_size == 0:
         raise ValueError("local NCBI prerequisite is empty")
     destination = STATE / "kg-microbe/data/raw/NCBI2GTDB.tsv.gz"
     destination.parent.mkdir(parents=True)
-    shutil.copyfile(CROSSWALK, destination)
+    shutil.copyfile(crosswalk, destination)
     if sha(destination) != CROSSWALK_SHA:
         raise ValueError("private mapping copy differs")
     shutil.copyfile(STATE / "install-001.exit", STATE / "install.exit")
@@ -57,7 +55,7 @@ def main():
             {
                 "revision": REVISION,
                 "helper_sha256": sha(Path(__file__)),
-                "mapping_source": str(CROSSWALK),
+                "mapping_source": str(crosswalk),
                 "mapping_sha256": CROSSWALK_SHA,
                 "ncbi_adapter": {
                     "path": str(ncbi),
@@ -77,9 +75,9 @@ def main():
 
     def environment():
         env = original_environment()
+        env["PATH"] = os.environ.get("PATH", os.defpath)
         env.update(
             KG_MICROBE_DIR=str(STATE / "kg-microbe"),
-            PYSTOW_HOME=str(ncbi.parent.parent),
             UV_NO_SYNC="true",
         )
         return env
@@ -100,7 +98,7 @@ def main():
         ],
     )
     after = ncbi.stat()
-    if sha(CROSSWALK) != CROSSWALK_SHA or sha(destination) != CROSSWALK_SHA:
+    if sha(crosswalk) != CROSSWALK_SHA or sha(destination) != CROSSWALK_SHA:
         raise ValueError("crosswalk changed during diagnostic")
     if (after.st_size, after.st_mtime_ns) != (stat.st_size, stat.st_mtime_ns):
         raise ValueError("NCBI adapter metadata changed during diagnostic")

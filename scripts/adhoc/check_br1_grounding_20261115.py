@@ -19,7 +19,8 @@ STATE = ROOT / ".temp/br1-source-review-20261115"
 TARGET = "data/isolates/Microbacterium_BR1_Sulfadiazine_Cleaving_Isolate_Baseline.yaml"
 AFTER = "acdadd88a7f7e81eced8c1d229709ba94023dde7e7f72f3238f483685b4c2236"
 BEFORE = "c0326c5cdaf678c922659c33dbe4fe1b5717be2bf79dab54d672f160574c0fe5"
-CLAW = Path("/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw")
+CLAW_SOURCE = (ROOT / os.environ.get("CLAW_SRC", "../../culturebotai-claw/src")).resolve()
+CLAW = CLAW_SOURCE.parent
 CLAW_REVISION = "23899092a4a2aedf53ff4435c0bdc03ebd79e6be"
 SLUG = "Microbacterium_BR1_Sulfadiazine_Cleaving_Isolate_Baseline"
 HISTORY = "history/records/" + SLUG
@@ -97,7 +98,7 @@ def main():
             command.append("--dry-run")
         command.append(RECIPES[args.gate])
         if args.gate == "new-history":
-            if head(CLAW) != CLAW_REVISION:
+            if CLAW_SOURCE.name != "src" or head(CLAW) != CLAW_REVISION:
                 raise ValueError("native history scaffolder changed")
             paths.extend(sorted((CLAW / "src/kg_microbe_history").glob("*.py")))
             paths.append(CLAW / "src/kg_microbe_governance/artifacts/schema/history.yaml")
@@ -153,14 +154,11 @@ def main():
     bound = {str(path): sha(path) for path in paths}
     env = dict(os.environ)
     env.update(
-        PATH="/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
         UV_NO_SYNC="true",
         UV_OFFLINE="true",
         JUST_NO_DOTENV="true",
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONUNBUFFERED="1",
-        PYSTOW_HOME="/Users/marcin/.data",
-        CLAW_SRC=str(CLAW / "src"),
         KG_MICROBE_DIR=str(STATE / "kg-microbe"),
     )
     output.mkdir()

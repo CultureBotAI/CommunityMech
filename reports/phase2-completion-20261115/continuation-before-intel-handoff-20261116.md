@@ -8,7 +8,7 @@ records. No new CommunityMech merge is authorized.
 
 ## Maintained integration
 
-Checkout: `/Users/marcin/agent-work/CommunityMech/phase2-integration-20261115`.
+Checkout: `phase2-integration-20261115`.
 Branch: `fix/phase2-completion-20261115`, draft
 [PR2804](https://github.com/CultureBotAI/CommunityMech/pull/2804).
 The code/evidence revision before this documentation commit is
@@ -102,7 +102,7 @@ configs, local previews and the original transfer denial.
 ## New M5 combined-QC worktree
 
 The separate worktree is
-`/Users/marcin/agent-work/CommunityMech/phase2-combined-qc-20261116`, branch
+`phase2-combined-qc-20261116`, branch
 `review/phase2-combined-qc-20261116`, prepared at published `68bd352e`.
 It shares the M5 Shrimp checkout's Git object store; the source checkout's
 frozen `261941db` branch, canonical files and evidence were not changed.

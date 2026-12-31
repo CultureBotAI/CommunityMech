@@ -9,6 +9,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -57,7 +58,7 @@ def main():
     if revision != args.expected_revision or sha(target) != args.expected_sha256:
         raise ValueError("execution revision or actual record differs")
     adapters = {
-        key: Path("/Users/marcin/.data/oaklib") / (name + ".db")
+        key: Path(os.environ.get("PYSTOW_HOME", Path.home() / ".data")) / "oaklib" / (name + ".db")
         for key, name in (("NCBITaxon", "ncbitaxon"), ("ENVO", "envo"), ("CHEBI", "chebi"))
     }
     if any(not path.is_file() or not path.stat().st_size for path in adapters.values()):

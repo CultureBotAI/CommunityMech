@@ -2,7 +2,7 @@
 
 The user explicitly approved the eight previously held inputs, totaling
 6,328,356 bytes, for the isolated M5 checkout
-`/Users/marcin/agent-work/CommunityMech/gtdb-genus-last-four-20261115`.
+`gtdb-genus-last-four-20261115`.
 The original automatic-review rejection remains unchanged in
 `.temp/gtdb-genus-last-four-20261115/m5-private-transfer-rejection-001.md`.
 This later approval applies to the named payload and destination; it does not

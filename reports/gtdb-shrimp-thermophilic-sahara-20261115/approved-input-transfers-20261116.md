@@ -2,8 +2,8 @@
 
 The user explicitly approved both previously held payloads in this conversation.
 On 2026-11-16, the exact three Thermophilic 416 files and two Sahara 494 files
-were copied to M5 at `marcins-MacBook-Pro-3.local`, beneath
-`/Users/marcin/agent-work/CommunityMech/gtdb-shrimp-thermophilic-sahara-20261115/`.
+were copied to the M5 execution host, beneath
+`gtdb-shrimp-thermophilic-sahara-20261115`.
 Each source-log canary was copied with `rsync -a --ignore-existing` and its
 persisted remote SHA256 verified before the remaining files used that same
 path. Every final remote hash matched its approved local source. Existing

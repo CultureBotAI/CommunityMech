@@ -54,7 +54,7 @@ private payload and destination. The list
 `.temp/gtdb-shrimp-thermophilic-sahara-20261115/436-private-inputs-001.txt`
 has SHA256 `c11d770c7f6990faaaa8b4dba69c6ba09b839d3df9323c67074bb5d4201fb12b`
 and describes 16,656,640 bytes, including the already verified crosswalk.
-It targets the same named checkout on `marcins-MacBook-Pro-3.local`.
+It targets the same named checkout on the M5 execution host.
 No full-transfer recorder success, retry or alternative transport is claimed.
 The refusal is retained privately as
 `shrimp436-private-transfer-rejection-001.md`, SHA256

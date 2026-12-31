@@ -7,6 +7,7 @@ one-target successor manifest. No record/history/cache writes or network calls.
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -27,7 +28,9 @@ STATE = ROOT / ".temp/gtdb-source-routes-2849-20261115"
 OUT = ROOT / "reports/gtdb-source-routes-2849-20261115"
 TARGET = TERRABACTER
 IDENTITY = "CommunityMech:000532"
-M5_ROOT = Path("/Users/marcin/agent-work/CommunityMech/gtdb-terrabacter-2849-20261115")
+M5_ROOT = Path(os.environ.get("COMMUNITYMECH_M5_CHECKOUT", ROOT))
+if not M5_ROOT.is_absolute() or Path("/") == M5_ROOT or ".." in M5_ROOT.parts:
+    raise ValueError("expected an absolute M5 checkout path")
 REVIEW = "20261115T053046Z-terrabacter-gtdb-diagnostic"
 REVISION = "75c079352fbb823d6fefb5ccb5d0e712eea28676"
 BEFORE = "81c8fd983bc57050595d7a4d51b64acdf2617ce9fea0f03f7ec9db4fa617c05e"
