@@ -221,6 +221,23 @@ def test_tabs_cannot_share_a_normalized_sheet_part(capture, tmp_path, part, old,
         assets.inspect_format(raw, plan, mime)
 
 
+@pytest.mark.parametrize("duplicate", [b"Sheet", b"sHeEt", b"Summary"])
+def test_duplicate_tab_titles_cannot_hide_distinct_data(capture, tmp_path, duplicate):
+    raw = workbook_bytes(None, chart="separate")
+    plan = {"filename": "source.xlsx", "expected_bytes": len(raw)}
+    mime = "application/octet-stream"
+    original, _ = assets.inspect_format(raw, plan, mime)
+    assert [row["name"] for row in original["worksheets"]] == ["Sheet", "Summary", "Second"]
+    old = b'name="Second"'
+    new = (b'name="' + duplicate + b'"').ljust(len(old))
+    changed = rewrite_workbook_part(raw, "xl/workbook.xml", old, new)
+    with pytest.raises(ValueError, match="duplicate workbook sheet title"):
+        capture(changed, name=plan["filename"], mime=mime, length=len(changed))
+    assert (tmp_path / "capture/failure.json").is_file()
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
+    assert assets.inspect_format(raw, plan, mime)[0] == original
+
+
 @pytest.mark.parametrize("mismatch", ["order", "type"])
 def test_reader_must_agree_with_declared_sheet_order_and_types(
     capture, tmp_path, monkeypatch, mismatch

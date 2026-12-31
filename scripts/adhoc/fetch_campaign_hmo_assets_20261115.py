@@ -136,8 +136,14 @@ def sheet_index(archive, sheets):
     types = {f"{REL_NS}/{kind}": kind for kind in ("worksheet", "chartsheet")}
     parts = set(archive.namelist())
     used_parts = set()
+    used_titles = set()
     index = []
     for row in sheets:
+        # Tab names share one case-insensitive namespace, including chart sheets.
+        title = row["name"].lower()
+        if title in used_titles:
+            raise ValueError("duplicate workbook sheet title")
+        used_titles.add(title)
         rel = by_id.get(row.get(f"{{{REL_NS}}}id"))
         if rel is None or rel.get("TargetMode", "Internal") != "Internal":
             raise ValueError("missing or external sheet relationship")
