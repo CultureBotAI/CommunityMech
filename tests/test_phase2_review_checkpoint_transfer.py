@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +20,7 @@ SPEC.loader.exec_module(VERIFIER)
 
 
 @pytest.fixture
-def staged(tmp_path, monkeypatch):
+def checkpoint(tmp_path, monkeypatch):
     monkeypatch.setenv("COMMUNITYMECH_M5_HOST", "test-host")
     monkeypatch.setenv("COMMUNITYMECH_M5_CHECKOUT", "/srv/checkout")
     monkeypatch.setattr(core, "ROOT", tmp_path)
@@ -44,6 +45,8 @@ def staged(tmp_path, monkeypatch):
     core.snapshot(
         {
             "status": "ready",
+            "remote_host": "test-host",
+            "remote_checkout": "/srv/checkout",
             "reviews": [
                 {
                     "review_id": "20261115T000000Z-toy",
@@ -55,8 +58,13 @@ def staged(tmp_path, monkeypatch):
         },
         snapshot,
     )
+    return snapshot
+
+
+@pytest.fixture
+def staged(tmp_path, checkpoint):
     directory = tmp_path / ".temp/transfer"
-    plan = transport.prepare(snapshot, directory, "toy-001")
+    plan = transport.prepare(checkpoint, directory, "toy-001")
     return directory, plan
 
 
@@ -137,10 +145,13 @@ def test_rehashed_filelist_cannot_copy_undeclared_files(staged):
     assert not calls and not (directory / "transfer-started.json").exists()
 
 
-@pytest.mark.parametrize(
-    "key,value",
-    [("COMMUNITYMECH_M5_HOST", "other-host"), ("COMMUNITYMECH_M5_CHECKOUT", "/srv/other")],
-)
+DESTINATION_CHANGES = [
+    ("COMMUNITYMECH_M5_HOST", "other-host"),
+    ("COMMUNITYMECH_M5_CHECKOUT", "/srv/other"),
+]
+
+
+@pytest.mark.parametrize("key,value", DESTINATION_CHANGES)
 def test_changed_destination_is_refused_before_transport(staged, monkeypatch, key, value):
     directory, _ = staged
     monkeypatch.setenv(key, value)
@@ -149,3 +160,100 @@ def test_changed_destination_is_refused_before_transport(staged, monkeypatch, ke
             directory / "plan.json", run=lambda *args, **kwargs: pytest.fail("transport")
         )
     assert not (directory / "transfer-started.json").exists()
+
+
+@pytest.mark.parametrize("key,value", DESTINATION_CHANGES)
+def test_changed_destination_refused_before_preparation(checkpoint, monkeypatch, key, value):
+    output = checkpoint.parent / "staging"
+    with monkeypatch.context() as changed:
+        changed.setenv(key, value)
+        with pytest.raises(ValueError, match="checkpoint destination"):
+            transport.prepare(checkpoint, output, "toy-001")
+    assert not output.exists()
+    assert transport.prepare(checkpoint, output, "toy-001")["remote_host"] == "test-host"
+
+
+@pytest.mark.parametrize("key,value", DESTINATION_CHANGES)
+def test_retargeted_transfer_plan_cannot_override_snapshot(staged, monkeypatch, key, value):
+    directory, plan = staged
+    monkeypatch.setenv(key, value)
+    if key == "COMMUNITYMECH_M5_HOST":
+        plan["remote_host"] = value
+    else:
+        plan["remote_destination"] = plan["remote_destination"].replace("/srv/checkout", value)
+        assert plan["remote_destination"].startswith(value + "/")
+    (directory / "plan.json").write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="checkpoint destination"):
+        transport.transfer(directory / "plan.json", run=lambda *a, **k: pytest.fail("transport"))
+    assert not (directory / "transfer-started.json").exists()
+
+
+@pytest.mark.parametrize("key,value", DESTINATION_CHANGES)
+def test_switchgrass_selection_uses_planned_host_and_checkout(key, value):
+    selector = REPO / "scripts/adhoc/switchgrass_checkpoint_metadata_20261116.jq"
+    files = [
+        ".temp/phase2-schema-20261115/switchgrass-full-network-001." + ext
+        for ext in ("exit", "json", "log")
+    ] + [
+        ".temp/supplement-adoption-1996-20261115/switchgrass-canonical-coverage-local-001/" + name
+        for name in ("receipt.json", "started.json")
+    ]
+    plan = {
+        "status": "ready",
+        "remote_host": "test-host",
+        "remote_checkout": "/srv/checkout",
+        "reviews": [
+            {
+                "review_id": "20261116T011931Z-switchgrass-full-source-successor",
+                "files": [
+                    {
+                        "original_path": path,
+                        "status": "matched",
+                        "bytes": 1,
+                        "expected_sha256": "a" * 64,
+                        "actual_sha256": "a" * 64,
+                    }
+                    for path in files
+                ],
+            }
+        ],
+    }
+
+    def select(**settings):
+        return subprocess.run(
+            ["jq", "-e", "-f", selector],
+            input=json.dumps(plan),
+            text=True,
+            env={
+                **os.environ,
+                "COMMUNITYMECH_M5_HOST": plan["remote_host"],
+                "COMMUNITYMECH_M5_CHECKOUT": plan["remote_checkout"],
+                **settings,
+            },
+            capture_output=True,
+        )
+
+    control = select()
+    assert control.returncode == 0 and json.loads(control.stdout)["destination"] == "/srv/checkout"
+    bad = select(**{key: value})
+    assert bad.returncode != 0 and not bad.stdout and "checkpoint destination" in bad.stderr
+    assert select().stdout == control.stdout
+
+
+@pytest.mark.parametrize("change", ["legacy", "plan_digest"])
+def test_unbound_snapshot_can_be_inspected_but_not_staged(checkpoint, change):
+    path = checkpoint / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    if change == "legacy":
+        manifest.pop("destination_sha256")
+    else:
+        assert manifest["plan_sha256"] != "0" * 64
+        manifest["plan_sha256"] = "0" * 64
+    path.write_text(json.dumps(manifest))
+    assert core.verify(checkpoint)["status"] == "verified"
+    original = path.read_bytes()
+    output = checkpoint.parent / "staging"
+    with pytest.raises(ValueError, match="checkpoint destination"):
+        transport.prepare(checkpoint, output, "toy-001")
+    assert not output.exists()
+    assert path.read_bytes() == original

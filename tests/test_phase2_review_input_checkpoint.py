@@ -43,7 +43,14 @@ def planned(tmp_path, monkeypatch):
                 ],
             }
         )
-    return {"status": "ready", "reviews": reviews}, tmp_path / ".temp/snapshot-001"
+    monkeypatch.setenv("COMMUNITYMECH_M5_HOST", "test-a")
+    monkeypatch.setenv("COMMUNITYMECH_M5_CHECKOUT", "/srv/first")
+    return {
+        "status": "ready",
+        "reviews": reviews,
+        "remote_host": "test-a",
+        "remote_checkout": "/srv/first",
+    }, tmp_path / ".temp/snapshot-001"
 
 
 def test_same_original_path_preserves_distinct_review_versions(planned):
@@ -108,3 +115,13 @@ def test_tampered_snapshot_or_added_file_cannot_verify(planned):
     (destination / "unexpected.txt").write_bytes(b"unreviewed")
     with pytest.raises(ValueError, match="membership differs"):
         CHECKPOINT.verify(destination)
+
+
+@pytest.mark.parametrize("key", ["remote_host", "remote_checkout"])
+def test_snapshot_requires_the_planned_destination_before_reading_inputs(planned, key, monkeypatch):
+    plan, destination = planned
+    plan[key] = "test-b" if key == "remote_host" else "/srv/second"
+    monkeypatch.setattr(CHECKPOINT, "input_bytes", lambda *_: pytest.fail("read input"))
+    with pytest.raises(ValueError, match="checkpoint destination"):
+        CHECKPOINT.snapshot(plan, destination)
+    assert not destination.exists()
