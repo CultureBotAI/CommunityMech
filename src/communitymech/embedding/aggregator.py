@@ -31,18 +31,19 @@ class CommunityVectorAggregator:
             community_yaml_path: Path to community YAML file
             min_coverage: Minimum fraction of taxa that must have embeddings
             aggregation_method: Aggregation method ("mean" or "sum")
-            exclude_hosts: If True, exclude non-microbial taxa (hosts) from coverage calculation
+            exclude_hosts: Retained for compatibility. Missing vectors do not identify hosts.
 
         Returns:
             Tuple of (community_vector, metadata) or None if coverage too low
 
             Metadata includes:
                 - coverage_pct: Percentage of taxa with embeddings
-                - num_taxa: Total number of taxa in community
-                - num_microbial_taxa: Number of microbial taxa (when exclude_hosts=True)
+                - num_taxa: Unique declared NCBITaxon IDs (coverage denominator)
+                - num_microbial_taxa: Legacy name for the same denominator
+                - num_taxa_found, num_taxa_missing: Counts of unique IDs with and without vectors
                 - taxa_found: List of taxa IDs found in embeddings
                 - taxa_missing: List of taxa IDs missing from embeddings
-                - taxa_excluded: List of host taxa excluded (when exclude_hosts=True)
+                - taxa_excluded: Empty without independent host evidence (when exclude_hosts=True)
                 - aggregation_method: Method used for aggregation
         """
         # Parse YAML
@@ -55,39 +56,15 @@ class CommunityVectorAggregator:
         if not taxon_ids:
             return None
 
-        # Lookup embeddings
-        found_embeddings = []
-        found_ids = []
-        missing_ids = []
-        excluded_ids = []
-
-        for taxon_id in taxon_ids:
-            if taxon_id in self.embeddings:
-                found_embeddings.append(self.embeddings[taxon_id])
-                found_ids.append(taxon_id)
-            else:
-                missing_ids.append(taxon_id)
-
-        # Determine coverage denominator based on exclude_hosts setting
-        if exclude_hosts:
-            # Only count taxa that have embeddings (microbes) in denominator
-            # Taxa without embeddings are assumed to be hosts and excluded
-            excluded_ids = missing_ids.copy()
-            missing_ids = []
-            microbial_taxa_count = len(found_ids)
-            coverage = 1.0 if microbial_taxa_count > 0 else 0.0
-        else:
-            # Traditional coverage: found / total
-            microbial_taxa_count = len(taxon_ids)
-            coverage = len(found_ids) / len(taxon_ids) if taxon_ids else 0.0
-
-        # Skip if no microbial taxa found
-        if not found_embeddings:
+        # Count each declared ID once without changing how the vectors are pooled.
+        declared = dict.fromkeys(taxon_ids)
+        found_ids = [key for key in declared if key in self.embeddings]
+        missing_ids = [key for key in declared if key not in self.embeddings]
+        coverage = len(found_ids) / len(declared)
+        if not found_ids or coverage < min_coverage:
             return None
 
-        # Check coverage (only relevant when exclude_hosts=False)
-        if not exclude_hosts and coverage < min_coverage:
-            return None
+        found_embeddings = [self.embeddings[key] for key in taxon_ids if key in self.embeddings]
 
         # Aggregate embeddings
         if aggregation_method == "mean":
@@ -100,15 +77,17 @@ class CommunityVectorAggregator:
         # Build metadata
         metadata = {
             "coverage_pct": coverage * 100,
-            "num_taxa": len(taxon_ids),
-            "num_microbial_taxa": microbial_taxa_count,
+            "num_taxa": len(declared),
+            "num_microbial_taxa": len(declared),
+            "num_taxa_found": len(found_ids),
+            "num_taxa_missing": len(missing_ids),
             "taxa_found": found_ids,
             "taxa_missing": missing_ids,
             "aggregation_method": aggregation_method,
         }
 
         if exclude_hosts:
-            metadata["taxa_excluded"] = excluded_ids
+            metadata["taxa_excluded"] = []
 
         return community_vector, metadata
 
@@ -150,7 +129,7 @@ class CommunityVectorAggregator:
             community_dir: Directory containing community YAML files
             min_coverage: Minimum coverage threshold
             aggregation_method: Aggregation method
-            exclude_hosts: If True, exclude non-microbial taxa from coverage calculation
+            exclude_hosts: Compatibility flag passed through to aggregate_community
 
         Returns:
             Tuple of:
@@ -178,6 +157,6 @@ class CommunityVectorAggregator:
                 community_vectors[community_id] = vector
                 community_metadata[community_id] = metadata
             else:
-                print(f"⚠️  Skipping {community_id} (no microbial taxa with embeddings)")
+                print(f"⚠️  Skipping {community_id} (no vectors or insufficient taxon coverage)")
 
         return community_vectors, community_metadata
