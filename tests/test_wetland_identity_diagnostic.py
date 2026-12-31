@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -153,6 +154,36 @@ def verify_reference_case(module, current, case, reference_log):
     module.verify_references(
         current, case["directory"], case["started"], case["receipt"], case["measurement"], commands
     )
+
+
+@pytest.mark.parametrize("mutation", ["exit_code", "log_sha256", "shell_exit", "paired_hash"])
+def test_wetland_projector_checks_receipt_before_rebinding(mutation):
+    fixture = "tests/data/wetland_identity_reference_measurement_20261115.json"
+    original = subprocess.check_output(
+        ["git", "show", "a19ac7f41ca290ace93b5fc2fe61b168ca073fa4:" + fixture], cwd=ROOT
+    )
+    script = ROOT / "scripts/adhoc/redact_wetland_reference_fixture_20261115.py"
+
+    def project(raw):
+        return subprocess.run([sys.executable, "-B", script], input=raw, capture_output=True)
+
+    public = (ROOT / fixture).read_bytes()
+    assert project(original).stdout == public
+    case = json.loads(original)
+    if mutation == "exit_code":
+        case["receipt"]["exit_code"] = 1
+    elif mutation == "log_sha256":
+        case["receipt"]["log_sha256"] = "0" * 64
+    elif mutation == "shell_exit":
+        case["shell"]["exit_code"] = 1
+    else:
+        case["shell"]["log_sha256"] = case["provenance"]["receipt_raw_sha256"] = "0" * 64
+    assert case != json.loads(original)
+    result = project(json.dumps(case).encode())
+    assert result.returncode != 0
+    assert b"original wetland measurement or receipt differs" in result.stderr
+    assert not result.stdout
+    assert project(original).stdout == public
 
 
 def test_actual_retained_measurement_projection(proof):

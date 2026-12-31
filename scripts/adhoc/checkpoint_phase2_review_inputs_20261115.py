@@ -134,10 +134,19 @@ def plan_review(requested, optional=False):
     }
 
 
+def destination_digest(plan_sha256, host, checkout):
+    """Bind the destination to this plan without copying private paths into the manifest."""
+    return digest(json.dumps([plan_sha256, host, checkout]).encode())
+
+
 def snapshot(plan, output):
     output = private_output(output)
     if plan["status"] != "ready":
         raise ValueError("required review inputs are not ready")
+    planned_destination = plan.get("remote_host"), plan.get("remote_checkout")
+    if planned_destination != remote_location():
+        raise ValueError("checkpoint destination differs from the initial plan")
+    plan_sha256 = digest(json.dumps(plan, sort_keys=True).encode())
     selected = [row for row in plan["reviews"] if row["status"] == "ready"]
     names = [row["review_id"] for row in selected]
     if not names or len(set(names)) != len(names):
@@ -183,7 +192,8 @@ def snapshot(plan, output):
         "schema_version": 1,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "complete",
-        "plan_sha256": digest(json.dumps(plan, sort_keys=True).encode()),
+        "plan_sha256": plan_sha256,
+        "destination_sha256": destination_digest(plan_sha256, *planned_destination),
         "review_ids": names,
         "file_count": len(files),
         "total_bytes": total,
@@ -196,12 +206,17 @@ def snapshot(plan, output):
     return verify(output)
 
 
-def verify(directory):
+def verify(directory, *, destination=None):
     directory = directory.resolve()
     manifest_raw = (directory / "manifest.json").read_bytes()
     manifest = json.loads(manifest_raw)
     if manifest["status"] != "complete":
         raise ValueError("incomplete snapshot")
+    # Historical manifests remain readable, but cannot authorize a new transfer.
+    if destination is not None and manifest.get("destination_sha256") != destination_digest(
+        manifest["plan_sha256"], *destination
+    ):
+        raise ValueError("checkpoint destination differs or is unbound; make a fresh plan")
     expected = {"manifest.json"}
     total = 0
     for row in manifest["files"]:

@@ -32,11 +32,11 @@ def remote_paths():
 
 
 def prepare(snapshot, output, attempt):
-    host, _, parent = remote_paths()
+    host, checkout, parent = remote_paths()
     output = private_output(output)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", attempt):
         raise ValueError("simple explicit attempt label required")
-    checked = verify(snapshot)
+    checked = verify(snapshot, destination=(host, checkout))
     manifest = json.loads((snapshot / "manifest.json").read_bytes())
     output.mkdir(parents=True)
     payload = output / "payload"
@@ -45,7 +45,7 @@ def prepare(snapshot, output, attempt):
     verifier_raw = VERIFIER.read_bytes()
     with (payload / "verify_checkpoint.py").open("xb") as stream:
         stream.write(verifier_raw)
-    copied = verify(payload / "snapshot")
+    copied = verify(payload / "snapshot", destination=(host, checkout))
     if any(
         copied[key] != checked[key]
         for key in ("manifest_sha256", "files_verified", "bytes_verified")
@@ -101,7 +101,7 @@ def transfer(plan_path, run=subprocess.run):
     ):
         raise ValueError("reviewed transfer destination/helper differs")
     payload = directory / "payload"
-    checked = verify(payload / "snapshot")
+    checked = verify(payload / "snapshot", destination=(host, checkout))
     manifest = json.loads((payload / "snapshot/manifest.json").read_bytes())
     for key in ("manifest_sha256", "files_verified", "bytes_verified"):
         if checked[key] != plan["snapshot"][key]:

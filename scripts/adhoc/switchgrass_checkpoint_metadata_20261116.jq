@@ -2,10 +2,15 @@
 # Input: full87 plan002; output: bounded transfer manifest. #1996, 2026-11-16.
 # No source-body selection, copy, path discovery or network action.
 # The reviewed destination is an absolute checkout on the execution host.
-($ENV.COMMUNITYMECH_M5_CHECKOUT // "") as $checkout
-| if ($checkout | test("^(/[A-Za-z0-9_.-]+)+$") | not)
+($ENV.COMMUNITYMECH_M5_HOST // "") as $host
+| ($ENV.COMMUNITYMECH_M5_CHECKOUT // "") as $checkout
+| if ($host | test("^[A-Za-z0-9][A-Za-z0-9.-]*\\z") | not)
+  then error("set COMMUNITYMECH_M5_HOST to an SSH host alias") else . end
+| if ($checkout | test("^(/[A-Za-z0-9_.-]+)+\\z") | not)
      or ($checkout | split("/") | any(. == "." or . == ".."))
   then error("set COMMUNITYMECH_M5_CHECKOUT to an absolute checkout") else . end
+| if .remote_host != $host or .remote_checkout != $checkout
+  then error("checkpoint destination differs from the initial plan") else . end
 | [
   ".temp/phase2-schema-20261115/switchgrass-full-network-001.exit",
   ".temp/phase2-schema-20261115/switchgrass-full-network-001.json",
