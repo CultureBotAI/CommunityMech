@@ -61,3 +61,7 @@ The original XML capture checked article identity, structure and persisted
 hashes. Its receipt records the requested URL but cannot establish the HTTP
 status or final address. New XML captures require HTTP 200, the exact requested
 URL and a matching length when the server supplies one.
+
+The canary launcher invokes the checkout's `.venv/bin/python` directly and
+inherits the caller's `PATH`. Put Git and the other gate tools on that path
+before invoking the launcher.

@@ -2,6 +2,7 @@
 
 import importlib.util
 import io
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -111,6 +112,24 @@ def test_external_output_refused_before_network(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="exclusive"):
         SOURCE.prepare(tmp_path / "outside", "unused", False)
     assert not (tmp_path / "outside").exists()
+
+
+def test_canary_launcher_preserves_caller_path(tmp_path):
+    launcher = tmp_path / GATE.LAUNCHER
+    launcher.parent.mkdir(parents=True)
+    launcher.write_bytes((ROOT / GATE.LAUNCHER).read_bytes())
+    python = tmp_path / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text('#!/bin/sh\n[ "$PATH" = "$EXPECTED_PATH" ]\n')
+    python.chmod(0o755)
+    caller_path = f"{tmp_path}/custom-tools:/usr/bin:/bin"
+    result = subprocess.run(
+        ["bash", str(launcher), "--plan", "a" * 40, "1"],
+        env={"PATH": caller_path, "EXPECTED_PATH": caller_path},
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.parametrize("defect", [None, "revision", "identity", "source"])

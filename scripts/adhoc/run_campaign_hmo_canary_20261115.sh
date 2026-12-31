@@ -9,7 +9,6 @@ if [ "$#" -ne 3 ] || [[ ! "$1" =~ ^--(plan|run)$ ]] || [[ ! "$2" =~ ^[0-9a-f]{40
   echo 'Usage: run_campaign_hmo_canary_20261115.sh --plan|--run EXPECTED_SHA GENERATION' >&2
   exit 2
 fi
-export PATH="$TASK_ROOT/.venv/bin:/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 if [ "$1" = --plan ]; then
   exec .venv/bin/python scripts/adhoc/check_campaign_hmo_canary_20261115.py --expected-revision "$2" --generation "$3" --plan
 fi
