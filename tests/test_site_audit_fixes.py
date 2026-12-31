@@ -103,3 +103,18 @@ def test_missing_canonical_label_and_unknown_recipe_have_explicit_states(tmp_pat
     assert "ontology label unavailable" in html
     assert "CultureMech record link unresolved" in html
     assert "/999999.html" not in html
+
+
+def test_ecological_state_distinguishes_missing_from_asserted_values():
+    template = CommunityRenderer().env.get_template("community.html")
+
+    def state_markup(**fields):
+        page = template.render(community={"name": "Sample", **fields}, related_pages={})
+        return page.split("Ecological State</span>", 1)[1].split("</div>", 1)[0]
+
+    for state, badge in (("STABLE", "badge-natural"), ("ENGINEERED", "badge-engineered")):
+        markup = state_markup(ecological_state=state)
+        assert state in markup and badge in markup
+    for markup in (state_markup(), state_markup(ecological_state=None)):
+        assert "Not specified" in markup
+        assert "badge" not in markup
