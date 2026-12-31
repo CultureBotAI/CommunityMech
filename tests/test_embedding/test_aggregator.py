@@ -153,6 +153,20 @@ def test_partial_coverage_pools_only_available_vectors(tmp_path, method, expecte
     assert result[1]["coverage_pct"] == pytest.approx(200 / 3)
 
 
+@pytest.mark.parametrize(("method", "expected"), [("mean", [6.0, 2.0]), ("sum", [18.0, 6.0])])
+def test_repeated_taxa_keep_their_weight_when_pooling(tmp_path, method, expected):
+    """Coverage counts a repeated taxon once; the vector still includes every row."""
+    aggregator = CommunityVectorAggregator(
+        {"NCBITaxon:1": np.array([2.0, 4.0]), "NCBITaxon:2": np.array([8.0, 1.0])}
+    )
+    result = aggregator.aggregate_community(
+        _community(tmp_path, 2, 1, 2, 3), aggregation_method=method
+    )
+    assert result is not None
+    np.testing.assert_array_equal(result[0], expected)
+    assert result[1]["coverage_pct"] == pytest.approx(200 / 3)
+
+
 def test_extract_taxon_ids():
     """Test extraction of NCBITaxon IDs from YAML."""
     embeddings = {}
