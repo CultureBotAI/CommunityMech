@@ -234,6 +234,9 @@ def run(args):
                 raw = response.read(MAX_ASSET_BYTES + 1)
                 if response.status != 200 or not 0 < len(raw) <= MAX_ASSET_BYTES:
                     raise ValueError("asset response missing or exceeds size limit")
+                length = response.headers.get("Content-Length")
+                if length is not None and int(length) != len(raw):
+                    raise ValueError("asset byte count differs from HTTP Content-Length")
             total += len(raw)
             if total > MAX_TOTAL_BYTES:
                 raise ValueError("total capture exceeds size limit")

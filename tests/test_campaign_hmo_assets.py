@@ -2,7 +2,9 @@
 
 import importlib.util
 import io
+from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
@@ -12,6 +14,70 @@ SPEC = importlib.util.spec_from_file_location("hmo_assets", SCRIPT)
 assert SPEC and SPEC.loader
 assets = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(assets)
+
+
+@pytest.fixture
+def capture(tmp_path, monkeypatch):
+    """Exercise receipt writing with synthetic inputs and an in-memory HTTP response."""
+    article = tmp_path / "article.xml"
+    article.write_bytes(b"<article/>")
+    monkeypatch.setattr(assets, "ROOT", tmp_path)
+    monkeypatch.setattr(assets, "STATE", tmp_path)
+    monkeypatch.setattr(assets, "ARTICLE", article)
+    monkeypatch.setattr(assets, "__file__", str(tmp_path / SCRIPT.name))
+    for name in (assets.TARGET, assets.CACHE, SCRIPT.name):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"fixture")
+    monkeypatch.setattr(assets.subprocess, "check_output", lambda *a, **kw: "a" * 40)
+
+    def run(raw, *, length=None, name="figure.jpg", mime="image/jpeg"):
+        url = f"https://cdn.ncbi.nlm.nih.gov/pmc/{name}"
+        plan = {
+            "id": "fixture",
+            "filename": name,
+            "url": url,
+            "expected_bytes": None,
+            "expected_dimensions": [795, 475],
+        }
+        monkeypatch.setattr(assets, "asset_plan", lambda *_: plan)
+        response = io.BytesIO(raw)
+        response.status = 200
+        response.url = url
+        response.headers = Message()
+        response.headers["Content-Type"] = mime
+        if length is not None:
+            response.headers["Content-Length"] = str(length)
+        opener = SimpleNamespace(open=lambda request, timeout: response)
+        monkeypatch.setattr(assets.urllib.request, "build_opener", lambda *_: opener)
+        args = SimpleNamespace(
+            output=tmp_path / "capture", asset=["fixture"], expected_revision="a" * 40, plan=False
+        )
+        assets.run(args)
+
+    return run
+
+
+@pytest.fixture
+def jpeg():
+    stream = io.BytesIO()
+    Image.new("RGB", (795, 475), "white").save(stream, format="JPEG")
+    return stream.getvalue()
+
+
+@pytest.mark.parametrize("with_length", [True, False])
+def test_complete_asset_gets_receipts(capture, jpeg, tmp_path, with_length):
+    capture(jpeg, length=len(jpeg) if with_length else None)
+    assert (tmp_path / "capture/fixture.receipt.json").is_file()
+    assert (tmp_path / "capture/receipt.json").is_file()
+
+
+@pytest.mark.parametrize("delta", [100, -100])
+def test_asset_length_mismatch_refuses_receipts(capture, jpeg, tmp_path, delta):
+    with pytest.raises(ValueError, match="Content-Length"):
+        capture(jpeg, length=len(jpeg) + delta)
+    assert (tmp_path / "capture/failure.json").is_file()
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
 
 
 def test_only_exact_retained_primary_routes_are_admitted(monkeypatch):

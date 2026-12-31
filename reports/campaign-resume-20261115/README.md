@@ -29,3 +29,21 @@ The XML, paragraph text and asset inventory remain in the fresh M5 private names
 The later [source preparation and claim map](hmo-source-claim-map-001.md) retains the earlier checkpoint unchanged. A separately reviewed, persisted [Figure 4 canary](hmo-assets-figure-canary-002.json) preceded [seven further primary assets](hmo-assets-required-001.json): the other main figures, Supplementary Information, the supplementary-file description, microscopy Supplementary Data 5 and Source Data workbook. Actual figure pixels and bounded supplement/source-data content were inspected; the claim map distinguishes those reads from remaining full-review work.
 
 Failed acquisition assumptions and reader provenance controls are recorded under [2843](https://github.com/CultureBotAI/CommunityMech/issues/2843) and [2845](https://github.com/CultureBotAI/CommunityMech/issues/2845), with both failed and corrected attempts preserved. The record/cache remain unchanged. No campaign record gates or native scientific review save ran; this preparation does not advance the campaign.
+
+## Receipt checks after the independent review
+
+The November captures checked HTTP 200 for assets, allowed hosts, size limits,
+JATS byte counts where present, file formats and persisted hashes. The JPEG
+check used dimensions and Pillow verification. Full pixel decoding came later
+(#2994). PDF inspection included text extraction. The XLSX check read the sheet
+index. Those receipts still describe the original runs.
+
+The offline recheck matched all eight entries to their plans and size limits.
+All four JPEGs match their declared scaled dimensions. The three PDFs and one
+workbook match their JATS byte counts. JATS supplied no byte counts for the
+figures. The receipts contain neither HTTP length headers nor the underlying
+files, so they cannot establish transport completeness or independently
+reproduce the hashes, pixel decoding or workbook checks.
+
+New captures compare every asset body with HTTP `Content-Length` when present
+before writing the file or issuing a receipt (#3001).
