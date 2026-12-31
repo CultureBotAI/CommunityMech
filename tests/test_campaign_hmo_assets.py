@@ -5,8 +5,10 @@ import io
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
+from openpyxl import Workbook
 from PIL import Image
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/adhoc/fetch_campaign_hmo_assets_20261115.py"
@@ -78,6 +80,51 @@ def test_asset_length_mismatch_refuses_receipts(capture, jpeg, tmp_path, delta):
         capture(jpeg, length=len(jpeg) + delta)
     assert (tmp_path / "capture/failure.json").is_file()
     assert not list((tmp_path / "capture").glob("*receipt.json"))
+
+
+def workbook_bytes(defect):
+    book = Workbook()
+    book.active["A1"] = "first"
+    book.create_sheet("Second")["A1"] = 12345
+    original = io.BytesIO()
+    book.save(original)
+    book.close()
+    # Store the parts uncompressed so we can change bytes without changing size.
+    output = io.BytesIO()
+    with ZipFile(original) as source, ZipFile(output, "w") as target:
+        for name in source.namelist():
+            data = source.read(name)
+            if name == "xl/worksheets/sheet2.xml":
+                if defect == "missing":
+                    continue
+                if defect == "bad-cell":
+                    # Valid ZIP checksums and XML, but an unreadable numeric cell.
+                    assert data.count(b"<v>12345</v>") == 1
+                    data = data.replace(b"<v>12345</v>", b"<v>wrong</v>")
+            target.writestr(name, data)
+        target.writestr("unused.txt", b"checksum-control")
+    raw = output.getvalue()
+    if defect in ("bad-sheet-crc", "bad-other-crc"):
+        marker = b"<v>12345</v>" if defect == "bad-sheet-crc" else b"checksum-control"
+        assert raw.count(marker) == 1
+        raw = raw.replace(marker, marker.upper())
+        with ZipFile(io.BytesIO(raw)) as archive:
+            assert archive.testzip() is not None
+    return raw
+
+
+@pytest.mark.parametrize("defect", [None, "bad-sheet-crc", "bad-other-crc", "missing", "bad-cell"])
+def test_workbook_requires_every_sheet_and_valid_checksums(capture, tmp_path, defect):
+    raw = workbook_bytes(defect)
+    options = {"name": "source.xlsx", "mime": "application/octet-stream", "length": len(raw)}
+    if defect is None:
+        capture(raw, **options)
+        assert (tmp_path / "capture/receipt.json").is_file()
+    else:
+        with pytest.raises(ValueError):
+            capture(raw, **options)
+        assert (tmp_path / "capture/failure.json").is_file()
+        assert not list((tmp_path / "capture").glob("*receipt.json"))
 
 
 def test_only_exact_retained_primary_routes_are_admitted(monkeypatch):

@@ -47,3 +47,8 @@ reproduce the hashes, pixel decoding or workbook checks.
 
 New captures compare every asset body with HTTP `Content-Length` when present
 before writing the file or issuing a receipt (#3001).
+
+The original workbook receipt lists 14 worksheet names. New XLSX captures
+also check every ZIP member's checksum, match the opened worksheets to the
+declared index and read all rows of each sheet before issuing a receipt
+(#3002). This verifies readability without recalculating formulas.

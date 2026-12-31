@@ -169,6 +169,8 @@ def inspect_format(raw, plan, mime):
             "pages_with_text": sum(bool(p["text"].strip()) for p in pages),
         }, pages
     if suffix == ".xlsx":
+        from openpyxl import load_workbook
+
         if mime not in {
             "application/octet-stream",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -177,10 +179,23 @@ def inspect_format(raw, plan, mime):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             if sum(row.file_size for row in archive.infolist()) > 128 * 1024 * 1024:
                 raise ValueError("workbook expansion exceeds bounded inspection")
+            if len(set(archive.namelist())) != len(archive.infolist()) or archive.testzip():
+                raise ValueError("workbook has duplicate entries or a bad ZIP checksum")
             workbook = SafeET.fromstring(archive.read("xl/workbook.xml"))
             sheets = [row.attrib for row in workbook.findall("{*}sheets/{*}sheet")]
         if not sheets:
             raise ValueError("workbook has no worksheets")
+        book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True, keep_links=False)
+        try:
+            # A missing worksheet part can be silently skipped by the reader.
+            if [sheet.title for sheet in book.worksheets] != [row["name"] for row in sheets]:
+                raise ValueError("workbook worksheets differ from the declared index")
+            for sheet in book.worksheets:
+                sheet.reset_dimensions()
+                for _ in sheet.iter_rows(values_only=True):
+                    pass  # Exhaust the lazy reader without retaining cell values.
+        finally:
+            book.close()
         return {"format": "XLSX", "worksheets": sheets}, None
     if mime not in {"application/octet-stream", "application/vnd.ms-excel"} or not raw.startswith(
         b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
