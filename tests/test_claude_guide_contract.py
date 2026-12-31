@@ -8,6 +8,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 GUIDE = REPO / "CLAUDE.md"
+# The command reference the guide links to; most recipes moved there (#2961).
+COMMANDS = REPO / "docs/agents/commands.md"
 
 
 def _text() -> str:
@@ -15,16 +17,18 @@ def _text() -> str:
 
 
 def test_every_documented_just_recipe_exists():
-    documented = set(re.findall(r"\bjust ([a-z][a-z0-9-]*)", _text()))
     result = subprocess.run(
         ["just", "--summary"], cwd=REPO, check=True, capture_output=True, text=True
     )
     available = set(result.stdout.split())
 
-    assert documented
-    assert (
-        documented <= available
-    ), f"CLAUDE.md names missing recipes: {sorted(documented - available)}"
+    for doc in (GUIDE, COMMANDS):
+        documented = set(re.findall(r"\bjust ([a-z][a-z0-9-]*)", doc.read_text(encoding="utf-8")))
+        name = doc.relative_to(REPO)
+        assert documented, f"{name} names no just recipes; this test checked nothing there"
+        assert (
+            documented <= available
+        ), f"{name} names missing recipes: {sorted(documented - available)}"
 
 
 def test_canonical_paths_named_by_the_guide_exist():

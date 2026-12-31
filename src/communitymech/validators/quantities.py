@@ -46,7 +46,10 @@ def check_record(instance: dict) -> Iterator[tuple[str, str]]:
             yield "quantity_invalid_value", f"{path}.value: Quantity requires a number, not null"
         if isinstance(value, float) and not math.isfinite(value):
             yield "quantity_nonfinite", f"{path}.value: Quantity values must be finite"
-    for index, soil in enumerate(instance.get("soils") or []):
+    soils = instance.get("soils")
+    if not isinstance(soils, list):
+        return
+    for index, soil in enumerate(soils):
         if not isinstance(soil, dict) or not isinstance(soil.get("ph"), dict):
             continue
         unit = soil["ph"].get("unit")

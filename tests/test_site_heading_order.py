@@ -5,7 +5,9 @@ from itertools import pairwise
 from pathlib import Path
 
 import pytest
-from jinja2 import Environment, FileSystemLoader
+
+from communitymech.record_content import FACETS
+from communitymech.render import CommunityRenderer
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,10 +46,14 @@ def test_published_filter_pages_have_no_skipped_heading_levels(name):
 
 @pytest.mark.parametrize("name", ["index.html", "community_umap.html"])
 def test_filter_templates_render_without_skipped_heading_levels(name):
-    env = Environment(
-        loader=FileSystemLoader(ROOT / "src/communitymech/templates"), autoescape=True
-    )
+    env = CommunityRenderer().env
     html = env.get_template(name).render(
-        communities=[], community_data_json="[]", num_communities=0, projection_label="PaCMAP"
+        communities=[],
+        community_data_json="[]",
+        num_communities=0,
+        projection_label="PaCMAP",
+        content_counts=FACETS.counts([]),
     )
+    if name == "index.html":
+        assert 'data-content-filter="datasets"' in html
     assert_heading_order(html)

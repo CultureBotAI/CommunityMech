@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import copy
+import csv
 import importlib.util
+import subprocess
+import sys
 
 import pytest
 import yaml
@@ -218,6 +221,39 @@ def soil_quantity(value=7.0, unit="UO:0000196", label="pH"):
 def test_ph_unit_is_dimensional_not_merely_a_valid_uo_term(native):
     assert native(soil_quantity()) == []
     assert native(soil_quantity(unit="UO:0000009", label="kilogram"))
+
+
+def test_strict_scan_reports_scalar_soils_and_continues(tmp_path):
+    records = {
+        "boolean.yaml": record(soils=True),
+        "integer.yaml": record(B, soils=1),
+        "valid.yaml": record("CommunityMech:900003", soils=[{"preferred_term": "soil"}]),
+    }
+    for name, doc in records.items():
+        (tmp_path / name).write_text(yaml.safe_dump(doc))
+    report = tmp_path / "issues.tsv"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/validate_strict.py",
+            "--workers",
+            "1",
+            "--out",
+            str(report),
+            str(tmp_path),
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1 and "Traceback" not in result.stderr, result.stderr
+    assert "files scanned: 3" in " ".join(result.stderr.split())
+    with report.open(newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    assert [(row["file"], row["category"]) for row in rows] == [
+        (str(tmp_path / "boolean.yaml"), "type_mismatch"),
+        (str(tmp_path / "integer.yaml"), "type_mismatch"),
+    ]
 
 
 @pytest.mark.parametrize("value", [float("inf"), float("-inf"), float("nan")])
