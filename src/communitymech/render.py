@@ -15,7 +15,14 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
-from communitymech.paths import DOCS, record_files
+from communitymech.downstream_diagram import downstream_diagram
+from communitymech.paths import DOCS
+from communitymech.record_content import (
+    FACETS,
+    configure_browser,
+    content_vector,
+    populated_sections,
+)
 
 
 @lru_cache(maxsize=1)
@@ -57,7 +64,6 @@ class CommunityRenderer:
     """Render community YAML files to HTML pages."""
 
     def __init__(self, template_dir: Path | None = None):
-        self._record_stems: dict[str, str] | None = None
         """
         Initialize renderer with Jinja2 environment.
 
@@ -74,11 +80,14 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        configure_browser(self.env)
 
     def render_community(
         self,
         yaml_path: Path,
         output_path: Path | None = None,
+        *,
+        related_pages: dict[str, str] | None = None,
     ) -> str:
         """
         Render a single community YAML to HTML.
@@ -86,6 +95,8 @@ class CommunityRenderer:
         Args:
             yaml_path: Path to community YAML file
             output_path: Path to output HTML file (optional)
+            related_pages: Explicit page registry for this rendering population.
+                Standalone renders leave other record identifiers as plain text.
 
         Returns:
             Rendered HTML string
@@ -93,6 +104,7 @@ class CommunityRenderer:
         # Load community data
         with open(yaml_path) as f:
             community = yaml.safe_load(f)
+        community.update(populated_sections(community))
 
         # Load template
         template = self.env.get_template("community.html")
@@ -100,8 +112,9 @@ class CommunityRenderer:
         # Render
         html = template.render(
             community=community,
+            downstream=downstream_diagram(community),
             source_file=yaml_path.name,
-            related_pages=self._related_pages(community),
+            related_pages=related_pages or {},
         )
 
         # Write to file if output path provided
@@ -112,20 +125,6 @@ class CommunityRenderer:
             print(f"  ✓ {yaml_path.name} → {output_path}")
 
         return html
-
-    def _related_pages(self, community: dict) -> dict[str, str]:
-        """Page stems for the records `related_communities` names, so links resolve."""
-        wanted = {link.get("identifier") for link in community.get("related_communities") or []}
-        if not wanted:
-            return {}
-        if self._record_stems is None:
-            self._record_stems = {}
-            for path in record_files():
-                with open(path) as f:
-                    doc = yaml.safe_load(f) or {}
-                if doc.get("id"):
-                    self._record_stems[str(doc["id"])] = path.stem
-        return {rid: self._record_stems[rid] for rid in wanted if rid in self._record_stems}
 
     def render_all(
         self,
@@ -148,6 +147,17 @@ class CommunityRenderer:
         """
         output_dir = output_dir if output_dir is not None else DOCS / "communities"
         yaml_files = sorted(communities_dir.glob("*.yaml"))
+        # Only this invocation's declared population gets page links. Isolate
+        # records and stale pages in output_dir do not imply generated targets.
+        related_pages = {}
+        for path in yaml_files:
+            with open(path) as handle:
+                document = yaml.safe_load(handle) or {}
+            identifier = document.get("id")
+            if identifier:
+                if identifier in related_pages:
+                    raise ValueError(f"Ambiguous page target: duplicate record ID {identifier}")
+                related_pages[identifier] = path.stem
 
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
@@ -155,7 +165,7 @@ class CommunityRenderer:
         for yaml_file in yaml_files:
             try:
                 output_file = output_dir / f"{yaml_file.stem}.html"
-                self.render_community(yaml_file, output_file)
+                self.render_community(yaml_file, output_file, related_pages=related_pages)
             except Exception as e:
                 print(f"  ✗ {yaml_file.name}: {e}")
                 failed.append(yaml_file.name)
@@ -182,6 +192,7 @@ class CommunityRenderer:
     ) -> None:
         """Generate index.html listing all communities."""
         communities = []
+        tree_rows = []
         for yaml_file in yaml_files:
             with open(yaml_file) as f:
                 data = yaml.safe_load(f)
@@ -193,10 +204,20 @@ class CommunityRenderer:
                 metals = data.get("metals_present", [])
                 ree = data.get("rare_earth_elements_present", [])
                 metal_relevance = data.get("metal_relevance", "NOT_APPLICABLE")
+                tree_rows.append(
+                    {
+                        "id": data["id"],
+                        "label": data["name"],
+                        "group": "Communities",
+                        "categories": [data.get("community_category") or "Unassigned category"],
+                        "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
+                    }
+                )
 
                 communities.append(
                     {
                         "id": yaml_file.stem,
+                        "content_vector": content_vector(data),
                         "name": data.get("name", ""),
                         "description": data.get("description", ""),
                         "ecological_state": data.get("ecological_state", ""),
@@ -209,13 +230,20 @@ class CommunityRenderer:
                 )
 
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
+        output_dir.parent.mkdir(parents=True, exist_ok=True)
+        tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
+        (output_dir.parent / "tree.html").write_text(
+            _strip_trailing_whitespace(tree), encoding="utf-8"
+        )
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
         browser_template = self.env.get_template("index.html")
-        browser_html = browser_template.render(communities=communities)
+        browser_html = browser_template.render(
+            communities=communities,
+            content_counts=FACETS.counts(row["content_vector"] for row in communities),
+        )
 
         browser_path = output_dir.parent / "browser.html"  # docs/browser.html
-        browser_path.parent.mkdir(parents=True, exist_ok=True)
         with open(browser_path, "w") as f:
             f.write(_strip_trailing_whitespace(browser_html))
 
@@ -236,7 +264,13 @@ class CommunityRenderer:
 
         print(f"  ✓ Generated landing at {index_path}")
 
-        self._generate_downloads(communities, output_dir.parent)
+        self._generate_downloads(
+            [
+                {key: value for key, value in row.items() if key != "content_vector"}
+                for row in communities
+            ],
+            output_dir.parent,
+        )
         self._generate_schema_and_404(len(communities), output_dir.parent)
         self._generate_embedding_maps(yaml_files, output_dir)
 

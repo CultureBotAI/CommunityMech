@@ -289,6 +289,10 @@ def test_the_two_root_lists_stay_distinct():
 # `gtdb_classification` blocks, 0 `cultivation_setup` and 0 `go_terms`; none of
 # the 4 is rendered into `docs/` (324 pages for 324 kb/communities records).
 _COMMUNITY_ONLY: dict[str, str] = {
+    "test_catalogue_tree.py": (
+        "compares the tree with the public community catalogue and its native pages; "
+        "the Pages renderer takes kb/communities as its input (#2988)"
+    ),
     "test_writers_leave_a_trace.py": (
         "scoped by its own argument to tools that edit kb/communities records; "
         "its _EXEMPT entries name research/ and data/ingredients explicitly"
