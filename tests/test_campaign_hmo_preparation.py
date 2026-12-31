@@ -1,6 +1,7 @@
 """Guard source identity and private canary planning without network, 2026-11-15."""
 
 import importlib.util
+import io
 from pathlib import Path
 
 import pytest
@@ -58,6 +59,34 @@ def test_wrong_primary_is_rejected(override):
 def test_html_is_not_article():
     with pytest.raises(ValueError):
         SOURCE.inspect_primary(b"<html>" + b"challenge " * 2000 + b"</html>")
+
+
+@pytest.mark.parametrize("defect", [None, "partial", "wrong-url", "short"])
+def test_article_capture_requires_complete_response_at_planned_url(tmp_path, monkeypatch, defect):
+    monkeypatch.setattr(SOURCE, "ROOT", tmp_path)
+    monkeypatch.setattr(SOURCE, "STATE", tmp_path)
+    monkeypatch.setattr(SOURCE.subprocess, "check_output", lambda *a, **kw: "a" * 40)
+    for name in (SOURCE.TARGET, SOURCE.CACHE):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"fixture")
+    data = payload()
+    response = io.BytesIO(data)
+    response.status = 206 if defect == "partial" else 200
+    response.url = SOURCE.URL + "/other" if defect == "wrong-url" else SOURCE.URL
+    response.headers = {"Content-Length": str(len(data) + (100 if defect == "short" else 0))}
+    monkeypatch.setattr(SOURCE.urllib.request, "urlopen", lambda *a, **kw: response)
+    output = tmp_path / "capture"
+    if defect is None:
+        SOURCE.prepare(output, "a" * 40, False)
+        assert (output / "article.xml").read_bytes() == data
+        assert (output / "receipt.json").is_file()
+    else:
+        with pytest.raises(ValueError):
+            SOURCE.prepare(output, "a" * 40, False)
+        assert (output / "failure.json").is_file()
+        assert not (output / "article.xml").exists()
+        assert not (output / "receipt.json").exists()
 
 
 def test_existing_output_refused_before_network(tmp_path, monkeypatch):

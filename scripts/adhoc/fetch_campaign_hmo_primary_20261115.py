@@ -121,7 +121,14 @@ def prepare(output, expected_revision, plan_only):
             URL, headers={"User-Agent": "CommunityMech anonymous primary-source preparation"}
         )
         with urllib.request.urlopen(request, timeout=60) as response:
+            if response.status != 200:
+                raise ValueError("expected HTTP 200 for the complete article")
+            if response.url != URL:
+                raise ValueError("article response differs from the planned URL")
             payload = response.read()
+            length = response.headers.get("Content-Length")
+            if length is not None and int(length) != len(payload):
+                raise ValueError("article byte count differs from HTTP Content-Length")
         inspected = inspect_primary(payload)
         with (output / "article.xml").open("xb") as stream:
             stream.write(payload)

@@ -56,3 +56,8 @@ declared index and read all rows of each sheet before issuing a receipt
 All eight recorded final URLs exactly match their planned URLs. The original
 helper checked the final host and recorded the address. New captures reject
 any different final URL, even on an allowed host (#2843).
+
+The original XML capture checked article identity, structure and persisted
+hashes. Its receipt records the requested URL but cannot establish the HTTP
+status or final address. New XML captures require HTTP 200, the exact requested
+URL and a matching length when the server supplies one.
