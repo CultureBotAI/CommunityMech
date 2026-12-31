@@ -52,3 +52,7 @@ The original workbook receipt lists 14 worksheet names. New XLSX captures
 also check every ZIP member's checksum, match the opened worksheets to the
 declared index and read all rows of each sheet before issuing a receipt
 (#3002). This verifies readability without recalculating formulas.
+
+All eight recorded final URLs exactly match their planned URLs. The original
+helper checked the final host and recorded the address. New captures reject
+any different final URL, even on an allowed host (#2843).

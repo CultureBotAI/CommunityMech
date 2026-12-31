@@ -33,7 +33,7 @@ def capture(tmp_path, monkeypatch):
         path.write_bytes(b"fixture")
     monkeypatch.setattr(assets.subprocess, "check_output", lambda *a, **kw: "a" * 40)
 
-    def run(raw, *, length=None, name="figure.jpg", mime="image/jpeg"):
+    def run(raw, *, length=None, name="figure.jpg", mime="image/jpeg", final_url=None):
         url = f"https://cdn.ncbi.nlm.nih.gov/pmc/{name}"
         plan = {
             "id": "fixture",
@@ -45,7 +45,7 @@ def capture(tmp_path, monkeypatch):
         monkeypatch.setattr(assets, "asset_plan", lambda *_: plan)
         response = io.BytesIO(raw)
         response.status = 200
-        response.url = url
+        response.url = final_url or url
         response.headers = Message()
         response.headers["Content-Type"] = mime
         if length is not None:
@@ -78,6 +78,15 @@ def test_complete_asset_gets_receipts(capture, jpeg, tmp_path, with_length):
 def test_asset_length_mismatch_refuses_receipts(capture, jpeg, tmp_path, delta):
     with pytest.raises(ValueError, match="Content-Length"):
         capture(jpeg, length=len(jpeg) + delta)
+    assert (tmp_path / "capture/failure.json").is_file()
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
+
+
+@pytest.mark.parametrize("path", ["pmc/another.jpg", "other/figure.jpg"])
+def test_same_size_asset_at_another_allowed_address_is_refused(capture, jpeg, tmp_path, path):
+    final = f"https://cdn.ncbi.nlm.nih.gov/{path}"
+    with pytest.raises(ValueError, match="planned URL"):
+        capture(jpeg, length=len(jpeg), final_url=final)
     assert (tmp_path / "capture/failure.json").is_file()
     assert not list((tmp_path / "capture").glob("*receipt.json"))
 

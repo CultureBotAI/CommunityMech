@@ -245,6 +245,8 @@ def run(args):
             )
             with opener.open(request, timeout=60) as response:
                 final_url = checked_url(response.url)
+                if final_url != selected["url"]:
+                    raise ValueError("asset response differs from the planned URL")
                 mime = response.headers.get_content_type()
                 raw = response.read(MAX_ASSET_BYTES + 1)
                 if response.status != 200 or not 0 < len(raw) <= MAX_ASSET_BYTES:
