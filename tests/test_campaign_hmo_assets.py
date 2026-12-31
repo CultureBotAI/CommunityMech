@@ -66,6 +66,29 @@ def test_actual_image_control_rejects_html_size_and_dimension_mismatches():
     assert assets.inspect_format(raw, plan, "image/jpeg")[0]["format"] == "JPEG"
 
 
+@pytest.mark.parametrize("padding", [b"", bytes(100)], ids=["truncated", "padded"])
+def test_jpeg_must_decode_even_when_dimensions_match(padding):
+    stream = io.BytesIO()
+    Image.new("RGB", (795, 475), "white").save(stream, format="JPEG")
+    raw = stream.getvalue()
+    plan = {
+        "filename": "figure.jpg",
+        "expected_bytes": None,
+        "expected_dimensions": [1988, 1189],
+        "expected_scaled_dimensions": [795, 475],
+    }
+    assert assets.inspect_format(raw, plan, "image/jpeg")[0]["rendition"] == "scaled"
+    damaged = raw[:-100] + padding
+    assert damaged != raw
+    with Image.open(io.BytesIO(damaged)) as image:
+        assert image.size == (795, 475)
+        with pytest.raises(OSError):
+            image.load()
+    with pytest.raises(OSError):
+        assets.inspect_format(damaged, plan, "image/jpeg")
+    assert assets.inspect_format(raw, plan, "image/jpeg")[0]["rendition"] == "scaled"
+
+
 def test_only_explicit_original_or_scaled_dimensions_are_accepted():
     plan = {
         "filename": "figure.jpg",

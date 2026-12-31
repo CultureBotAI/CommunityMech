@@ -137,9 +137,13 @@ def inspect_format(raw, plan, mime):
             raise ValueError("expected JPEG content and MIME")
         with Image.open(io.BytesIO(raw)) as image:
             dimensions = list(image.size)
-            image.verify()
-        if dimensions not in [plan["expected_dimensions"], plan.get("expected_scaled_dimensions")]:
-            raise ValueError("figure dimensions differ from the retained JATS")
+            if dimensions not in [
+                plan["expected_dimensions"],
+                plan.get("expected_scaled_dimensions"),
+            ]:
+                raise ValueError("figure dimensions differ from the retained JATS")
+            # JPEG headers can survive truncation. Decode before issuing a receipt.
+            image.load()
         return {
             "format": "JPEG",
             "dimensions": dimensions,
