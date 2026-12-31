@@ -179,6 +179,48 @@ def test_chart_does_not_hide_invalid_parts_or_later_cells(capture, tmp_path, def
     assert not list((tmp_path / "capture").glob("*receipt.json"))
 
 
+def rewrite_workbook_part(raw, part, old, new):
+    """Change one XML attribute while preserving valid ZIP checksums."""
+    output = io.BytesIO()
+    with ZipFile(io.BytesIO(raw)) as source, ZipFile(output, "w") as target:
+        assert part in source.namelist()
+        for path in source.namelist():
+            data = source.read(path)
+            if path == part:
+                assert data.count(old) == 1 and old != new
+                data = data.replace(old, new)
+            target.writestr(path, data)
+    changed = output.getvalue()
+    if len(old) == len(new):
+        assert len(changed) == len(raw)
+    with ZipFile(io.BytesIO(changed)) as archive:
+        assert archive.testzip() is None
+    return changed
+
+
+@pytest.mark.parametrize(
+    ("part", "old", "new"),
+    [
+        ("xl/_rels/workbook.xml.rels", b"worksheets/sheet2.xml", b"worksheets/sheet1.xml"),
+        ("xl/workbook.xml", b'r:id="rId3"', b'r:id="rId1"'),
+        ("xl/_rels/workbook.xml.rels", b"/xl/worksheets/sheet2.xml", b"worksheets/./sheet1.xml"),
+    ],
+)
+def test_tabs_cannot_share_a_normalized_sheet_part(capture, tmp_path, part, old, new):
+    raw = workbook_bytes("bad-cell", chart="separate")
+    plan = {"filename": "source.xlsx", "expected_bytes": len(raw)}
+    mime = "application/octet-stream"
+    with pytest.raises(ValueError, match="wrong"):
+        assets.inspect_format(raw, plan, mime)
+    changed = rewrite_workbook_part(raw, part, old, new)
+    with pytest.raises(ValueError, match="duplicate workbook sheet part"):
+        capture(changed, name=plan["filename"], mime=mime, length=len(changed))
+    assert (tmp_path / "capture/failure.json").is_file()
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
+    with pytest.raises(ValueError, match="wrong"):
+        assets.inspect_format(raw, plan, mime)
+
+
 @pytest.mark.parametrize("mismatch", ["order", "type"])
 def test_reader_must_agree_with_declared_sheet_order_and_types(
     capture, tmp_path, monkeypatch, mismatch

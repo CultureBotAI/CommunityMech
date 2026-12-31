@@ -135,6 +135,7 @@ def sheet_index(archive, sheets):
         raise ValueError("invalid workbook relationship IDs")
     types = {f"{REL_NS}/{kind}": kind for kind in ("worksheet", "chartsheet")}
     parts = set(archive.namelist())
+    used_parts = set()
     index = []
     for row in sheets:
         rel = by_id.get(row.get(f"{{{REL_NS}}}id"))
@@ -144,6 +145,10 @@ def sheet_index(archive, sheets):
         part = posixpath.normpath(posixpath.join("/xl", rel.get("Target", ""))).lstrip("/")
         if not kind or part not in parts:
             raise ValueError("unsupported or missing workbook sheet")
+        # Distinct relationship IDs can alias the same part and hide a later sheet.
+        if part in used_parts:
+            raise ValueError("duplicate workbook sheet part")
+        used_parts.add(part)
         # The reader dispatches on relationship type alone. Verify the part itself
         # before treating a sheet as a chart and skipping the data-row pass.
         with archive.open(part) as stream:
