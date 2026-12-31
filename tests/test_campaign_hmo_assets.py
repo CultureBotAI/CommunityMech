@@ -2,6 +2,7 @@
 
 import importlib.util
 import io
+import json
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from zipfile import ZipFile
 
 import pytest
 from openpyxl import Workbook
+from openpyxl.chart import BarChart, Reference
 from PIL import Image
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/adhoc/fetch_campaign_hmo_assets_20261115.py"
@@ -91,10 +93,17 @@ def test_same_size_asset_at_another_allowed_address_is_refused(capture, jpeg, tm
     assert not list((tmp_path / "capture").glob("*receipt.json"))
 
 
-def workbook_bytes(defect):
+def workbook_bytes(defect, *, chart=None):
     book = Workbook()
     book.active["A1"] = "first"
     book.create_sheet("Second")["A1"] = 12345
+    if chart:
+        plot = BarChart()
+        plot.add_data(Reference(book["Second"], min_col=1, min_row=1))
+        if chart == "separate":
+            book.create_chartsheet("Summary", index=1).add_chart(plot)
+        else:
+            book.active.add_chart(plot, "C1")
     original = io.BytesIO()
     book.save(original)
     book.close()
@@ -103,6 +112,11 @@ def workbook_bytes(defect):
     with ZipFile(original) as source, ZipFile(output, "w") as target:
         for name in source.namelist():
             data = source.read(name)
+            if name == "xl/chartsheets/sheet1.xml" and defect == "missing-chart":
+                continue
+            if name == "xl/_rels/workbook.xml.rels" and defect == "wrong-type":
+                assert data.count(b"/relationships/chartsheet") == 1
+                data = data.replace(b"/relationships/chartsheet", b"/relationships/worksheet")
             if name == "xl/worksheets/sheet2.xml":
                 if defect == "missing":
                     continue
@@ -134,6 +148,57 @@ def test_workbook_requires_every_sheet_and_valid_checksums(capture, tmp_path, de
             capture(raw, **options)
         assert (tmp_path / "capture/failure.json").is_file()
         assert not list((tmp_path / "capture").glob("*receipt.json"))
+
+
+@pytest.mark.parametrize("chart", ["embedded", "separate"])
+def test_chart_preserves_full_workbook_index(capture, tmp_path, chart):
+    raw = workbook_bytes(None, chart=chart)
+    capture(raw, name="source.xlsx", mime="application/octet-stream", length=len(raw))
+    receipt = json.loads((tmp_path / "capture/fixture.receipt.json").read_bytes())
+    names = [row["name"] for row in receipt["content"]["worksheets"]]
+    assert names == (["Sheet", "Summary", "Second"] if chart == "separate" else ["Sheet", "Second"])
+    assert (tmp_path / "capture/receipt.json").is_file()
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("missing-chart", "missing workbook sheet"),
+        ("wrong-type", "sheet type differs"),
+        ("missing", "missing workbook sheet"),
+        ("bad-cell", "wrong"),
+        ("bad-sheet-crc", "bad ZIP checksum"),
+        ("bad-other-crc", "bad ZIP checksum"),
+    ],
+)
+def test_chart_does_not_hide_invalid_parts_or_later_cells(capture, tmp_path, defect, message):
+    raw = workbook_bytes(defect, chart="separate")
+    with pytest.raises(ValueError, match=message):
+        capture(raw, name="source.xlsx", mime="application/octet-stream", length=len(raw))
+    assert (tmp_path / "capture/failure.json").is_file()
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
+
+
+@pytest.mark.parametrize("mismatch", ["order", "type"])
+def test_reader_must_agree_with_declared_sheet_order_and_types(
+    capture, tmp_path, monkeypatch, mismatch
+):
+    raw = workbook_bytes(None, chart="separate")
+    first, chart, second = [SimpleNamespace(title=t) for t in ("Sheet", "Summary", "Second")]
+    reader = SimpleNamespace(
+        sheetnames=["Sheet", "Summary", "Second"],
+        worksheets=[first, second],
+        chartsheets=[chart],
+        close=lambda: None,
+    )
+    if mismatch == "order":
+        reader.sheetnames = ["Sheet", "Second", "Summary"]
+    else:
+        reader.worksheets, reader.chartsheets = [first, chart], [second]
+    monkeypatch.setattr("openpyxl.load_workbook", lambda *a, **kw: reader)
+    with pytest.raises(ValueError, match="differ from the declared index"):
+        capture(raw, name="source.xlsx", mime="application/octet-stream", length=len(raw))
+    assert not list((tmp_path / "capture").glob("*receipt.json"))
 
 
 def test_only_exact_retained_primary_routes_are_admitted(monkeypatch):

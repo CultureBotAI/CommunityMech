@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import io
 import json
+import posixpath
 import re
 import subprocess
 import urllib.parse
@@ -124,6 +125,35 @@ def asset_plan(payload, asset):
     }
 
 
+def sheet_index(archive, sheets):
+    """Resolve each declared sheet in workbook order, independently of the reader."""
+    from openpyxl.xml.constants import REL_NS, SHEET_MAIN_NS
+
+    relationships = SafeET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+    by_id = {rel.get("Id"): rel for rel in relationships}
+    if len(by_id) != len(relationships) or None in by_id:
+        raise ValueError("invalid workbook relationship IDs")
+    types = {f"{REL_NS}/{kind}": kind for kind in ("worksheet", "chartsheet")}
+    parts = set(archive.namelist())
+    index = []
+    for row in sheets:
+        rel = by_id.get(row.get(f"{{{REL_NS}}}id"))
+        if rel is None or rel.get("TargetMode", "Internal") != "Internal":
+            raise ValueError("missing or external sheet relationship")
+        kind = types.get(rel.get("Type"))
+        part = posixpath.normpath(posixpath.join("/xl", rel.get("Target", ""))).lstrip("/")
+        if not kind or part not in parts:
+            raise ValueError("unsupported or missing workbook sheet")
+        # The reader dispatches on relationship type alone. Verify the part itself
+        # before treating a sheet as a chart and skipping the data-row pass.
+        with archive.open(part) as stream:
+            _, root = next(SafeET.iterparse(stream, events=("start",)))
+            if root.tag != f"{{{SHEET_MAIN_NS}}}{kind}":
+                raise ValueError("sheet type differs from the declared relationship")
+        index.append((row["name"], kind))
+    return index
+
+
 def inspect_format(raw, plan, mime):
     suffix = Path(plan["filename"]).suffix
     if mime in {"text/html", "text/plain"}:
@@ -183,13 +213,16 @@ def inspect_format(raw, plan, mime):
                 raise ValueError("workbook has duplicate entries or a bad ZIP checksum")
             workbook = SafeET.fromstring(archive.read("xl/workbook.xml"))
             sheets = [row.attrib for row in workbook.findall("{*}sheets/{*}sheet")]
-        if not sheets:
-            raise ValueError("workbook has no worksheets")
+            if not sheets:
+                raise ValueError("workbook has no worksheets")
+            declared = sheet_index(archive, sheets)
         book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True, keep_links=False)
         try:
-            # A missing worksheet part can be silently skipped by the reader.
-            if [sheet.title for sheet in book.worksheets] != [row["name"] for row in sheets]:
-                raise ValueError("workbook worksheets differ from the declared index")
+            # sheetnames includes chart sheets in tab order. Only worksheets have rows.
+            kinds = {sheet.title: "worksheet" for sheet in book.worksheets}
+            kinds.update({sheet.title: "chartsheet" for sheet in book.chartsheets})
+            if [(name, kinds.get(name)) for name in book.sheetnames] != declared:
+                raise ValueError("workbook sheets differ from the declared index")
             for sheet in book.worksheets:
                 sheet.reset_dimensions()
                 for _ in sheet.iter_rows(values_only=True):
