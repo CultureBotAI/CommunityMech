@@ -45,7 +45,9 @@ GATE_RECIPES = {
 }
 REQUIRED_ONTOLOGIES = frozenset({"NCBITaxon", "ENVO", "PO", "UBERON", "CHEBI", "GO"})
 LOCAL_ONTOLOGIES = {
-    prefix: Path("/Users/marcin/.data/oaklib") / (prefix.lower() + ".db")
+    prefix: Path(os.environ.get("PYSTOW_HOME", Path.home() / ".data"))
+    / "oaklib"
+    / (prefix.lower() + ".db")
     for prefix in REQUIRED_ONTOLOGIES
 }
 

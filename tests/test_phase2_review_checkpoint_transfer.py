@@ -20,6 +20,8 @@ SPEC.loader.exec_module(VERIFIER)
 
 @pytest.fixture
 def staged(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMMUNITYMECH_M5_HOST", "test-host")
+    monkeypatch.setenv("COMMUNITYMECH_M5_CHECKOUT", "/srv/checkout")
     monkeypatch.setattr(core, "ROOT", tmp_path)
     monkeypatch.setattr(transport, "ROOT", tmp_path)
     source = tmp_path / "source"
@@ -66,7 +68,7 @@ def fake_runner(directory, plan, calls, failure=None):
         if argv[0] == "ssh":
             text = argv[-1]
             if text.startswith("cd "):
-                stdout = (transport.REMOTE_CHECKOUT + "\n").encode()
+                stdout = ("/srv/checkout" + "\n").encode()
             elif "mkdir " in text and failure == "existing_destination":
                 code = 1
             elif text.startswith("shasum "):
@@ -133,3 +135,17 @@ def test_rehashed_filelist_cannot_copy_undeclared_files(staged):
     with pytest.raises(ValueError, match="undeclared or missing"):
         transport.transfer(directory / "plan.json", run=fake_runner(directory, plan, calls))
     assert not calls and not (directory / "transfer-started.json").exists()
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [("COMMUNITYMECH_M5_HOST", "other-host"), ("COMMUNITYMECH_M5_CHECKOUT", "/srv/other")],
+)
+def test_changed_destination_is_refused_before_transport(staged, monkeypatch, key, value):
+    directory, _ = staged
+    monkeypatch.setenv(key, value)
+    with pytest.raises(ValueError, match="destination/helper differs"):
+        transport.transfer(
+            directory / "plan.json", run=lambda *args, **kwargs: pytest.fail("transport")
+        )
+    assert not (directory / "transfer-started.json").exists()

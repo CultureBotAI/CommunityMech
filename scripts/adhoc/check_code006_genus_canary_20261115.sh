@@ -18,11 +18,8 @@ expected_record=c2cf66bb2d62e59ac75c16db1aa9598a33719c6461822ae237d44558c6c91ea9
 [[ "$(shasum -a 256 "$target" | cut -d ' ' -f 1)" == "$expected_record" ]]
 [[ "$(shasum -a 256 "$state/genus-applied-001/receipt.json" | cut -d ' ' -f 1)" == 14a946e2082e7203b18b39d3c5862403c56eb47ee2844fb917b35b1b4d00123c ]]
 [[ "$(cat "$state/install-001.exit")" == 0 ]]
-export PATH=/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin
 export UV_NO_SYNC=true UV_OFFLINE=true JUST_NO_DOTENV=true PYTHONUNBUFFERED=1
-export PYSTOW_HOME=/Users/marcin/.data
 export KG_MICROBE_DIR="$PWD/$state/kg-microbe"
-export CLAW_SRC=/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/src
 command=(just --verbose --no-dotenv --color never)
 case "$mode" in
   plan) command+=(--dry-run) ;;

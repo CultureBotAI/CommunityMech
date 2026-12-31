@@ -175,3 +175,26 @@ def test_standalone_corrupted_log_binding_is_refused(native_receipt, change):
     with pytest.raises(ValueError, match="incomplete or inconsistent"):
         module.export(name)
     assert not output.exists()
+
+
+def test_public_log_hides_home_and_pytest_owner_but_keeps_raw_binding(native_receipt):
+    name = "phase2-code004-qc"
+    module, _, _, _, _ = native_receipt(name)
+    log = module.STATE / f"{name}.log"
+    raw = ("/home" + "/example/work\n/tmp/pytest-of-example/pytest-7/test_a\n").encode()
+    log.write_bytes(raw)
+    path = module.STATE / f"{name}.json"
+    receipt = json.loads(path.read_bytes())
+    receipt.update(log_bytes=len(raw), log_sha256=module.digest(raw))
+    receipt["command"] = ["just", raw.decode().splitlines()[0]]
+    path.write_text(json.dumps(receipt))
+    module.export(name)
+    public = (module.OUTPUT / f"{name}.log.txt").read_bytes()
+    info = json.loads((module.OUTPUT / f"{name}.receipt.json").read_bytes())["public_evidence"]
+    assert b"example" not in public
+    assert b"example" not in (module.OUTPUT / f"{name}.receipt.json").read_bytes()
+    assert b"pytest-7/test_a" in public
+    assert log.read_bytes() == raw
+    assert info["raw_log_sha256"] == module.digest(raw)
+    assert info["public_log_sha256"] == module.digest(public)
+    assert info["public_log_bytes"] == len(public)

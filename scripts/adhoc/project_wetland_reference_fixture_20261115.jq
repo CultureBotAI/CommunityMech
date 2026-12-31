@@ -1,4 +1,5 @@
 # Purpose: project actual471 reference metadata for public contract controls.
+# For publication pipe this intermediate output to redact_wetland_reference_fixture_20261115.py.
 # Inputs: --slurpfile measurement/start/receipt/shell/references; outputs stdout.
 # No source bodies; runtime/cache breadth omitted only in this test fixture.
 # Serves issue2910, 2026-11-15; actual full raw artifacts remain immutable.

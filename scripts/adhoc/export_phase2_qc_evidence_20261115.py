@@ -31,6 +31,20 @@ STANDALONE_RECIPES = frozenset(
 )
 
 
+def scrub_log_locations(text, counts):
+    """Cover Linux test parameters and pytest temporary directories on either platform."""
+    for label, pattern in (
+        ("private_home_path", r"/home/[^/\s'\"<>]+"),
+        (
+            "pytest_directory",
+            r"(?:/private/var/folders/[^/]+/[^/]+/T|/tmp)?/pytest-of-[^/\s'\"<>]+",
+        ),
+    ):
+        text, n = re.subn(pattern, f"<REDACTED:{label}>", text)
+        counts[label] += n
+    return text
+
+
 def export(name):
     standalone = None
     if "-standalone-" in name:
@@ -88,7 +102,7 @@ def export(name):
             occurrences = text.count(private_cwd)
             counts["source_repository_absolute_path"] += occurrences
             text = text.replace(private_cwd, "<REPO>")
-        return sanitize(text, counts)
+        return scrub_log_locations(sanitize(text, counts), counts)
 
     public_log = scrub(raw_log.decode("utf-8")).encode("utf-8")
     public_receipt = json.loads(scrub(raw_receipt.decode("utf-8")))

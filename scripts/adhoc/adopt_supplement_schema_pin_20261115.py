@@ -25,7 +25,6 @@ EXPECTED_BEFORE = {
     "scripts/.vendored_canon_ref": "fd0d27c3ef06c3880e429242131ee858335988d0229393800a3a12288445e1bf",
 }
 EXPECTED = set(EXPECTED_BEFORE)
-EXPECTED_ROOT = Path("/Users/marcin/agent-work/CommunityMech/supplement-adoption-1996-20261115")
 EXPECTED_BRANCH = "fix/supplement-adoption-1996-20261115"
 
 
@@ -39,11 +38,18 @@ def git(root, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--expected-root", type=Path, required=True, help="Reviewed isolated adoption checkout"
+    )
     parser.add_argument("--claw-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-    if ROOT != EXPECTED_ROOT or git(ROOT, "branch", "--show-current") != EXPECTED_BRANCH:
+    if (
+        not args.expected_root.is_absolute()
+        or args.expected_root.resolve() != ROOT
+        or git(ROOT, "branch", "--show-current") != EXPECTED_BRANCH
+    ):
         parser.error("this preparation is restricted to its isolated feature worktree")
     source = args.claw_root.resolve()
     output = args.output.resolve()

@@ -126,8 +126,8 @@ retained privately rather than reproduced as new execution evidence.
 524997c84c7ea6185613ec5c6fd17ca2a6a477793974301cd6515e03812a5137  reports/phase2-completion-20261115/code006-outcome.md
 2c8c5645f8115d2982d3c8e39545a4ec723cfb5bd616ee9436ac5c5fe0adcb2a  reports/phase2-completion-20261115/code006-crosswalk-prerequisite.md
 aff0243950fba74ebea87fcf97f9ca94db0a8647c8eed4b12c26aea98e497ae1  reports/phase2-completion-20261115/code006-standalone-outcome.md
-1e67b328abd24a82bcb3e91a5475d4dbce8d4b7eae7c5d689b38ab9310fc4713  reports/phase2-completion-20261115/technical-evidence/phase2-code006-qc-references.receipt.json
-ef9424eff65437263a9c96a5ad9a27d1d010938cb5b46789bc0322e3535d73c7  reports/phase2-completion-20261115/technical-evidence/phase2-code006-qc-references.log.txt
+7bde737f8678a70c9996962dfc74739c1796724bf0d30e6da6ea4dceee973235  reports/phase2-completion-20261115/technical-evidence/phase2-code006-qc-references.receipt.json
+8427751c0f2e603ff9e282aeadf15c28e0dd1ac2a6d09381884cd5a920d234d5  reports/phase2-completion-20261115/technical-evidence/phase2-code006-qc-references.log.txt
 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  reports/phase2-completion-20261115/technical-evidence/phase2-code006-qc-references.exit.txt
 6965c9f0f73ebae32675828ed8f69ff4ab079f1695e6ecf92b48372a488ae66f  reports/gtdb-source-routes-2849-20261115/CORPUS-CHECK.md
 76add2b275eb405cae0f71de6e3dc620bd6bc4703baafbe86209ed445a6c213e  reports/gtdb-source-routes-2849-20261115/corpus-run-001.receipt.json

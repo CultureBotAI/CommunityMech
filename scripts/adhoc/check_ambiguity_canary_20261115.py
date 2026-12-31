@@ -22,7 +22,8 @@ BEFORE = "b6dc768bf6f705611933fc50882d91957225ef1e32c61330e1adb717fe175790"
 AFTER = "d1843b01c495ca1a2c44820435e3a60b76e65089eff627590c26b5d0e003bcb6"
 APPLIED = STATE / "ambiguity-apply-001/receipt.json"
 APPLIED_SHA = "9aae41ac2845de3d650de74e2913d0b469c30fc8fddd332eb70eb9fa8293e785"
-CLAW = Path("/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw")
+CLAW_SOURCE = (ROOT / os.environ.get("CLAW_SRC", "../../culturebotai-claw/src")).resolve()
+CLAW = CLAW_SOURCE.parent
 CLAW_REVISION = "23899092a4a2aedf53ff4435c0bdc03ebd79e6be"
 HISTORY = "history/records/Faecalibacterium_Prausnitzii_A2_165_2FL_FOS_Monoculture_Baseline"
 RECIPES = {
@@ -96,7 +97,7 @@ def main():
         command.append("--dry-run")
     command.append(RECIPES[args.gate])
     if args.gate == "new-history":
-        if head(CLAW) != CLAW_REVISION:
+        if CLAW_SOURCE.name != "src" or head(CLAW) != CLAW_REVISION:
             raise ValueError("native history scaffolder revision changed")
         paths.extend(sorted((CLAW / "src/kg_microbe_history").glob("*.py")))
         paths.append(CLAW / "src/kg_microbe_governance/artifacts/schema/history.yaml")
@@ -166,14 +167,11 @@ def main():
         raise ValueError("reviewed source changed before native command")
     env = dict(os.environ)
     env.update(
-        PATH="/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
         UV_NO_SYNC="true",
         UV_OFFLINE="true",
         JUST_NO_DOTENV="true",
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONUNBUFFERED="1",
-        PYSTOW_HOME="/Users/marcin/.data",
-        CLAW_SRC=str(CLAW / "src"),
         KG_MICROBE_DIR=str(STATE / "kg-microbe"),
     )
     output.mkdir()

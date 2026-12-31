@@ -27,11 +27,9 @@ target="data/isolates/$slug.yaml"
 [[ "$(shasum -a 256 "$target" | cut -d ' ' -f 1)" == "$expected_record" ]]
 [[ "$(shasum -a 256 "$application" | cut -d ' ' -f 1)" == "$application_sha" ]]
 [[ "$(cat "$state/install-001.exit")" == 0 ]]
-export PATH=/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin
 export UV_NO_SYNC=true UV_OFFLINE=true JUST_NO_DOTENV=true PYTHONUNBUFFERED=1
-export PYSTOW_HOME=/Users/marcin/.data
+export CLAW_SRC="${CLAW_SRC-../../culturebotai-claw/src}"
 export KG_MICROBE_DIR="$PWD/$state/kg-microbe"
-export CLAW_SRC=/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw/src
 command=(just --verbose --no-dotenv --color never)
 case "$mode" in
   plan) command+=(--dry-run) ;;

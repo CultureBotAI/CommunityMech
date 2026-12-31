@@ -158,6 +158,19 @@ def verify_reference_case(module, current, case, reference_log):
 def test_actual_retained_measurement_projection(proof):
     module, _, current, *_ = proof
     case, log = reference_case(module)
+    args = case["measurement"]["invocation"]["argv"]
+    assert args[1::2] == [
+        case["receipt"]["target"],
+        "src/communitymech/schema/communitymech.yaml",
+        "conf/reference_validator.yaml",
+        "references_cache",
+    ]
+    # Check the shipped projection before the tamper harness recomputes any hashes.
+    measurement = (json.dumps(case["measurement"], indent=2) + "\n").encode()
+    outer_log = (json.dumps(case["receipt"], indent=2) + "\n").encode()
+    assert module.identity.sha(measurement) == case["receipt"]["measurement_sha256"]
+    assert module.identity.sha(outer_log) == case["shell"]["log_sha256"]
+    assert len(outer_log) == case["shell"]["log_bytes"]
     assert case["measurement"]["counts"]["snippet_occurrences_compared"] == 16
     verify_reference_case(module, current, case, log)
 

@@ -7,6 +7,7 @@ successor manifest. No canonical/cache/history/review changes (#2848/#2864).
 
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 
@@ -14,7 +15,9 @@ import scoped_gtdb_evidence_20261115 as evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "68699871415fda3c9eebf20382a315f9f3c7b17a"
-M5_CHECKOUT = b"/Users/marcin/agent-work/CommunityMech/gtdb-genus-subset-20261115"
+M5_ROOT = Path(os.environ.get("COMMUNITYMECH_M5_CHECKOUT", ROOT))
+if not M5_ROOT.is_absolute() or Path("/") == M5_ROOT or ".." in M5_ROOT.parts:
+    raise ValueError("expected an absolute M5 checkout path")
 
 
 def main():
@@ -136,8 +139,8 @@ def main():
         public_log = log_raw
         replacements = 0
         if check["check_id"] == "strict":
-            replacements = log_raw.count(M5_CHECKOUT)
-            public_log = log_raw.replace(M5_CHECKOUT, b"<checkout>")
+            replacements = log_raw.count(bytes(M5_ROOT))
+            public_log = log_raw.replace(bytes(M5_ROOT), b"<checkout>")
         pending[output / (check["check_id"] + ".log.txt")] = public_log
         pending[output / (check["check_id"] + ".exit.txt")] = captured[code]
         gate_rows.append(
@@ -179,7 +182,9 @@ def main():
     ).encode()
     for raw in pending.values():
         text = raw.decode()
-        if "/Users/" in text or re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text):
+        if re.search(r"/(?:Users|home)/", text) or re.search(
+            r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text
+        ):
             raise ValueError("private path/contact in public artifact")
     evidence.verify_captured(captured)
     if not args.plan:

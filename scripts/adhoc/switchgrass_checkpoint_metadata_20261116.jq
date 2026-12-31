@@ -1,7 +1,12 @@
 # Select exactly five missing metadata files from the verified native checkpoint plan.
 # Input: full87 plan002; output: bounded transfer manifest. #1996, 2026-11-16.
 # No source-body selection, copy, path discovery or network action.
-[
+# The reviewed destination is an absolute checkout on the execution host.
+($ENV.COMMUNITYMECH_M5_CHECKOUT // "") as $checkout
+| if ($checkout | test("^(/[A-Za-z0-9_.-]+)+$") | not)
+     or ($checkout | split("/") | any(. == "." or . == ".."))
+  then error("set COMMUNITYMECH_M5_CHECKOUT to an absolute checkout") else . end
+| [
   ".temp/phase2-schema-20261115/switchgrass-full-network-001.exit",
   ".temp/phase2-schema-20261115/switchgrass-full-network-001.json",
   ".temp/phase2-schema-20261115/switchgrass-full-network-001.log",
@@ -17,7 +22,7 @@
   then error("missing, duplicate or changed metadata row") else . end
 | {schema_version:1,
    scope:"Five existing native metadata files only; no article or figure content.",
-   destination:"/Users/marcin/agent-work/CommunityMech/supplement-adoption-1996-20261115",
+   destination:$checkout,
    canary:".temp/phase2-schema-20261115/switchgrass-full-network-001.json",
    files:[$selected[] | {path:.original_path,sha256:.expected_sha256,bytes:.bytes}],
    total_bytes:([$selected[].bytes]|add)}

@@ -10,6 +10,7 @@ copy must canary one missing file with the same rsync path and verify hashes.
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -23,8 +24,19 @@ from record_review import render_markdown, validate_review  # noqa: E402
 
 MAX_FILE = 100 * 1024 * 1024
 MAX_TOTAL = 250 * 1024 * 1024
-REMOTE_HOST = "marcins-MacBook-Pro-3.local"
-REMOTE_CHECKOUT = "/Users/marcin/agent-work/CommunityMech/phase2-completion-20261115"
+
+
+def remote_location():
+    """Require an explicit host alias and checkout for plans and transfers."""
+    host = os.environ.get("COMMUNITYMECH_M5_HOST", "")
+    checkout = os.environ.get("COMMUNITYMECH_M5_CHECKOUT", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", host):
+        raise ValueError("set COMMUNITYMECH_M5_HOST to an SSH host alias")
+    if not re.fullmatch(r"(/[A-Za-z0-9_.-]+)+", checkout) or any(
+        part in {".", ".."} for part in checkout.split("/")
+    ):
+        raise ValueError("set COMMUNITYMECH_M5_CHECKOUT to an absolute checkout")
+    return host, checkout
 
 
 def digest(raw):
@@ -235,6 +247,7 @@ def main():
     verify_parser.add_argument("snapshot", type=Path)
     args = parser.parse_args()
     if args.command == "plan":
+        host, checkout = remote_location()
         output = private_output(args.output)
         reviews = [plan_review(path) for path in args.review]
         reviews += [plan_review(path, optional=True) for path in args.optional_review]
@@ -250,8 +263,8 @@ def main():
             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "status": "ready" if ready else "blocked",
             "network_actions_performed": False,
-            "remote_host": REMOTE_HOST,
-            "remote_checkout": REMOTE_CHECKOUT,
+            "remote_host": host,
+            "remote_checkout": checkout,
             "transfer_contract": "Copy only verified snapshot beneath private .temp, preserving review-ID namespaces. Before transfer, refuse conflicting existing bytes. Canary exactly one missing nonempty file with the same rsync --ignore-existing --from0 --files-from path as the rest; verify remote SHA and bytes before remaining files. No delete, overwrite, source publication or ontology-directory copy.",
             "reviews": reviews,
         }

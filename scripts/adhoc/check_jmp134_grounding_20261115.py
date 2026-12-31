@@ -19,7 +19,8 @@ STATE = ROOT / ".temp/gtdb-species-status-20261115"
 TARGET = "data/isolates/Cupriavidus_Necator_JMP134_24DBP_Hydroxylase_Isolate_Baseline.yaml"
 AFTER = "fede5211f0911d1a0543f1e19f8c53bf4c6dfc4ee306a6a3b8ee5d184ed7e786"
 BEFORE = "429964cbf945c41b2e89b57a072718158cf674e03786ef34b1ef96fe9247995e"
-CLAW = Path("/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/culturebotai-claw")
+CLAW_SOURCE = (ROOT / os.environ.get("CLAW_SRC", "../../culturebotai-claw/src")).resolve()
+CLAW = CLAW_SOURCE.parent
 CLAW_REVISION = "23899092a4a2aedf53ff4435c0bdc03ebd79e6be"
 SLUG = "Cupriavidus_Necator_JMP134_24DBP_Hydroxylase_Isolate_Baseline"
 HISTORY = "history/records/" + SLUG
@@ -102,7 +103,7 @@ def main():
             command.append("--dry-run")
         command.append(RECIPES[args.gate])
         if args.gate == "new-history":
-            if head(CLAW) != CLAW_REVISION:
+            if CLAW_SOURCE.name != "src" or head(CLAW) != CLAW_REVISION:
                 raise ValueError("native history scaffolder changed")
             paths.extend(sorted((CLAW / "src/kg_microbe_history").glob("*.py")))
             paths.append(CLAW / "src/kg_microbe_governance/artifacts/schema/history.yaml")
@@ -160,14 +161,11 @@ def main():
         raise ValueError("actual application receipt changed while binding")
     env = dict(os.environ)
     env.update(
-        PATH="/Users/marcin/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
         UV_NO_SYNC="true",
         UV_OFFLINE="true",
         JUST_NO_DOTENV="true",
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONUNBUFFERED="1",
-        PYSTOW_HOME="/Users/marcin/.data",
-        CLAW_SRC=str(CLAW / "src"),
         KG_MICROBE_DIR=str(STATE / "kg-microbe"),
     )
     output.mkdir()

@@ -44,7 +44,7 @@ Local plan/stage recorder triplets are in `.temp/phase2-schema-20261115/`:
 | `final-four-398-local-stage-001` | 0 | `2d7d17e2423d0c88bdd6053e7c8fdbacddec8d2742da0b7557c1a5eefe77b1df` |
 
 A new isolated M5 checkout at the same published c9bb51a8 revision was created
-at `/Users/marcin/agent-work/CommunityMech/gtdb-final-four-20261115`.
+at `gtdb-final-four-20261115`.
 The unchanged recorder ran explicit `uv sync --offline --frozen --extra dev`;
 a separate actual invocation verified its installed Python 3.13.2. The
 preserved anchor checkout was used only for Git object fetch and worktree
@@ -73,7 +73,7 @@ permission was required. The list
 `.temp/gtdb-final-four-20261115/348-private-inputs-001.txt`, SHA256
 `c6c02f5becea4d9156d1c02f4918a42249dda115e35c332a249facc3287a4e2f`,
 describes 7,129,166 bytes including the already copied crosswalk. Its destination
-is the isolated checkout above on `marcins-MacBook-Pro-3.local`.
+is the isolated checkout above on the M5 execution host.
 The refusal is retained in the same private directory as
 `348-private-transfer-rejection-001.md`, SHA256
 `a8a72ea3d21ccbb31a38b89332dbd805979e33e9ab1cc6151a3d2d7c3377d3b6`.
