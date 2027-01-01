@@ -33,9 +33,12 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import shlex
 import subprocess
+import sys
 
 import pytest
+import yaml
 
 REPO = pathlib.Path(__file__).parent.parent
 
@@ -283,3 +286,38 @@ def test_the_two_records_that_do_have_history_are_event_logs_not_stubs():
                 f"{name}: a curation event whose `changes` says almost nothing — "
                 f"an event log of stubs is the coverage metric #325 mistook this for"
             )
+
+
+def test_ci_refreshes_the_uploaded_writer_report(tmp_path):
+    workflow = yaml.safe_load((REPO / ".github/workflows/validate-strict.yaml").read_text())
+    steps = workflow["jobs"]["validate-strict"]["steps"]
+    upload = next(
+        step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@")
+    )
+    report = "reports/pipeline_writers_audit.tsv"
+    assert report in upload["with"]["path"].splitlines()
+    command = next(
+        shlex.split(step["run"])
+        for step in steps[: steps.index(upload)]
+        if step.get("run", "").startswith("just audit-writers")
+    )
+    assert command == ["just", "audit-writers", "--out", report]
+
+    # Run the same recipe against a stale temporary artifact, never the checkout.
+    artifact = tmp_path / report
+    artifact.parent.mkdir()
+    artifact.write_text("stale report\n")
+    fresh = tmp_path / "fresh.tsv"
+    subprocess.run(["just", "--no-dotenv", *command[1:-1], artifact], cwd=REPO, check=True)
+    subprocess.run(
+        [sys.executable, "scripts/audit_writers.py", "--out", fresh], cwd=REPO, check=True
+    )
+    assert fresh.read_bytes().startswith(b"path\twrites_yaml\t")
+    assert artifact.read_bytes() == fresh.read_bytes()
+
+
+def test_a_skipped_audit_cannot_upload_a_committed_writer_report():
+    # The upload runs even when a preceding step fails.
+    report = "reports/pipeline_writers_audit.tsv"
+    assert not subprocess.check_output(["git", "ls-files", "--", report], cwd=REPO)
+    subprocess.run(["git", "check-ignore", "-q", "--", report], cwd=REPO, check=True)

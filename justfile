@@ -116,7 +116,7 @@ validate-strict *args:
 # Audit every YAML-writing Python module under scripts/ and
 # src/communitymech/ for safeguards (curation_history append,
 # --dry-run/--apply, validates before write, wired into justfile).
-# Writes reports/pipeline_writers_audit.tsv. Useful for tracking
+# Prints TSV to stdout. Pass --out PATH to write a file. Useful for tracking
 # adoption of write_validated_community + record_curation_event.
 audit-writers *args:
     uv run python scripts/audit_writers.py {{args}}
