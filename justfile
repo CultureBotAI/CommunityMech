@@ -172,11 +172,9 @@ validate-references FILE:
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code
 
-# Same, with the issue-count label clarified (#1469), the validator's "only
-# abstract available" note corrected (#496), and its silent stripping of
-# [bracketed] text called out (#622). Prefer this when
-# triaging: the raw note is a claim about the CACHE that the validator is not in
-# a position to make, and it has sent readers after a caching gap twice.
+# Clarify the issue count (#1469) and explain cache availability (#496).
+# The configured matcher preserves bracket contents (#622). Compare the
+# original snippet when triaging a gap. Preserve the validator's exit code.
 validate-references-explained FILE:
     #!/usr/bin/env bash
     set -o pipefail
@@ -561,17 +559,9 @@ lint:
 qc: lint test validate-all validate-taxa validate-strict validate-gtdb-all validate-scalars validate-scalars-idiomatic validate-terms-all validate-terms-taxa
     @echo "✅ All QC checks passed!"
 
-# Separate from `qc` because it is the one check that cannot pass: it needs the
-# network, and it reports ~320 errors on a clean `main` for reasons already
-# tracked — #259 (no DOI full-text cache path, so most cited DOIs resolve to no
-# content) and #347 (snippets paraphrase rather than quote).
-#
-# Having it inside `qc` meant `just qc` stopped there and never reached `lint` or
-# `test`, so the command named "check everything" silently skipped the only two
-# checks CI runs (#417). Reference validation is also not a CI gate, so a red
-# line here says nothing about whether a PR will pass.
-#
-# qc + the literature sweep (needs network; fails on main, see #259/#347)
+# Run offline QC first, then the separate reference sweep, which may need
+# network access (#417). Use the current run for findings. Coverage is limited
+# for discussion evidence (#476) and supplementary sources (#1996).
 qc-references: qc validate-references-all
     @echo "✅ QC + reference validation complete!"
 

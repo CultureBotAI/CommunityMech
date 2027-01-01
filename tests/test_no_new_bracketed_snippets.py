@@ -96,3 +96,12 @@ def test_the_record_directories_come_from_config_and_are_real():
         path = REPO / directory
         assert path.is_dir(), f"{directory} is configured but does not exist"
         assert list(path.glob("*.yaml")), f"{directory} holds no YAML records"
+
+
+def test_a_two_space_gap_does_not_match_intervening_text(validator):
+    query = "expression of genes for  -hydrogenases"
+    for middle in ("[NiFe]", "unrelated words"):
+        quote = f"expression of genes for {middle}-hydrogenases"
+        reference = ReferenceContent(reference_id="PMID:1", content=quote)
+        assert validator.find_text_in_reference(quote, reference).found
+        assert not validator.find_text_in_reference(query, reference).found

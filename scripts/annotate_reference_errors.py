@@ -25,8 +25,8 @@ cache actually supports, which is the part a curator needs in order to act:
         accepts it, so nothing needs doing
     a near-miss on spacing              -> a PDF/XML extraction artefact
         (RENDERING); do NOT edit the snippet to match the cache
-    otherwise                           -> genuinely absent from the full text;
-        this is the case worth a curator's time
+    otherwise                           -> compare the reported text with the
+        original snippet, including literal brackets (#2785)
 
 Usage:
     just validate-references FILE 2>&1 | uv run python scripts/annotate_reference_errors.py
@@ -63,6 +63,8 @@ def cached(reference: str) -> tuple[str, bool]:
 def diagnose(reference: str, snippet: str) -> str:
     text, full = cached(reference)
     flat = " ".join(snippet.split())
+    if not flat:
+        return "no excerpt in the diagnostic. Check the original snippet against the source"
     visible, hidden = validator_cache_paths(CACHE, reference)
     if hidden and flat not in text and flat in " ".join(hidden.read_text(errors="replace").split()):
         return (
@@ -71,6 +73,9 @@ def diagnose(reference: str, snippet: str) -> str:
         )
     if not full:
         return f"only the abstract is cached for {reference}; try `just cache-fulltext {reference}`"
+
+    if flat in text:
+        return f"reported text is present in {reference}. Check the original snippet"
 
     if re.search(r"\.\.+|…", snippet):
         fragments = [f.strip() for f in re.split(r"\.\.+|…", flat) if f.strip()]
@@ -89,39 +94,12 @@ def diagnose(reference: str, snippet: str) -> str:
             f"extraction artefact (RENDERING). Do NOT edit the snippet to match the cache"
         )
 
-    # The validator strips [bracketed] text from a snippet before matching and
-    # then quotes the mangled version back (#622), so a verbatim quote of
-    # "[NiFe]-hydrogenases" or "(80:20 [v/v])" arrives here looking absent. The
-    # give-away is a run of two spaces where the brackets were, so split on that
-    # and ask whether the surviving fragments are all present and in order —
-    # the same test the elision branch uses, rather than trying to rebuild the
-    # original string.
-    # Exotic whitespace is unified WITHOUT collapsing runs, because the run IS the
-    # signal here. `cached()` normalises the cache, so a fragment that keeps its
-    # U+00A0 is looked up in text that has none and is never found — one fragment
-    # of two matched and the branch bailed, reporting a verbatim quote as absent
-    # (#642). Normalising the usual way (`" ".join(snippet.split())`) is the wrong
-    # repair: it collapses the double space that marks the gap, leaving a single
-    # fragment that still lacks the stripped bracket and still fails.
-    unified = re.sub(r"[^\S ]", " ", snippet)
-    if "  " in unified:
-        fragments = [f.strip() for f in re.split(r" {2,}", unified.strip()) if f.strip()]
-        if len(fragments) > 1:
-            position, ordered = 0, True
-            for fragment in fragments:
-                found = text.find(fragment, position)
-                if found < 0:
-                    ordered = False
-                    break
-                position = found + len(fragment)
-            if ordered:
-                return (
-                    f"matches the cached full text of {reference} either side of the gap — this "
-                    f"validator strips [bracketed] text before matching, so the quote is fine "
-                    f"and the tool is not (#622)"
-                )
-
-    return f"absent from the cached full text of {reference} — worth a curator's attention"
+    # The configured matcher preserves brackets. A gap in a diagnostic
+    # cannot tell us what the curator wrote or why matching failed (#2785).
+    return (
+        f"reported text is absent from the cached full text of {reference}. "
+        "A curator should compare the original snippet, including literal brackets"
+    )
 
 
 def main() -> int:
