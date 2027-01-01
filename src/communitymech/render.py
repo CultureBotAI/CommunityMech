@@ -783,7 +783,10 @@ def main():
         try:
             renderer.render_community(yaml_path, output_path)
         except ValueError as exc:
-            parser.exit(1, f"{yaml_path.name}: {exc}\n")
+            message = f"{yaml_path.name}: {exc}\n"
+            if output_path.is_file():
+                message += f"Old page {output_path.name} remains on disk and is out of date.\n"
+            parser.exit(1, message)
     else:
         # Render all files
         failed = renderer.render_all(

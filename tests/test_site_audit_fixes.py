@@ -338,20 +338,30 @@ def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path,
 
 
 @pytest.mark.parametrize("name_field", ["", "name:", "name: '   '", "name: 77", "name: [Bad]"])
-def test_single_file_rejects_invalid_name_before_writing(tmp_path, monkeypatch, capsys, name_field):
+@pytest.mark.parametrize("existing", [False, True])
+def test_single_file_rejects_invalid_name_before_writing(
+    tmp_path, monkeypatch, capsys, name_field, existing
+):
     source = tmp_path / "middle.yaml"
     source.write_text(f"id: CommunityMech:900002\n{name_field}\n")
     output = tmp_path / "site" / "communities"
     output.mkdir(parents=True)
     page = output / "middle.html"
-    page.write_bytes(b"previous page\r\n")
+    if existing:
+        page.write_bytes(b"previous page\r\n")
     monkeypatch.setattr(sys, "argv", ["render", str(source), "--output-dir", str(output)])
 
     with pytest.raises(SystemExit) as error:
         main()
     assert error.value.code == 1
-    assert page.read_bytes() == b"previous page\r\n"
-    assert "middle.yaml: name must be a nonblank string" in capsys.readouterr().err
+    message = capsys.readouterr().err
+    assert "middle.yaml: name must be a nonblank string" in message
+    if existing:
+        assert page.read_bytes() == b"previous page\r\n"
+        assert "middle.html remains on disk and is out of date" in message
+    else:
+        assert not page.exists()
+        assert "out of date" not in message
 
 
 @pytest.mark.parametrize(
