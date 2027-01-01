@@ -61,11 +61,18 @@ def _strip_trailing_whitespace(html: str) -> str:
     return "\n".join(line.rstrip() for line in html.split("\n"))
 
 
+def _community_name(data: dict) -> str:
+    """Require the same display name for a page, its links and its index rows."""
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("name must be a nonblank string")
+    return name
+
+
 class CommunityRenderer:
     """Render community YAML files to HTML pages."""
 
     def __init__(self, template_dir: Path | None = None):
-        self._record_stems: dict[str, str] | None = None
         """
         Initialize renderer with Jinja2 environment.
 
@@ -112,6 +119,7 @@ class CommunityRenderer:
         """
         if community is None:
             community = self._read_community(yaml_path)
+        _community_name(community)
         # A second link pass must see the same unmodified source as the index.
         community = {**community, **populated_sections(community)}
 
@@ -152,6 +160,7 @@ class CommunityRenderer:
         try:
             if community is None:
                 community = self._read_community(path)
+            _community_name(community)
             if community.get("id"):
                 stems[str(community["id"])] = path.stem
             return community
@@ -163,13 +172,13 @@ class CommunityRenderer:
         """Standalone previews use the default site, which excludes isolates."""
         if not community.get("related_communities"):
             return {}
-        if self._record_stems is None:
-            self._record_stems = {}
-            current = yaml_path.absolute()
-            for path in sorted(paths.KB_COMMUNITIES.glob("*.yaml")):
-                known = community if path == current else None
-                self._discover_page(path, self._record_stems, known)
-        return self._record_stems
+        # Only a full build has a shared snapshot. A name can change between previews.
+        stems: dict[str, str] = {}
+        current = yaml_path.absolute()
+        for path in sorted(paths.KB_COMMUNITIES.glob("*.yaml")):
+            known = community if path == current else None
+            self._discover_page(path, stems, known)
+        return stems
 
     def render_all(
         self,
@@ -247,9 +256,7 @@ class CommunityRenderer:
     def _index_entry(yaml_file: Path, data: dict, output_dir: Path) -> tuple[dict, dict]:
         """Prepare both index rows before publishing a detail page."""
         record_id = data["id"]
-        name = data["name"]
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("name must be a nonblank string")
+        name = _community_name(data)
 
         tree_row = {
             "id": record_id,
@@ -773,7 +780,10 @@ def main():
         # Render single file
         yaml_path = Path(args.yaml_file)
         output_path = Path(args.output_dir) / f"{yaml_path.stem}.html"
-        renderer.render_community(yaml_path, output_path)
+        try:
+            renderer.render_community(yaml_path, output_path)
+        except ValueError as exc:
+            parser.exit(1, f"{yaml_path.name}: {exc}\n")
     else:
         # Render all files
         failed = renderer.render_all(

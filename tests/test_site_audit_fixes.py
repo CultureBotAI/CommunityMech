@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -10,7 +11,7 @@ import yaml
 from jinja2 import Environment, FileSystemLoader
 
 from communitymech import paths
-from communitymech.render import CommunityRenderer, reference_link, reference_url
+from communitymech.render import CommunityRenderer, main, reference_link, reference_url
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -152,6 +153,11 @@ def test_related_links_follow_published_community_pages(tmp_path, monkeypatch):
     page = renderer.render_community(source)
     assert f'<a href="target.html">{target}</a>' in page
     assert isolate in page
+
+    # A later preview must not reuse a link after its target loses its name.
+    (published / "target.yaml").write_text(yaml.safe_dump({"id": target, "name": 77}))
+    preview = renderer.render_community(source)
+    assert target in preview and "target.html" not in preview
 
     # A different build can publish a different subset, even with a warm renderer.
     subset = tmp_path / "subset"
@@ -331,6 +337,23 @@ def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path,
     assert target in html and "target.html" not in html
 
 
+@pytest.mark.parametrize("name_field", ["", "name:", "name: '   '", "name: 77", "name: [Bad]"])
+def test_single_file_rejects_invalid_name_before_writing(tmp_path, monkeypatch, capsys, name_field):
+    source = tmp_path / "middle.yaml"
+    source.write_text(f"id: CommunityMech:900002\n{name_field}\n")
+    output = tmp_path / "site" / "communities"
+    output.mkdir(parents=True)
+    page = output / "middle.html"
+    page.write_bytes(b"previous page\r\n")
+    monkeypatch.setattr(sys, "argv", ["render", str(source), "--output-dir", str(output)])
+
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 1
+    assert page.read_bytes() == b"previous page\r\n"
+    assert "middle.yaml: name must be a nonblank string" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(
     "bad_yaml,preview",
     [
@@ -345,6 +368,7 @@ def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path,
         pytest.param("id: CommunityMech:900002\nname: 77", False, id="numeric-name"),
         pytest.param("id: CommunityMech:900002\nname: [Bad]", False, id="list-name"),
         pytest.param("id: CommunityMech:900002\nname: '   '", False, id="spaces-only-name"),
+        pytest.param("id: CommunityMech:900002\nname: 77", True, id="numeric-name-preview"),
     ],
 )
 def test_bad_neighbor_is_isolated_before_publication(
