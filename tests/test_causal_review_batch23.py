@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from m5_review_successor import current_record_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-three-records-batch23.yaml"
@@ -137,7 +138,7 @@ def test_batch23_ledger_accounts_for_every_node_arrow_and_cache():
     assert sum(len(r["renamed_nodes"]) for r in rows) == 6
     for row in rows:
         raw = (ROOT / row["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256(raw).hexdigest() == current_record_sha256(ROOT, LEDGER, row)
         doc = yaml.safe_load(raw)
         nodes = doc["ecological_interactions"]
         names = {n["name"] for n in nodes}
