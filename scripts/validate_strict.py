@@ -44,6 +44,7 @@ from communitymech.paths import default_record_roots
 from communitymech.validators.gtdb_coherence import validate_gtdb_coherence
 from communitymech.validators.gtdb_lineage_tree import check_lineage_shape
 from communitymech.validators.prokaryotic_lineage import check_record as check_prokaryotic_lineage
+from communitymech.validators.quantities import nonfinite_quantities
 from communitymech.validators.related_communities import check_record as check_related_communities
 from communitymech.validators.shared_taxon_ids import check_record as check_shared_taxon_ids
 from communitymech.validators.yaml_scalars import find_truncated_scalars
@@ -156,6 +157,17 @@ def validate_one(path: Path) -> list[dict]:
                 "detail": detail,
                 "path": result.instance_index or "",
                 "message": result.message[:300],
+            }
+        )
+
+    for field in nonfinite_quantities(instance):
+        rows.append(
+            {
+                "file": str(path),
+                "category": "nonfinite_quantity",
+                "detail": "",
+                "path": field,
+                "message": f"{field} must be a finite number",
             }
         )
 
