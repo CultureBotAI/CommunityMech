@@ -83,6 +83,14 @@ class CommunityRenderer:
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
         configure_browser(self.env)
+        self._tree_dir = template_dir / "mech_tree"
+
+    def _tree_asset(self, name: str, terminator: str) -> str:
+        """Read a shared asset literally, without evaluating it as Jinja."""
+        text = (self._tree_dir / name).read_text(encoding="utf-8")
+        if terminator in text.lower() or (terminator == "-->" and "--!>" in text):
+            raise ValueError(f"Cannot embed {name}: would close the surrounding HTML")
+        return text
 
     def render_community(
         self,
@@ -234,7 +242,13 @@ class CommunityRenderer:
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
         tree_rows.sort(key=lambda row: (row["label"].casefold(), row["id"]))
         output_dir.parent.mkdir(parents=True, exist_ok=True)
-        tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
+        tree = self.env.get_template("tree.html").render(
+            tree_rows=tree_rows,
+            license_text=self._tree_asset("LICENSE-CODE", "-->"),
+            tree_css=self._tree_asset("mech-tree.css", "</style"),
+            tree_js=self._tree_asset("mech-tree.js", "</script"),
+            adapter_js=self._tree_asset("portable-adapter.js", "</script"),
+        )
         (output_dir.parent / "tree.html").write_text(
             _strip_trailing_whitespace(tree), encoding="utf-8"
         )

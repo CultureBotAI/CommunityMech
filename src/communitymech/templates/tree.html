@@ -7,9 +7,9 @@
 <script src="theme-toggle.js"></script>
 <!-- Shared viewer and portable adapter, vendored from ProteinTraitsMech revision
 9352c9602571c3e74a8eecfc0b5a45dbd8f11bc5. See the upstream BSD licence below.
-{% include "mech_tree/LICENSE-CODE" %}
+{{ license_text|safe }}
 -->
-<style>{% include "mech_tree/mech-tree.css" %}</style>
+<style>{{ tree_css|safe }}</style>
 </head>
 <body class="mt-page">
 <a class="mt-skip" href="#main">Skip to tree</a>
@@ -21,9 +21,10 @@
 <noscript><p><a href="browser.html">Open the record browser</a>.</p></noscript>
 </main>
 <script id="tree-records" type="application/json">{{ tree_rows|tojson }}</script>
-<script>{% include "mech_tree/mech-tree.js" %}</script>
-<script>{% include "mech_tree/portable-adapter.js" %}</script>
+<script>{{ tree_js|safe }}</script>
+<script>{{ adapter_js|safe }}</script>
 <script>
+(() => {
   const records = JSON.parse(document.getElementById("tree-records").textContent);
   const adapter = createPortableTree({title: "Community tree", records});
   adapter.relationshipsNote = "This tree shows catalogue classifications. Open the full record for annotations and links.";
@@ -32,5 +33,6 @@
     event.preventDefault();
     document.getElementById("main").focus();
   });
+})();
 </script>
 </body></html>
