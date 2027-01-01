@@ -225,6 +225,34 @@ def _doi_cache_path(doi: str) -> Path:
     return CACHE_DIR / f"doi_{slug}.md"
 
 
+def _with_full_text_header(raw: bytes) -> bytes:
+    """Update a coverage declaration only inside the opening YAML block."""
+    header = re.match(rb"---\r?\n.*?^---\r?$", raw, re.S | re.M)
+    if not header:
+        return raw
+    coverage = b"full_text"
+    if b"## Cached Evidence Snippets" not in raw and re.search(
+        rb"^content_type:[ \t]*['\"]?abstract", header[0], re.M
+    ):
+        coverage = b"abstract_and_full_text"
+    updated = re.sub(
+        rb"""^(content_type:[ \t]*['"]?)(?:abstract\w*|unavailable|selected_\w+)(?=['"]?[ \t]*\r?$)""",
+        rb"\1" + coverage,
+        header[0],
+        flags=re.M,
+    )
+    return updated + raw[header.end() :]
+
+
+def _append(cache: Path, source: str, text: str) -> None:
+    """Preserve all existing source bytes, including trailing whitespace."""
+    if not text.strip():
+        raise ValueError("empty full text")
+    raw = cache.read_bytes() if cache.exists() else b""
+    section = f"\n\n{MARKER} ({source}) =====\n\n{text}\n"
+    cache.write_bytes(_with_full_text_header(raw) + section.encode())
+
+
 def cache_one_doi(doi: str) -> str:
     doi = re.sub(r"^doi:", "", doi.strip(), flags=re.IGNORECASE)
     cache = _doi_cache_path(doi)
@@ -259,10 +287,7 @@ def cache_one_doi(doi: str) -> str:
             f"[skip] {doi}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append(cache, f"Europe PMC {pmcid}", text)
     return f"[cached] {doi}: appended {len(text)} chars of OA full text from {pmcid}"
 
 
@@ -311,9 +336,7 @@ def cache_from_file(ref: str, path: Path) -> str:
     text = _text_from_file(path)
     if len(text) < 500:
         return f"[skip] {label}: only {len(text)} chars extracted from {path.name}; refusing"
-    sep = f"\n\n{MARKER} (local file {path.name}) =====\n\n"
-    head = cache.read_text(encoding="utf-8").rstrip() if cache.exists() else ""
-    cache.write_text(head + sep + text + "\n", encoding="utf-8")
+    _append(cache, f"local file {path.name}", text)
     return f"[cached] {label}: appended {len(text)} chars from {path.name} -> {cache.name}"
 
 
@@ -349,10 +372,7 @@ def cache_one(pmid: str) -> str:
             f"[skip] {pmid}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append(cache, f"Europe PMC {pmcid}", text)
     return f"[cached] {pmid}: appended {len(text)} chars of OA full text from {pmcid}"
 
 
