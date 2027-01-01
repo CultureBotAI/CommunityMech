@@ -1,5 +1,7 @@
 """Keep machine-checked graph health distinct from recorded semantic review."""
 
+import csv
+import hashlib
 import importlib.util
 from copy import deepcopy
 from pathlib import Path
@@ -223,3 +225,28 @@ def test_supersession_cannot_bypass_current_record_coverage(case):
     selected = inventory.index_reviews([new, old])[old["path"]]
     with pytest.raises(ValueError, match="Node"):
         inventory.review_status(doc, "current-digest", selected)
+
+
+@pytest.mark.parametrize("number", ["000318", "000006", "000007", "000008"])
+def test_host_move_matches_the_current_graph_review_and_inventory(number):
+    identifier = f"CommunityMech:{number}"
+    with (inventory.OUT / "inventory.tsv").open(encoding="utf-8", newline="") as stream:
+        (row,) = (r for r in csv.DictReader(stream, delimiter="\t") if r["id"] == identifier)
+    raw = (REPO / row["path"]).read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    assert row["record_sha256"] == digest
+
+    # Follow the active decisions back to the original batch, including prior corrections.
+    chain = {}
+    name = row["review_file"]
+    while name:
+        assert name not in chain
+        decisions = yaml.safe_load((REPO / name).read_bytes())["records"]
+        (decision,) = (d for d in decisions if d["id"] == identifier)
+        assert decision["review_file"] == name
+        chain[name] = decision
+        name = decision.get("supersedes_review", {}).get("review_file")
+    active = inventory.index_reviews(chain.values())[row["path"]]
+    assert active["supersedes_review"]
+    actual = inventory.review_status(yaml.safe_load(raw), digest, active)
+    assert actual == row["review_status"] == "reviewed"
