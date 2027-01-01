@@ -16,7 +16,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
-from communitymech.paths import DOCS, record_files
+from communitymech.paths import DOCS, REPO_ROOT, record_files
 from communitymech.record_content import (
     FACETS,
     configure_browser,
@@ -81,6 +81,13 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        published = REPO_ROOT / "conf/taxonmech_published_ids.txt"
+        viewer = "https://culturebotai.github.io/TaxonMech/pages/taxon.html?id="
+        self.env.globals["taxonmech_links"] = {
+            key: viewer + quote(key, safe="")
+            for key in published.read_text(encoding="utf-8").splitlines()
+            if re.fullmatch(r"NCBITaxon:[0-9]+", key)
+        }
         configure_browser(self.env)
 
     def render_community(
