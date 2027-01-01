@@ -103,3 +103,67 @@ def test_missing_canonical_label_and_unknown_recipe_have_explicit_states(tmp_pat
     assert "ontology label unavailable" in html
     assert "CultureMech record link unresolved" in html
     assert "/999999.html" not in html
+
+
+def test_published_sibling_links_use_verified_routes():
+    from html.parser import HTMLParser
+    from urllib.parse import unquote, urlsplit
+
+    published = set((ROOT / "conf/taxonmech_published_ids.txt").read_text().splitlines())
+    routes = re.compile(
+        r"(?:CultureMech|MediaIngredientMech|TraitMech|proteintraitsmech|TaxonMech|"
+        r"HabitatMech|CMMMech|PathwayMech)/"
+        r"|MediaIngredientMech/browser\.html\?q=[^&#\s]+"
+        r"|(?:HabitatMech|CMMMech|PathwayMech)/pages/browse\.html\?q=[^&#\s]+"
+        r"|CultureMech/pages/normalized/\d{6}\.html"
+        r"|TaxonMech/pages/taxon\.html\?id=(NCBITaxon%3A\d+)"
+    )
+    seen = set()
+
+    class Links(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            href = dict(attrs).get("href") or ""
+            url = urlsplit(href)
+            if url.hostname not in (None, "culturebotai.github.io"):
+                return
+            if not url.path.startswith("/"):
+                return
+            project = url.path.lstrip("/").partition("/")[0]
+            if not project.lower().endswith("mech") or project == "CommunityMech":
+                return
+            match = routes.fullmatch(href.removeprefix("https://culturebotai.github.io/"))
+            assert match, (path, href)
+            if match[1]:
+                assert unquote(match[1]) in published, (path, href)
+            seen.add(url.path)
+
+    for path in (ROOT / "docs").rglob("*.html"):
+        parser = Links()
+        parser.feed(path.read_text(encoding="utf-8"))
+        parser.close()
+    assert "/TaxonMech/pages/taxon.html" in seen
+    assert "/MediaIngredientMech/browser.html" in seen
+
+    # Exercise both locations even if the committed pages have not been rebuilt yet.
+    page = (
+        CommunityRenderer()
+        .env.get_template("community.html")
+        .render(
+            community={
+                "name": "Example",
+                "taxonomy": [
+                    {"taxon_term": {"term": {"id": f"NCBITaxon:{number}", "label": "Example"}}}
+                    for number in ("562", "2")
+                ],
+                "environment_term": {"term": {"id": "ENVO:1", "label": "A & B + 5%"}},
+            },
+            related_pages={},
+        )
+    )
+    assert 'wwwtax.cgi?id=2"' in page
+    assert page.count("HabitatMech/pages/browse.html?q=A%20%26%20B%20%2B%205%25") == 2
+    taxonomy, badges = page.split('<section class="cross-mech-section">')
+    for section in (taxonomy, badges):
+        assert re.findall(r'/TaxonMech/([^"]+)', section) == ["pages/taxon.html?id=NCBITaxon%3A562"]
