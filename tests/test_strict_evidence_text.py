@@ -56,7 +56,16 @@ def test_required_text_at_each_evidence_attachment(owner, field):
     assert not errors(ITEM)
 
 
-def test_strict_interaction_and_optional_discussion_text(tmp_path):
+@pytest.mark.parametrize(
+    ("field", "value", "category"),
+    [
+        ("reference", None, "type_mismatch"),
+        ("snippet", None, "type_mismatch"),
+        ("snippet", "", "pattern_mismatch"),
+        ("snippet", "   ", "pattern_mismatch"),
+    ],
+)
+def test_strict_interaction_and_optional_discussion_text(tmp_path, field, value, category):
     path = tmp_path / "community.yaml"
     record = {
         "id": "CommunityMech:000001",
@@ -72,8 +81,7 @@ def test_strict_interaction_and_optional_discussion_text(tmp_path):
         return strict.validate_one(path)
 
     assert not check(ITEM)
-    for field in ("reference", "snippet"):
-        (row,) = check({**ITEM, field: None})
-        assert row["category"] == "type_mismatch"
-        assert f"/ecological_interactions/0/evidence/0/{field}" in row["message"]
-    assert not check(ITEM)
+    (row,) = check({**ITEM, field: value})
+    assert row["category"] == category
+    assert f"/ecological_interactions/0/evidence/0/{field}" in row["message"]
+    assert not check({**ITEM, "snippet": "  X  "})

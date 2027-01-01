@@ -76,6 +76,7 @@ def _get_validator() -> Validator:
             slot = schema.classes["EvidenceItem"].attributes[name]
             if slot.range is None:
                 slot.range = "string"
+        schema.classes["EvidenceItem"].attributes["snippet"].pattern = r"\S"
         _VALIDATOR = Validator(
             schema=schema,
             validation_plugins=[JsonschemaValidationPlugin(closed=True)],
