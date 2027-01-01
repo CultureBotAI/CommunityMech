@@ -1,5 +1,6 @@
 """Regression cases for the microbial roster and its external host."""
 
+import pytest
 import yaml
 
 from communitymech.paths import record_path
@@ -27,3 +28,25 @@ def test_hela_is_the_assay_host():
     (assay,) = [edge for edge in edges if "HeLa" in edge["name"]]
     assert assay["host_participation"] == "HOST_IS_TARGET"
     assert [t["term"]["id"] for t in assay["participating_taxa"]] == members
+
+
+@pytest.mark.parametrize(
+    "name, host, partner",
+    [
+        (
+            "BioModels_MODEL1806250003_Spittlebug_Sulcia_Sodalis",
+            "NCBITaxon:36667",
+            "NCBITaxon:84565",
+        ),
+    ],
+)
+def test_biomodels_insect_is_the_host(name, host, partner):
+    members = ["NCBITaxon:336809", partner]
+    doc = _record(name, host, members)
+    edges = doc["ecological_interactions"]
+    assert len(edges) == 3
+    for edge, expected in zip(edges, [[members[0]], [partner], members], strict=True):
+        assert edge["scope"] == "COMMUNITY_LEVEL"
+        assert edge["host_participation"] == "RECIPROCAL"
+        assert [t["term"]["id"] for t in edge["participating_taxa"]] == expected
+        assert not edge.get("downstream")
