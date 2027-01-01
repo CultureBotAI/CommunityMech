@@ -35,3 +35,39 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
             (edit,) = receipt["events"]
             assert edit["type"] == "EDIT"
             assert edit["summary"] == event["changes"]
+
+
+def test_cembio_deposit_and_papers_are_distinct_from_model_evidence():
+    row = dataset_reviews()["CommunityMech:000159"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    datasets = {item["accession"]: item["evidence"] for item in doc["associated_datasets"]}
+    resources = {item["resource_id"]: item["evidence"] for item in doc["external_resources"]}
+    assert datasets["PRJEB37895"][0]["evidence_source"] == "OTHER"
+    assert datasets["10.25387/g3.12580454"][1]["evidence_source"] == "COMPUTATIONAL"
+    for ref in ("PMID:32669368", "PMID:38228683"):
+        assert resources[ref][0]["evidence_source"] == "OTHER"
+
+
+def test_genome_project_and_chromosome_cite_the_same_identification():
+    row = dataset_reviews()["CommunityMech:000158"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    evidence = {d["accession"]: d["evidence"][0] for d in doc["associated_datasets"]}
+    project, chromosome = evidence["PRJNA29071"], evidence["CP001107.1"]
+    assert project["snippet"] == chromosome["snippet"]
+    assert project["evidence_source"] == chromosome["evidence_source"] == "OTHER"
+
+
+def test_anammox_article_title_is_bibliographic():
+    row = dataset_reviews()["CommunityMech:000146"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    paper = next(
+        item
+        for item in doc["external_resources"]
+        if item["resource_id"] == "doi:10.1038/ncomms15416"
+    )
+    assert paper["evidence"][0]["evidence_source"] == "OTHER"
+    assert any(
+        event["evidence_source"] == "COMPUTATIONAL"
+        for edge in doc["ecological_interactions"]
+        for event in edge.get("evidence", [])
+    )

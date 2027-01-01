@@ -395,15 +395,14 @@ related_ingredients:
   chebi_term:
     id: CHEBI:24996
     label: lactate
-  relevance: >
-    Lactate is a major fermentation product that mediates cross-feeding in the kefir community,
-    boosting growth of L. kefiranofaciens roughly three-fold and supporting Acetobacter and yeast.
+  relevance: Added lactate increased L. kefiranofaciens growth roughly threefold in the reported assay. This
+    response alone establishes neither transfer from a specific donor nor a requirement for lactate.
   evidence:
   - reference: PMID:33398099
     supports: SUPPORT
     evidence_source: IN_VITRO
     snippet: lactate considerably boosted (circa three-fold) the growth of L. kefiranofaciens
-    explanation: Demonstrates lactate as a key cross-fed fermentation product.
+    explanation: The assay measured a growth response to supplementation.
 - preferred_term: acetate
   chebi_term:
     id: CHEBI:30089
@@ -509,24 +508,60 @@ related_ingredients:
     snippet: Aspartate, proline, glycine, and GABA are cross-fed between L. lactis and A. fabarum
     explanation: Identifies GABA as a cross-fed metabolite between L. lactis and A. fabarum.
 associated_datasets:
-- title: BioModels model file
+- title: BioModels MODEL2204300001 single-species reconstruction
   dataset_type: OTHER
-  repository: OTHER
-  accession: kefir_bacterium_1.xml
-  url: https://www.ebi.ac.uk/biomodels/MODEL2204300001
-  description: SBML file deposited as MODEL2204300001.
-- title: Primary publication
-  dataset_type: OTHER
-  repository: OTHER
-  accession: PMID:33398099
-  url: https://pubmed.ncbi.nlm.nih.gov/33398099/
-  description: Publication describing metabolic cooperation and niche partitioning in kefir.
+  repository: BIOMODELS
+  accession: keir_bacterium_1.xml
+  url: https://www.biomodels.org/MODEL2204300001
+  description: BioModels lists keir_bacterium_1.xml as the main SBML file on 2027-01-01 (NON_CURATED). This
+    CarveMe reconstruction shares model ID m_424_03182016 with the author model for Moraxella osloensis SB424.
+    Their structures differ. Flux bounds and the separate FROG archive do not demonstrate ODE reproduction.
+    The community pair assays are separate experiments.
+  publication: PMID:33398099
+- accession: PRJNA375758
+  title: Kefir isolate genomes
+  description: Multi-species isolate sequencing and assembly project. Project membership alone does not identify
+    the model strain.
+  dataset_type: GENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA375758
+  publication: PMID:33398099
+- accession: PRJEB37001
+  title: Kefir isolate expression study
+  description: ENA lists 13 paired RNA sequencing runs from the study of individual and combined bacterial
+    cultures.
+  dataset_type: METATRANSCRIPTOMICS
+  repository: ENA
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37001
+  publication: PMID:33398099
+- accession: MTBLS1823
+  title: Spent-medium assays
+  description: Lactococcus lactis and Acetobacter interactions measured by targeted and untargeted mass spectrometry.
+  dataset_type: METABOLOMICS
+  repository: METABOLIGHTS
+  url: https://www.ebi.ac.uk/metabolights/MTBLS1823
+  publication: PMID:33398099
+- accession: MTBLS1829
+  title: Kefir fermentation curve
+  description: FIA-MS measurements over the fermentation time course.
+  dataset_type: METABOLOMICS
+  repository: METABOLIGHTS
+  url: https://www.ebi.ac.uk/metabolights/MTBLS1829
+  publication: PMID:33398099
+- accession: MTBLS1830
+  title: Pairwise metabolomics
+  description: GC-MS measurements for Lactococcus lactis and Acetobacter fabarum.
+  dataset_type: METABOLOMICS
+  repository: METABOLIGHTS
+  url: https://www.ebi.ac.uk/metabolights/MTBLS1830
+  publication: PMID:33398099
 external_resources:
 - name: BioModels entry
   repository: BIOMODELS
   resource_id: MODEL2204300001
-  url: https://www.ebi.ac.uk/biomodels/MODEL2204300001
-  description: Metabolic cooperation and spatiotemporal niche partitioning in a kefir community.
+  url: https://www.biomodels.org/MODEL2204300001
+  description: One bacterial metabolic reconstruction from the kefir study. The collection-wide verification
+    paper does not certify this entry.
   evidence:
   - reference: PMID:33398099
     supports: SUPPORT
@@ -536,13 +571,27 @@ external_resources:
   - reference: PMID:41343683
     supports: PARTIAL
     evidence_source: COMPUTATIONAL
-    snippet: we report here on our work updating, correcting and generating new SED-ML files for 1055 curated mechanistic models in BioModels
-    explanation: Smith et al. 2025 PLoS Comput Biol audited the 1055 curated BioModels
-      entries (including this one) and updated/created SED-ML files, then verified
-      the models across five ODE-based biosimulation engines. Anchors the
-      reproducibility/verification of the underlying BioModels record. Partial
-      because the paper addresses the BioModels collection as a whole rather than
-      this specific kefir entry.
+    snippet: we report here on our work updating, correcting and generating new SED-ML files for 1055 curated
+      mechanistic models in BioModels
+    explanation: The excerpt describes work on curated models. It provides no model-specific verification for
+      this NON_CURATED entry.
+- name: Kefir community study by Blasche and colleagues
+  resource_id: PMID:33398099
+  repository: OTHER
+  url: https://pubmed.ncbi.nlm.nih.gov/33398099/
+  description: Publication describing metabolic cooperation and niche partitioning in kefir.
+  evidence:
+  - reference: PMID:33398099
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Metabolic cooperation and spatiotemporal niche partitioning in a kefir microbial community.
+    explanation: Identifies the publication.
+- name: Author CarveMe model and analysis code
+  resource_id: kefir_paper/models/424_03182016.xml
+  repository: GITHUB
+  url: https://github.com/cdanielmachado/kefir_paper/blob/a18b81c7c3718c0fa59fbb6a06120196be61bd1a/models/424_03182016.xml
+  description: The repository species_list.tsv maps GenomeID 424_03182016 to Moraxella osloensis. This is the
+    author export. The BioModels file differs.
 cultivation_setup:
 - cultivation_mode: BATCH
   operating_temperature: 25.0
@@ -638,4 +687,9 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Preserve experimental kefir mutualism while bounding inferred transfer and inhibition; decisions: reports/causal_graph_review/decisions/20261005-twelve-records-batch7.yaml;
     https://github.com/CultureBotAI/CommunityMech/issues/1259'
+  llm_assisted: true
+- timestamp: '2027-01-01T22:26:58Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Update kefir model provenance and distinguish isolate, expression and metabolite datasets. (#2394)
   llm_assisted: true

@@ -368,30 +368,7 @@ cultivation_setup:
     snippet: Plates were kept in a vertical position for 7 days in a growth chamber under a 16-h light/8-h dark regime at
       21°C day/18°C night.
     explanation: Supports temperature-controlled Arabidopsis seedling growth before SynCom inoculation.
-external_resources:
-- name: NCBI BioProject PRJNA1175571
-  repository: OTHER
-  resource_id: PRJNA1175571
-  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1175571/
-  description: NCBI BioProject holding the 16S rRNA gene amplicon sequencing data from the SynCom compartments.
-  evidence:
-  - reference: PMID:40590505
-    supports: SUPPORT
-    evidence_source: OTHER
-    snippet: The 16S rRNA gene amplicon sequencing data associated with this study have been deposited in the NCBI Sequence
-      Read Archive under the project accession PRJNA1175571.
-    explanation: Links the BioProject accession to the amplicon data generated for the SynCom study.
-- name: GEO transcriptomic series GSE285599
-  repository: OTHER
-  resource_id: GSE285599
-  url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE285599
-  description: Gene Expression Omnibus series for raw Arabidopsis RNA-seq data from SynCom and Pto treatments.
-  evidence:
-  - reference: PMID:40590505
-    supports: SUPPORT
-    evidence_source: OTHER
-    snippet: The raw transcriptomic data have been deposited in the Gene Expression Omnibus under the accession GSE285599.
-    explanation: Links the GEO accession to the raw transcriptomic data generated for the SynCom study.
+external_resources: []
 discussions:
 - discussion_id: arabidopsis_bacillus_direct_vs_systemic_protection
   prompt: How much of the Bacillus-mediated leaf protection comes from direct leaf-level antagonism versus induced
@@ -451,6 +428,38 @@ metals_present: []
 rare_earth_elements_present: []
 metal_relevance: NOT_APPLICABLE
 metal_notes: No metal or rare earth element processing role is reported for the Arabidopsis Bacillus biocontrol SynCom.
+associated_datasets:
+- accession: PRJNA1175571
+  title: SynCom compartment 16S amplicons
+  description: The amplicon component covers microbial profiles from the SynCom study. The wider project lists
+    15 amplicon runs and 18 RNA sequencing runs.
+  dataset_type: AMPLICON_16S
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1175571/
+  publication: PMID:40590505
+  evidence:
+  - reference: PMID:40590505
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The 16S rRNA gene amplicon sequencing data associated with this study have been deposited in the
+      NCBI Sequence Read Archive under the project accession PRJNA1175571.
+    explanation: Links the BioProject accession to the amplicon data generated for the SynCom study.
+- accession: GSE285599
+  title: Arabidopsis leaf RNA sequencing
+  description: GEO profiles host leaf expression under SynCom and pathogen treatments. The series concerns
+    the plant response to the presence or absence of Bacillus.
+  dataset_type: TRANSCRIPTOMICS
+  repository: NCBI_GEO
+  url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE285599
+  publication: PMID:40590505
+  organism: Arabidopsis thaliana
+  evidence:
+  - reference: PMID:40590505
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The raw transcriptomic data have been deposited in the Gene Expression Omnibus under the accession
+      GSE285599 .
+    explanation: Links the GEO accession to the raw transcriptomic data generated for the SynCom study.
 curation_history:
 - timestamp: '2026-09-13T21:52:55Z'
   curator: codex
@@ -472,4 +481,9 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Retain SynCom150 protection while removing workflow arrows and unsupported interaction labels; complete
     decisions: reports/causal_graph_review/decisions/20261005-twelve-records-batch4.yaml; https://github.com/CultureBotAI/CommunityMech/issues/1244'
+  llm_assisted: true
+- timestamp: '2027-01-01T22:26:09Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Type the SynCom amplicon project and host leaf expression series separately. (#2265)
   llm_assisted: true

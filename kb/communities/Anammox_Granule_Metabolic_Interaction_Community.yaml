@@ -316,19 +316,60 @@ growth_media:
     snippet: recover 17 draft genomes
     explanation: Supports genome-resolved reconstruction of the anammox granule community.
 associated_datasets:
-- title: Anammox granule metagenome and metatranscriptome article
-  dataset_type: METATRANSCRIPTOMICS
-  repository: OTHER
-  accession: Nature-Communications-15416
-  url: https://www.nature.com/articles/ncomms15416
-  description: Open-access article reporting genome-centric metagenomics, metatranscriptomics, and metabolic network reconstruction
-    for a laboratory anammox granule community.
+- accession: PRJNA343219
+  title: Anammox reactor DNA and RNA reads
+  description: The study names two metagenome samples and one metatranscriptome sample. The project also lists
+    a separate MiSeq metagenome, SAMN05785374, outside that three-sample statement.
+  dataset_type: MULTI_OMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA343219
+  publication: doi:10.1038/ncomms15416
   evidence:
   - reference: doi:10.1038/ncomms15416
     supports: SUPPORT
-    evidence_source: COMPUTATIONAL
-    snippet: Metabolic network analysis reveals microbial community interactions
-    explanation: Links this record to the article and associated supplementary data.
+    evidence_source: OTHER
+    snippet: Raw DNA and RNA sequences can be found on the National Center for Biotechnology Information (NCBI)
+      website under BioProject PRJNA343219.
+    explanation: The paper identifies the reactor project.
+- accession: SAMN05785375
+  title: Anammox HiSeq metagenomic sample
+  description: NCBI BioSample for the HiSeq metagenomic data in PRJNA343219. This is a sample identifier.
+  dataset_type: METAGENOMICS
+  repository: OTHER
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN05785375
+  publication: doi:10.1038/ncomms15416
+  evidence:
+  - reference: doi:10.1038/ncomms15416
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Illumina HiSeq metagenomic data can be found under BioSample SAMN05785375
+    explanation: The paper gives the BioSample and assay together.
+- accession: SAMN05785373
+  title: Anammox MiSeq metagenomic sample
+  description: NCBI BioSample for the MiSeq metagenomic data in PRJNA343219. This is a sample identifier.
+  dataset_type: METAGENOMICS
+  repository: OTHER
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN05785373
+  publication: doi:10.1038/ncomms15416
+  evidence:
+  - reference: doi:10.1038/ncomms15416
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Illumina MiSeq metagenomic data can be found under BioSample SAMN05785373
+    explanation: The paper gives the BioSample and assay together.
+- accession: SAMN05785376
+  title: Anammox HiSeq metatranscriptomic sample
+  description: NCBI BioSample for the HiSeq metatranscriptomic data in PRJNA343219. This is a sample identifier.
+  dataset_type: METATRANSCRIPTOMICS
+  repository: OTHER
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN05785376
+  publication: doi:10.1038/ncomms15416
+  evidence:
+  - reference: doi:10.1038/ncomms15416
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Illumina HiSeq metatranscriptomic data can be found under BioSample SAMN05785376
+    explanation: The paper gives the BioSample and assay together.
 discussions:
 - discussion_id: anammox_granule_resolved_exchange
   prompt: Which proposed nitrogen and carbon exchanges occur between these granule members?
@@ -345,6 +386,19 @@ discussions:
     contributors.
   posed_by: codex
   posed_date: '2026-10-05'
+external_resources:
+- name: Anammox granule metagenome and metatranscriptome article
+  resource_id: doi:10.1038/ncomms15416
+  repository: OTHER
+  url: https://www.nature.com/articles/ncomms15416
+  description: Open-access article reporting genome-centric metagenomics, metatranscriptomics, and metabolic
+    network reconstruction for a laboratory anammox granule community.
+  evidence:
+  - reference: doi:10.1038/ncomms15416
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Metabolic network analysis reveals microbial community interactions
+    explanation: The title identifies the associated paper.
 curation_history:
 - timestamp: '2026-10-05T08:42:44Z'
   curator: codex
@@ -359,4 +413,14 @@ curation_history:
     bacterium AMX1 (DOMINANT, ~62% relative abundance), Chlorobi-affiliated heterotrophic bacteria (ABUNDANT, CHB1 ~21% relative
     abundance), and anammox-granule heterotrophic flanking bacteria (COMMON, moderate abundance across Chlorobi, Bacteroidetes,
     Chloroflexi, and Proteobacteria), resolving c7s4-000146-anammox-granule-abundance-levels (#2120).
+  llm_assisted: true
+- timestamp: '2027-01-01T22:26:07Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Replace the article locator with the anammox project and three cited BioSamples. (#2280)
+  llm_assisted: true
+- timestamp: '2027-01-01T23:24:34Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Label the article title for doi:10.1038/ncomms15416 as OTHER. (#2280)
   llm_assisted: true
