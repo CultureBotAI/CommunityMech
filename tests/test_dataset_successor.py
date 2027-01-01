@@ -34,3 +34,14 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
             (edit,) = receipt["events"]
             assert edit["type"] == "EDIT"
             assert edit["summary"] == event["changes"]
+
+
+def test_cembio_deposit_and_papers_are_distinct_from_model_evidence():
+    row = dataset_reviews()["CommunityMech:000159"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    datasets = {item["accession"]: item["evidence"] for item in doc["associated_datasets"]}
+    resources = {item["resource_id"]: item["evidence"] for item in doc["external_resources"]}
+    assert datasets["PRJEB37895"][0]["evidence_source"] == "OTHER"
+    assert datasets["10.25387/g3.12580454"][1]["evidence_source"] == "COMPUTATIONAL"
+    for ref in ("PMID:32669368", "PMID:38228683"):
+        assert resources[ref][0]["evidence_source"] == "OTHER"
