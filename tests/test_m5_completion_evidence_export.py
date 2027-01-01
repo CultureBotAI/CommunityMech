@@ -113,3 +113,44 @@ def test_named_attempt_controls_preserve_both_versions(exporter):
         if name != "README.md":
             path = exporter.OUT / name
             assert (path.read_bytes(), path.stat().st_mtime_ns) == retained
+
+
+@pytest.mark.parametrize("replicated", [False, True])
+def test_export_only_attests_to_the_log_it_verified(exporter, replicated):
+    name = "local-final-native-reviews"
+    add_run(exporter, name)
+    raw = (exporter.STATE / f"{name}.log").read_bytes()
+    if replicated:
+        second = exporter.ROOT / "second.log"
+        second.write_bytes(raw)
+        assert hashlib.sha256(second.read_bytes()).digest() == hashlib.sha256(raw).digest()
+
+    exporter.main()
+    receipt = json.loads((exporter.OUT / f"{name}.receipt.json").read_text())
+    assert receipt["public_evidence"]["original_log_sha256"] == hashlib.sha256(raw).hexdigest()
+    for text in (receipt["public_evidence"]["note"], (exporter.OUT / "README.md").read_text()):
+        assert "exporting checkout only" in text
+        assert "both" not in text
+
+
+def test_replaying_a_legacy_receipt_preserves_bytes_and_detects_conflicts(exporter):
+    name = "local-final-native-reviews"
+    add_run(exporter, name)
+    exporter.main()
+    path = exporter.OUT / f"{name}.receipt.json"
+    legacy = json.loads(path.read_text())
+    legacy["public_evidence"]["note"] = (
+        "Only path/privacy/credential-shaped text is replaced; "
+        "raw logs remain in .temp in both checkouts."
+    )
+    path.write_text(json.dumps(legacy, indent=2) + "\n")
+    original = path.read_bytes()
+    exporter.main()
+    assert path.read_bytes() == original
+
+    checkpoint = exporter.STATE / f"{name}.json"
+    changed = {**json.loads(checkpoint.read_text()), "command": ["different"]}
+    checkpoint.write_text(json.dumps(changed))
+    with pytest.raises(ValueError, match="refusing to overwrite"):
+        exporter.main()
+    assert path.read_bytes() == original
