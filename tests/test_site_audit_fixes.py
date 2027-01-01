@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment, FileSystemLoader
 
+from communitymech import paths
 from communitymech.render import CommunityRenderer, reference_link, reference_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,3 +119,48 @@ def test_ecological_state_distinguishes_missing_from_asserted_values():
     for markup in (state_markup(), state_markup(ecological_state=None)):
         assert "Not specified" in markup
         assert "badge" not in markup
+
+
+def test_related_links_follow_published_community_pages(tmp_path, monkeypatch):
+    published = tmp_path / "communities"
+    isolates = tmp_path / "isolates"
+    published.mkdir()
+    isolates.mkdir()
+    monkeypatch.setattr(paths, "KB_COMMUNITIES", published)
+    monkeypatch.setattr(paths, "DATA_ISOLATES", isolates)
+    source = published / "source.yaml"
+    target = "CommunityMech:900002"
+    isolate = "CommunityMech:900003"
+    source.write_text(
+        yaml.safe_dump(
+            {
+                "id": "CommunityMech:900001",
+                "name": "Source",
+                "related_communities": [
+                    {"identifier": rid, "relation": "SAME_STUDY_AS", "basis": "SOURCE_STATEMENT"}
+                    for rid in [target, isolate]
+                ],
+            }
+        )
+    )
+    (published / "target.yaml").write_text(yaml.safe_dump({"id": target, "name": "Target"}))
+    (isolates / "isolate.yaml").write_text(yaml.safe_dump({"id": isolate, "name": "Isolate"}))
+
+    renderer = CommunityRenderer()
+    page = renderer.render_community(source)
+    assert f'<a href="target.html">{target}</a>' in page
+    assert isolate in page
+
+    # A different build can publish a different subset, even with a warm renderer.
+    subset = tmp_path / "subset"
+    subset.mkdir()
+    (subset / source.name).write_text(source.read_text())
+    (subset / "local.yaml").write_text(yaml.safe_dump({"id": isolate, "name": "Local"}))
+    output = tmp_path / "site" / "communities"
+    monkeypatch.setattr(renderer, "_generate_index", lambda *_: None)
+    assert renderer.render_all(subset, output) == []
+    subset_page = (output / "source.html").read_text()
+    assert "isolate.html" not in page
+    assert target in subset_page and "target.html" not in subset_page
+    assert f'<a href="local.html">{isolate}</a>' in subset_page
+    assert (output / "local.html").is_file()

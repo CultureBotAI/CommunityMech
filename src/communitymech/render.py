@@ -15,8 +15,9 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from communitymech import paths
 from communitymech.downstream_diagram import downstream_diagram
-from communitymech.paths import DOCS, record_files
+from communitymech.paths import DOCS
 from communitymech.record_content import (
     FACETS,
     configure_browser,
@@ -87,6 +88,8 @@ class CommunityRenderer:
         self,
         yaml_path: Path,
         output_path: Path | None = None,
+        *,
+        page_stems: dict[str, str] | None = None,
     ) -> str:
         """
         Render a single community YAML to HTML.
@@ -94,6 +97,7 @@ class CommunityRenderer:
         Args:
             yaml_path: Path to community YAML file
             output_path: Path to output HTML file (optional)
+            page_stems: Published page stems by record ID for this build
 
         Returns:
             Rendered HTML string
@@ -111,7 +115,7 @@ class CommunityRenderer:
             community=community,
             downstream=downstream_diagram(community),
             source_file=yaml_path.name,
-            related_pages=self._related_pages(community),
+            related_pages=page_stems if page_stems is not None else self._related_pages(community),
         )
 
         # Write to file if output path provided
@@ -123,19 +127,24 @@ class CommunityRenderer:
 
         return html
 
+    @staticmethod
+    def _page_stems(sources: list[Path]) -> dict[str, str]:
+        """Only files selected for publication get a detail page."""
+        stems = {}
+        for path in sources:
+            with path.open() as f:
+                doc = yaml.safe_load(f) or {}
+            if doc.get("id"):
+                stems[str(doc["id"])] = path.stem
+        return stems
+
     def _related_pages(self, community: dict) -> dict[str, str]:
-        """Page stems for the records `related_communities` names, so links resolve."""
-        wanted = {link.get("identifier") for link in community.get("related_communities") or []}
-        if not wanted:
+        """Standalone previews use the default site, which excludes isolates."""
+        if not community.get("related_communities"):
             return {}
         if self._record_stems is None:
-            self._record_stems = {}
-            for path in record_files():
-                with open(path) as f:
-                    doc = yaml.safe_load(f) or {}
-                if doc.get("id"):
-                    self._record_stems[str(doc["id"])] = path.stem
-        return {rid: self._record_stems[rid] for rid in wanted if rid in self._record_stems}
+            self._record_stems = self._page_stems(sorted(paths.KB_COMMUNITIES.glob("*.yaml")))
+        return self._record_stems
 
     def render_all(
         self,
@@ -158,6 +167,7 @@ class CommunityRenderer:
         """
         output_dir = output_dir if output_dir is not None else DOCS / "communities"
         yaml_files = sorted(communities_dir.glob("*.yaml"))
+        page_stems = self._page_stems(yaml_files)
 
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
@@ -165,7 +175,7 @@ class CommunityRenderer:
         for yaml_file in yaml_files:
             try:
                 output_file = output_dir / f"{yaml_file.stem}.html"
-                self.render_community(yaml_file, output_file)
+                self.render_community(yaml_file, output_file, page_stems=page_stems)
             except Exception as e:
                 print(f"  ✗ {yaml_file.name}: {e}")
                 failed.append(yaml_file.name)
