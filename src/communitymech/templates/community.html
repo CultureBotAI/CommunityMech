@@ -1,3 +1,6 @@
+{% macro taxonmech_url(identifier) -%}
+https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ identifier|urlencode|replace('%3A', ':') }}
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -509,7 +512,7 @@
                                 {{ taxon.taxon_term.term.id }}
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_{{ taxon.taxon_term.term.id.split(':')[1] }}.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
+                                · <a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                                 · <a href="https://culturebotai.github.io/TraitMech/browse.html?q={{ (taxon.taxon_term.preferred_term or taxon.taxon_term.term.label)|urlencode }}" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
                             </span>
                         </td>
@@ -1099,7 +1102,7 @@
                 {% endif %}
                 {% if community.taxonomy %}
                 {% for taxon in community.taxonomy[:6] %}
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_{{ taxon.taxon_term.term.id.split(':')[1] }}.html"
+                <a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: {{ taxon.taxon_term.preferred_term or taxon.taxon_term.term.label }} ↗
                 </a>

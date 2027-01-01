@@ -164,3 +164,18 @@ def test_related_links_follow_published_community_pages(tmp_path, monkeypatch):
     assert target in subset_page and "target.html" not in subset_page
     assert f'<a href="local.html">{isolate}</a>' in subset_page
     assert (output / "local.html").is_file()
+
+
+def test_taxonmech_record_route_in_taxonomy_and_cross_mech_links():
+    template = CommunityRenderer().env.get_template("community.html")
+    taxon = {"preferred_term": "Example", "term": {"id": "NCBITaxon:562", "label": "Example"}}
+    page = template.render(
+        community={"name": "Example", "taxonomy": [{"taxon_term": taxon}]},
+        related_pages={},
+    )
+    address = 'href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon:562"'
+    taxonomy = page.split("<h2>Taxonomy</h2>", 1)[1].split("</table>", 1)[0]
+    cross_mech = page.split('<section class="cross-mech-section">', 1)[1].split("</section>", 1)[0]
+    assert address in taxonomy
+    assert address in cross_mech
+    assert "/TaxonMech/taxa/" not in page
