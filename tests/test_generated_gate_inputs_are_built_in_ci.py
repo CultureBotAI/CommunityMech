@@ -90,7 +90,7 @@ def test_a_generated_target_is_required(target):
 
 
 def _job_inputs() -> dict[str, str]:
-    """The `with:` inputs of every job, flattened.
+    """The `with:` inputs of the label-correspondence job.
 
     The gate moved to a reusable workflow in claw (#731): a job that is `uses:`
     plus `with:` has no `steps:`, so the recipes are inputs now rather than
@@ -98,12 +98,8 @@ def _job_inputs() -> dict[str, str]:
     claw's defaults, so what this repository runs stays readable here.
     """
     document = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8")) or {}
-    inputs: dict[str, str] = {}
-    for job in (document.get("jobs") or {}).values():
-        if isinstance(job, dict):
-            for key, value in (job.get("with") or {}).items():
-                inputs[key] = str(value)
-    return inputs
+    job = document["jobs"]["label-correspondence"]
+    return {key: str(value) for key, value in (job.get("with") or {}).items()}
 
 
 def test_the_workflow_builds_the_export_before_it_validates():
@@ -184,9 +180,37 @@ def test_the_report_step_also_gets_the_artifact():
     runs = [(index, str(step.get("run") or "")) for index, step in enumerate(_steps())]
     build = [index for index, run in runs if "kgx-export" in run]
     report = [index for index, run in runs if "report-label-drift" in run]
-    if not report:
-        pytest.skip("workflow no longer generates the drift report")
+    if not (build or report):
+        # The reusable workflow owns the ordering. Check both recipes on its caller.
+        inputs = _job_inputs()
+        assert (
+            inputs.get("drift-report-recipe") == "report-label-drift"
+        ), "drift-report-recipe must name report-label-drift"
+        assert (
+            "kgx-export" in inputs.get("prepare-recipe", "").split()
+        ), "prepare-recipe must build kgx-export before the drift report"
+        return
+
+    assert report, "label-correspondence no longer runs report-label-drift"
     assert build and min(build) < min(report), (
         "`just report-label-drift` reads the same config as the gate, so it "
         "must run after `just kgx-export` too (#686)."
     )
+
+
+@pytest.mark.parametrize(
+    ("key", "replacement"),
+    [("prepare-recipe", ""), ("drift-report-recipe", "renamed-report")],
+)
+def test_report_gate_rejects_a_broken_caller(monkeypatch, key, replacement):
+    inputs = _job_inputs()
+    assert inputs[key] != replacement
+    try:
+        test_the_report_step_also_gets_the_artifact()
+        with monkeypatch.context() as patch:
+            patch.setitem(globals(), "_job_inputs", lambda: {**inputs, key: replacement})
+            with pytest.raises(AssertionError, match=key):
+                test_the_report_step_also_gets_the_artifact()
+        test_the_report_step_also_gets_the_artifact()
+    except pytest.skip.Exception:
+        pytest.fail("the report check skipped the reusable workflow caller")
