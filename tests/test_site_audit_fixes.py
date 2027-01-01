@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 from jinja2 import Environment, FileSystemLoader
 
@@ -179,3 +180,44 @@ def test_taxonmech_record_route_in_taxonomy_and_cross_mech_links():
     assert address in taxonomy
     assert address in cross_mech
     assert "/TaxonMech/taxa/" not in page
+
+
+@pytest.mark.parametrize(
+    "number,published",
+    [
+        pytest.param("562", True, id="published"),
+        pytest.param("2", False, id="absent-from-bucket-0000"),
+        pytest.param("10239", False, id="unpublished-bucket-0010"),
+    ],
+)
+def test_taxonmech_publication_controls_both_link_locations(number, published):
+    identifier = f"NCBITaxon:{number}"
+    taxon = {"taxon_term": {"term": {"id": identifier, "label": "Example"}}}
+    page = (
+        CommunityRenderer()
+        .env.get_template("community.html")
+        .render(community={"name": "Example", "taxonomy": [taxon]}, related_pages={})
+    )
+    taxonomy = page.split("<h2>Taxonomy</h2>", 1)[1].split("</table>", 1)[0]
+    cross_mech = page.split('<section class="cross-mech-section">', 1)[1].split("</section>", 1)[0]
+    assert f'Taxonomy/Browser/wwwtax.cgi?id={number}"' in taxonomy
+    for section in (taxonomy, cross_mech):
+        if published:
+            assert f'/TaxonMech/pages/taxon.html?id={identifier}"' in section
+        else:
+            assert "/TaxonMech/" not in section
+            assert identifier in re.sub(r"<a\b[^>]*>.*?</a>", "", section, flags=re.S)
+
+
+def test_published_taxa_require_an_exact_index_destination(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from refresh_taxonmech_links import published_ids
+
+    index = [
+        {"identifier": "NCBITaxon:562", "page": "taxon.html?id=NCBITaxon:562"},
+        {"identifier": "NCBITaxon:2", "page": "taxon.html?id=NCBITaxon:562"},
+        {"identifier": "NCBITaxon:42", "page": "taxon.html?id=NCBITaxon:42"},
+    ]
+    assert published_ids(index, {"NCBITaxon:562", "NCBITaxon:2", "NCBITaxon:10239"}) == {
+        "NCBITaxon:562"
+    }

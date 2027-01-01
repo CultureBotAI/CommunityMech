@@ -82,6 +82,12 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        published = paths.REPO_ROOT / "conf/taxonmech_published_ids.txt"
+        self.env.globals["published_taxa"] = frozenset(
+            line
+            for line in published.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")
+        )
         configure_browser(self.env)
 
     def render_community(

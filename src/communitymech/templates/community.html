@@ -509,10 +509,10 @@ https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ identifier|urlen
                         <td>
                             <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id={{ taxon.taxon_term.term.id.split(':')[1] }}"
                                class="term-link" target="_blank" rel="noopener noreferrer">
-                                {{ taxon.taxon_term.term.id }}
+                                {{ taxon.taxon_term.term.id if taxon.taxon_term.term.id in published_taxa else "NCBI" }}
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
+                                · {% if taxon.taxon_term.term.id in published_taxa %}<a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>{% else %}{{ taxon.taxon_term.term.id }}{% endif %}
                                 · <a href="https://culturebotai.github.io/TraitMech/browse.html?q={{ (taxon.taxon_term.preferred_term or taxon.taxon_term.term.label)|urlencode }}" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
                             </span>
                         </td>
@@ -1102,10 +1102,10 @@ https://culturebotai.github.io/TaxonMech/pages/taxon.html?id={{ identifier|urlen
                 {% endif %}
                 {% if community.taxonomy %}
                 {% for taxon in community.taxonomy[:6] %}
-                <a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}"
+                {% if taxon.taxon_term.term.id in published_taxa %}<a href="{{ taxonmech_url(taxon.taxon_term.term.id) }}"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: {{ taxon.taxon_term.preferred_term or taxon.taxon_term.term.label }} ↗
-                </a>
+                </a>{% else %}<span>{{ taxon.taxon_term.term.id }}</span>{% endif %}
                 <a href="https://culturebotai.github.io/TraitMech/browse.html?q={{ (taxon.taxon_term.preferred_term or taxon.taxon_term.term.label)|urlencode }}"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TraitMech: {{ taxon.taxon_term.preferred_term or taxon.taxon_term.term.label }} ↗
