@@ -14,7 +14,19 @@ def writer(monkeypatch):
 
 
 @pytest.mark.parametrize("route", ["pmid", "doi", "file"])
-def test_append_updates_only_header(tmp_path, monkeypatch, writer, route):
+@pytest.mark.parametrize(
+    ("kind", "section"),
+    [
+        (b"abstract_only", b""),
+        (b"abstract_only", b"===== OPEN-ACCESS FULL TEXT EXCERPT (Manuscript) ====="),
+        (
+            b"abstract_with_selected_author_manuscript_excerpts",
+            b"===== OPEN-ACCESS FULL TEXT EXCERPT (Manuscript) =====",
+        ),
+        (b"abstract_and_methods_excerpts", b"===== OPEN-ACCESS FULL TEXT (Frontiers) ====="),
+    ],
+)
+def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, section):
     monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
     monkeypatch.setattr(writer, "_pmcid", lambda _: ("PMC42", True))
     monkeypatch.setattr(writer, "_pmcid_for_doi", lambda _: ("PMC42", True))
@@ -22,9 +34,11 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route):
     monkeypatch.setattr(writer, "_fulltext", lambda _: text)
     cache = writer._doi_cache_path("10.1234/test") if route == "doi" else tmp_path / "PMID_42.md"
     original = (
-        b"---\r\ncontent_type: abstract_only\r\n---\r\n"
-        b"Abstract\r\ncontent_type: abstract_only  \r\n"
+        b"---\r\ncontent_type: " + kind + b"\r\n---\r\n"
+        b"Abstract\r\ncontent_type: abstract_only  \r\n" + section
     )
+    if section:
+        original += b"\r\nSelected sentence.\r\n"
     cache.write_bytes(original)
     source = tmp_path / "paper.txt"
     source.write_text(text)
@@ -36,11 +50,22 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route):
 
     assert append().startswith("[cached]")
     result = cache.read_bytes()
-    assert result.startswith(original.replace(b"abstract_only", b"abstract_and_full_text", 1))
+    assert result.startswith(original.replace(kind, b"abstract_and_full_text", 1))
     assert writer.MARKER.encode() in result
     assert text.strip().encode() in result
     assert append().startswith("[ok]")
     assert cache.read_bytes() == result
+
+
+def test_supplement_excerpt_does_not_invalidate_full_article(tmp_path, monkeypatch, writer):
+    monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
+    cache = tmp_path / "PMID_42.md"
+    cache.write_text(
+        "---\ncontent_type: abstract_and_full_text_with_supplement_excerpt\n---\n"
+        "===== OPEN-ACCESS FULL TEXT (Europe PMC PMC42) =====\nArticle\n"
+        "## Primary Table S4 identity excerpt\nSelected table rows.\n"
+    )
+    assert writer.cache_from_file("42", cache).startswith("[ok]")
 
 
 @pytest.mark.parametrize(

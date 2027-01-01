@@ -13,8 +13,8 @@ location a curator would have to retrieve by hand — some publishers (MDPI, for
 return HTTP 403 to programmatic download, so those stay manual.
 
 Only text actually retrieved is cached; everything else is reported and skipped
-(never fabricated). Idempotent: a file that already carries the appended full-text
-marker is left unchanged.
+(never fabricated). An existing full-text section prevents a duplicate append
+unless the header declares that only excerpts were retained.
 
 Set UNPAYWALL_EMAIL to your address to enable the Unpaywall lookup; its API
 rejects placeholder addresses with HTTP 422.
@@ -225,6 +225,21 @@ def _doi_cache_path(doi: str) -> Path:
     return CACHE_DIR / f"doi_{slug}.md"
 
 
+def _has_full_text(cache: Path) -> bool:
+    """Require the writer's section delimiter and text, not just a marker prefix."""
+    text = cache.read_text(encoding="utf-8")
+    if text.startswith("---\n"):
+        header, _, text = text.partition("\n---\n")
+        field = re.search(r"""^content_type:[ \t]*['"]?(\w+)""", header, re.M)
+        kind = field[1] if field else ""
+        # A supplement excerpt can accompany a complete main article.
+        if kind.startswith("selected_") or (
+            "excerpt" in kind and not kind.startswith("abstract_and_full_text_with_")
+        ):
+            return False
+    return bool(re.search(rf"^{MARKER} \(.+?\) =====\s+\S", text, re.M))
+
+
 def _with_full_text_header(raw: bytes) -> bytes:
     """Update a coverage declaration only inside the opening YAML block."""
     header = re.match(rb"---\r?\n.*?^---\r?$", raw, re.S | re.M)
@@ -258,7 +273,7 @@ def cache_one_doi(doi: str) -> str:
     cache = _doi_cache_path(doi)
     if not cache.exists():
         return f"[skip] {doi}: no abstract cache ({cache.name}); fetch the abstract first"
-    if MARKER in cache.read_text(encoding="utf-8"):
+    if _has_full_text(cache):
         return f"[ok] {doi}: full text already cached"
     pmcid, oa = _pmcid_for_doi(doi)
     if not pmcid or not oa:
@@ -331,7 +346,7 @@ def cache_from_file(ref: str, path: Path) -> str:
         label = ref
     if not path.exists():
         return f"[skip] {label}: no such file {path}"
-    if cache.exists() and MARKER in cache.read_text(encoding="utf-8"):
+    if cache.exists() and _has_full_text(cache):
         return f"[ok] {label}: full text already cached"
     text = _text_from_file(path)
     if len(text) < 500:
@@ -356,7 +371,7 @@ def cache_one(pmid: str) -> str:
     cache = _cache_path(pmid)
     if not cache.exists():
         return f"[skip] {pmid}: no abstract cache ({cache.name}); fetch the abstract first"
-    if MARKER in cache.read_text(encoding="utf-8"):
+    if _has_full_text(cache):
         return f"[ok] {pmid}: full text already cached"
     pmcid, oa = _pmcid(pmid)
     if not pmcid or not oa:
