@@ -3,6 +3,7 @@
 import json
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 import yaml
@@ -221,3 +222,31 @@ def test_published_taxa_require_an_exact_index_destination(monkeypatch):
     assert published_ids(index, {"NCBITaxon:562", "NCBITaxon:2", "NCBITaxon:10239"}) == {
         "NCBITaxon:562"
     }
+
+
+@pytest.mark.parametrize(
+    "stem,encoded",
+    [("name #1", "name%20%231"), ("name%23", "name%2523")],
+)
+def test_related_community_filename_is_one_encoded_segment(tmp_path, monkeypatch, stem, encoded):
+    target = "CommunityMech:900002"
+    source = {
+        "id": "CommunityMech:900001",
+        "name": "Source",
+        "related_communities": [
+            {"identifier": target, "relation": "SAME_STUDY_AS", "basis": "SOURCE_STATEMENT"}
+        ],
+    }
+    (tmp_path / "source.yaml").write_text(yaml.safe_dump(source))
+    (tmp_path / f"{stem}.yaml").write_text(yaml.safe_dump({"id": target, "name": "Target"}))
+    renderer = CommunityRenderer()
+    monkeypatch.setattr(renderer, "_generate_index", lambda *_: None)
+    output = tmp_path / "site" / "communities"
+    assert renderer.render_all(tmp_path, output) == []
+    html = (output / "source.html").read_text()
+    link = re.search(rf'<a href="([^"]+)">{target}</a>', html)
+    assert link and link[1] == f"{encoded}.html"
+    url = urlsplit(link[1])
+    assert not url.query and not url.fragment
+    destination = output / unquote(url.path)
+    assert destination.name == f"{stem}.html" and destination.is_file()

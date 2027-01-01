@@ -81,7 +81,7 @@
             {% for link in community.related_communities %}
             <div class="metadata">
                 <p><span class="badge">{{ link.relation }}</span>
-                    {% if related_pages.get(link.identifier) %}<a href="{{ related_pages[link.identifier] }}.html">{{ link.identifier }}</a>{% else %}{{ link.identifier }}{% endif %}
+                    {% if related_pages.get(link.identifier) %}<a href="{{ related_pages[link.identifier]|urlencode }}.html">{{ link.identifier }}</a>{% else %}{{ link.identifier }}{% endif %}
                     <span class="muted">(basis: {{ link.basis }})</span></p>
                 {% if link.description %}<p class="prewrap">{{ link.description }}</p>{% endif %}
                 {{ evidence_block(link.evidence) }}
