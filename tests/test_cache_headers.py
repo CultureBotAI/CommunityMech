@@ -50,7 +50,10 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, 
 
     assert append().startswith("[cached]")
     result = cache.read_bytes()
-    assert result.startswith(original.replace(kind, b"abstract_and_full_text", 1))
+    expected = original.replace(kind, b"abstract_and_full_text", 1)
+    if kind.endswith(b"_excerpts"):
+        expected = expected.replace(b"---\r\n", b"---\r\nbefore_full_text: " + kind + b"\r\n", 1)
+    assert result.startswith(expected)
     assert writer.MARKER.encode() in result
     assert text.strip().encode() in result
     assert append().startswith("[ok]")

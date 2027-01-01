@@ -257,8 +257,14 @@ def _with_full_text_header(raw: bytes) -> bytes:
         header[0],
         flags=re.M | re.I,
     )
-    if re.search(rb"""^content_type:[ \t]*['"]?selected_excerpts\b""", header[0], re.M | re.I):
-        updated = re.sub(rb"^---(\r?\n)", rb"---\1before_full_text: selected_excerpts\1", updated)
+    previous = re.search(
+        rb"""^content_type:[ \t]*['"]?(selected_excerpts|abstract_\w+_excerpts)\b""",
+        header[0],
+        re.M | re.I,
+    )
+    if previous and (previous[1].lower() == b"selected_excerpts" or MARKER.encode() in raw):
+        field = b"before_full_text: " + previous[1].lower()
+        updated = re.sub(rb"^---(\r?\n)", rb"---\1" + field + rb"\1", updated)
     return updated + raw[header.end() :]
 
 

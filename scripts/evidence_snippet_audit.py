@@ -66,6 +66,10 @@ FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 HEADER_LINES = re.compile(r"^(#+\s|Title:|Source:|URL:|DOI:|\*\*|reference_id:).*$", re.MULTILINE)
 UNAVAILABLE = re.compile(r"content_type:\s*unavailable", re.IGNORECASE)
 SELECTED_EXCERPTS = re.compile(r"content_type:\s*[\"']?selected_excerpts\b", re.IGNORECASE)
+MIXED_EXCERPTS = re.compile(
+    r"""^(?:content_type|before_full_text):[ \t]*['"]?abstract_\w+_excerpts\b""",
+    re.MULTILINE | re.IGNORECASE,
+)
 # Selected appendices can occur in otherwise genuine PubMed dumps. A later
 # independently retrieved full-text section remains usable (#1362). Only the
 # existing, case-sensitive retrieval markers can end a selected section.
@@ -215,12 +219,18 @@ def cache_text(reference: str) -> tuple[str, bool]:
             continue
         t = SELECTED_EXCERPT_SECTION.sub("", t)
         header = FRONTMATTER.match(t)
-        if header and "\nbefore_full_text: selected_excerpts\n" in header[0]:
-            # The selection can have ordinary article headings. Trust only the new section.
+        if header and "\nbefore_full_text: " in header[0]:
+            # Only the last delimiter introduces the newly retrieved article.
             parts = re.split(r"^===== OPEN-ACCESS FULL TEXT \(.+?\) =====\n", t, flags=re.M)
             if len(parts) > 1 and parts[-1].strip():
                 real_bodies.append(parts[-1])
-            continue
+            if "\nbefore_full_text: selected_excerpts\n" in header[0]:
+                continue
+            t = parts[0]
+        if header and MIXED_EXCERPTS.search(header[0]):
+            # Keep the abstract. A Methods selection can use the full article marker,
+            # while the manuscript selection uses FULL TEXT EXCERPT.
+            t = t.partition("\n===== OPEN-ACCESS FULL TEXT")[0]
         if p.suffix == ".txt":
             # Retain the retrieved dump, not its curated selected-excerpt appendices.
             if t.strip():
