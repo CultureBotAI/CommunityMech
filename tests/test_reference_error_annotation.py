@@ -215,3 +215,17 @@ def test_normalising_the_gap_away_would_not_be_the_fix(annotator):
     note = module.diagnose("PMID:9", collapsed)
 
     assert "absent from the cached full text" in note, note
+
+
+def test_diagnose_reports_the_file_hiding_the_quote(annotator):
+    module, cache = annotator
+    excerpt = "A sentence from the body"
+    abstract = "An abstract sentence. " * 20
+    _write(cache, "PMID_1.txt", abstract + "\nA sentence\nfrom the body", full_text=True)
+    _write(cache, "PMID_1.md", abstract, full_text=False)
+    note = module.diagnose("PMID:1", excerpt)
+    assert "PMID_1.txt" in note and "shadowed by PMID_1.md" in note
+    assert "RENDERING" not in note and "cache-fulltext" not in note
+    assert module.cached("PMID:1")[1] is False
+    _write(cache, "PMID_1.md", abstract + "\nA sentence from thebody", full_text=True)
+    assert "RENDERING" in module.diagnose("PMID:1", "A sentence from theb ody")

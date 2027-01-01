@@ -17,6 +17,7 @@ The wording lives upstream in `linkml-reference-validator`, so this does not fix
 it there. It reads the validator's output and replaces the note with what the
 cache actually supports, which is the part a curator needs in order to act:
 
+  quote only in hidden .txt -> fix the shadowing Markdown cache
   no full-text marker   -> the note is TRUE; fetching may help
   full text cached, and
     the snippet elides with ".." or "…"  -> a legitimate stitched quote that this
@@ -37,6 +38,8 @@ import pathlib
 import re
 import sys
 
+from communitymech.paths import validator_cache_paths, validator_markdown_body
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 CACHE = REPO / "references_cache"
 FULL_TEXT_MARKERS = ("===== OPEN-ACCESS FULL TEXT", "Full text (re-fetched")
@@ -48,23 +51,27 @@ _ISSUE_COUNT = re.compile(r"^([ \t]*)Total checks: ([0-9]+)[ \t]*(\r?\n)?$")
 
 def cached(reference: str) -> tuple[str, bool]:
     """(text, has_full_text) for a reference as the validator names it."""
-    stem = reference.strip().replace(":", "_").replace("/", "_")
-    parts, full = [], False
-    for suffix in (".md", ".txt"):
-        path = CACHE / f"{stem}{suffix}"
-        if path.is_file():
-            body = path.read_text(errors="replace")
-            parts.append(body)
-            full = full or any(m in body for m in FULL_TEXT_MARKERS)
-    return " ".join(" ".join(parts).split()), full
+    path, _ = validator_cache_paths(CACHE, reference)
+    if not path.is_file():
+        return "", False
+    body = (
+        validator_markdown_body(path) if path.suffix == ".md" else path.read_text(errors="replace")
+    )
+    return " ".join(body.split()), any(m in body for m in FULL_TEXT_MARKERS)
 
 
 def diagnose(reference: str, snippet: str) -> str:
     text, full = cached(reference)
+    flat = " ".join(snippet.split())
+    visible, hidden = validator_cache_paths(CACHE, reference)
+    if hidden and flat not in text and flat in " ".join(hidden.read_text(errors="replace").split()):
+        return (
+            f"quote found in {hidden.name}, shadowed by {visible.name}. "
+            "The validator reads Markdown first. Complete or remove the stale Markdown file"
+        )
     if not full:
         return f"only the abstract is cached for {reference}; try `just cache-fulltext {reference}`"
 
-    flat = " ".join(snippet.split())
     if re.search(r"\.\.+|…", snippet):
         fragments = [f.strip() for f in re.split(r"\.\.+|…", flat) if f.strip()]
         if fragments and all(f in text for f in fragments):

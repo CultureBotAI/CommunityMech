@@ -158,7 +158,7 @@ cache-supplements *refs:
 # Its matching is strict-substring, so it also reports faithful quotes whose
 # CACHE carries a PDF/XML extraction artefact (record "10% CO 2" vs cached
 # "10% CO2", "beta-5" vs "β-5"). `scripts/evidence_snippet_audit.py` counts that
-# class separately as RENDERING; validator errors == RENDERING + MISMATCH there.
+# class as RENDERING. SHADOWED means a Markdown file hid the matching text.
 # Do not "fix" a RENDERING hit by editing the snippet to match the cache.
 validate-references FILE:
     #!/usr/bin/env bash
@@ -183,7 +183,7 @@ validate-references-explained FILE:
     just validate-references {{FILE}} 2>&1 | uv run python scripts/annotate_reference_errors.py
 
 # Snippet audit across ALL records (the tool that actually reconciles with
-# validate-references). Buckets: MATCH / RENDERING / WEAK / MISMATCH / NOCONTENT.
+# validate-references). See also SHADOWED for text hidden by a Markdown file.
 audit-snippets *args:
     uv run python scripts/evidence_snippet_audit.py {{args}}
 
