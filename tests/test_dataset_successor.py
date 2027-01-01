@@ -45,3 +45,12 @@ def test_cembio_deposit_and_papers_are_distinct_from_model_evidence():
     assert datasets["10.25387/g3.12580454"][1]["evidence_source"] == "COMPUTATIONAL"
     for ref in ("PMID:32669368", "PMID:38228683"):
         assert resources[ref][0]["evidence_source"] == "OTHER"
+
+
+def test_genome_project_and_chromosome_cite_the_same_identification():
+    row = dataset_reviews()["CommunityMech:000158"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    evidence = {d["accession"]: d["evidence"][0] for d in doc["associated_datasets"]}
+    project, chromosome = evidence["PRJNA29071"], evidence["CP001107.1"]
+    assert project["snippet"] == chromosome["snippet"]
+    assert project["evidence_source"] == chromosome["evidence_source"] == "OTHER"
