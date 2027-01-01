@@ -55,11 +55,12 @@ FULLTEXT_MARKER = re.compile(
     r"^(Full text \(re-fetched|=====\s*OPEN-ACCESS FULL TEXT)", re.MULTILINE
 )
 SNIPPET_SECTION = re.compile(
-    r"(Quoted snippets used in curated records:|Key evidence used:|"
+    r"(^## Cached Evidence Snippets[ \t]*$|Quoted snippets used in curated records:|"
+    r"Key evidence used:|"
     r"Key snippets used in curated records:|Cached source notes:|"
     r"Snippets used in curated records:).*?"
     r"(?=\nURL:|\nDOI:|\n## |\nFull text \(re-fetched|\n=====\s*OPEN-ACCESS FULL TEXT|\Z)",
-    re.DOTALL | re.IGNORECASE,
+    re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 HEADER_LINES = re.compile(r"^(#+\s|Title:|Source:|URL:|DOI:|\*\*|reference_id:).*$", re.MULTILINE)

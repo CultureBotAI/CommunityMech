@@ -36,6 +36,7 @@ import pathlib
 import sys
 
 import pytest
+import yaml
 
 REPO = pathlib.Path(__file__).parent.parent
 SCRIPT = REPO / "scripts/evidence_snippet_audit.py"
@@ -153,6 +154,31 @@ def test_selected_excerpts_do_not_hide_independently_retrieved_text(audit, tmp_p
     monkeypatch.setattr(audit, "CACHE", cache)
 
     assert audit.cache_text("PMID:1") == ("Independent retrieved abstract.", True)
+
+
+def test_append_keeps_curated_snippets_out_of_the_article(audit, tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import cache_fulltext
+
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    cache = tmp_path / "PMID_1.md"
+    cache.write_text(
+        "---\ncontent_type: selected_excerpts\n---\n"
+        "## Cached Evidence Snippets\nCurated copy only.\n"
+    )
+    cache_fulltext._append(cache, "local file paper.txt", "Independent article text. " * 12)
+    body, found = audit.cache_text("PMID:1")
+    assert found and "Independent article text." in body
+    assert "Curated copy only." not in body
+
+
+def test_000136_article_matches_after_normalization_only(audit, tmp_path):
+    record = REPO / "kb/communities/Oak_Ridge_FRC_Uranium_Nitrate_Groundwater_Community.yaml"
+    evidence = yaml.safe_load(record.read_text())["environmental_factors"][2]["evidence"][0]
+    assert evidence["reference"] == "PMID:30523276"
+    sample = tmp_path / "sample.yaml"
+    sample.write_text(yaml.safe_dump({"evidence": [evidence]}))
+    assert audit.audit_records([sample]).stats == {"RENDERING": 1}
 
 
 SELECTED_MARKERS = [
