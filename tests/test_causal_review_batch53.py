@@ -119,6 +119,13 @@ def test_milk_robustness_is_an_establishment_endpoint_not_universal_recovery():
     assert "#529" in doc["discussions"][-1]["rationale"]
 
 
+def test_biofilm_pointer_preserves_reviewed_cache():
+    ledger, _ = records()
+    path = "references_cache/PMID_34964290.md"
+    expected = ledger["reference_cache_original_hashes"][path]
+    reviewed_cache(ROOT, path, expected)
+
+
 def test_source_excerpt_update_keeps_original_cache_prefix_and_provenance():
     ledger, _ = records()
     update = ledger["reference_cache_update"]

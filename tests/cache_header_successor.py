@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import yaml
+from historical_cache import assert_cache_digest
 from m5_review_successor import digest, read_artifact
 
 BASE = "d57b4de6d4eb7d4c9a7b2bc8ebb5660c965b32ec"
@@ -38,11 +39,10 @@ def source_bytes(raw, field):
 
 def reviewed_cache(root, path, expected, *, current=None):
     """Return review-time bytes only after verifying the entire chain to the live file."""
-    current = (root / path).read_bytes() if current is None else current
     row = corrections().get(path)
     if row is None:
-        assert digest(current) == expected, path
-        return current
+        return assert_cache_digest(root, path, expected, current=current)
+    current = (root / path).read_bytes() if current is None else current
     previous = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=root)
     assert digest(previous) == expected == row["original_sha256"], path
     field = row["allowed_header_change"]

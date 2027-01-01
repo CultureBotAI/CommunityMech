@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 
 @pytest.fixture
@@ -28,8 +29,7 @@ def writer(monkeypatch):
 )
 def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, section):
     monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
-    monkeypatch.setattr(writer, "_pmcid", lambda _: ("PMC42", True))
-    monkeypatch.setattr(writer, "_pmcid_for_doi", lambda _: ("PMC42", True))
+    monkeypatch.setattr(writer, "_pmcid", lambda _: ("PMC42", True, "cc by"))
     text = "Main text. " * 50
     monkeypatch.setattr(writer, "_fulltext", lambda _: text)
     cache = writer._doi_cache_path("10.1234/test") if route == "doi" else tmp_path / "PMID_42.md"
@@ -53,11 +53,45 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, 
     expected = original.replace(kind, b"abstract_and_full_text", 1)
     if kind.endswith(b"_excerpts"):
         expected = expected.replace(b"---\r\n", b"---\r\nbefore_full_text: " + kind + b"\r\n", 1)
+    if route != "file":
+        terms = b'is_open_access: true\r\nlicense: "cc by"\r\n'
+        expected = expected.replace(b"---\r\n", b"---\r\n" + terms, 1)
     assert result.startswith(expected)
     assert writer.MARKER.encode() in result
     assert text.strip().encode() in result
     assert append().startswith("[ok]")
     assert cache.read_bytes() == result
+
+
+@pytest.mark.parametrize("route", ["pmid", "file"])
+def test_mixed_cache_keeps_its_earlier_licence_separate(writer, monkeypatch, tmp_path, route):
+    monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
+    cache = tmp_path / "PMID_32855308.md"
+    original = (Path(__file__).resolve().parents[1] / "references_cache" / cache.name).read_bytes()
+    cache.write_bytes(original)
+    article = "Independently retrieved article. " * 24
+    if route == "pmid":
+        monkeypatch.setattr(writer, "_fulltext", lambda _: article)
+        for terms in (None, "publisher-specific"):
+            monkeypatch.setattr(writer, "_pmcid", lambda _, terms=terms: ("PMC42", True, terms))
+            with pytest.raises(ValueError, match="licence"):
+                writer.cache_one("32855308")
+            assert cache.read_bytes() == original
+        monkeypatch.setattr(writer, "_pmcid", lambda _: ("PMC42", True, "cc by"))
+        assert writer.cache_one("32855308").startswith("[cached]")
+    else:
+        paper = tmp_path / "article.txt"
+        paper.write_text(article)
+        assert writer.cache_from_file("32855308", paper).startswith("[cached]")
+    header, body = cache.read_bytes().split(b"\n---\n", 1)
+    meta = yaml.safe_load(header)
+    assert meta["before_full_text"] == "abstract_with_selected_author_manuscript_excerpts"
+    assert meta["before_full_text_license"] == "cc-by-nc-nd"
+    assert body.startswith(original.split(b"\n---\n", 1)[1])
+    if route == "pmid":
+        assert meta["is_open_access"] is True and meta["license"] == "cc by"
+    else:
+        assert "is_open_access" not in meta and "license" not in meta
 
 
 @pytest.mark.parametrize("suffix", [".md", ".txt"])
