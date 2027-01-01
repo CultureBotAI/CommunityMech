@@ -9,6 +9,7 @@ the whole corpus, and prove on a real record that a wrong relation is caught.
 from __future__ import annotations
 
 import copy
+import runpy
 from pathlib import Path
 
 import pytest
@@ -240,11 +241,50 @@ def test_the_host_is_not_a_member():
 
 def test_host_participation_needs_a_host():
     doc = _record(
-        A, ["X"], ecological_interactions=[{"name": "e", "host_participation": "HOST_IS_SOURCE"}]
+        A,
+        ["X"],
+        ecological_interactions=[
+            {"name": "e", "scope": "COMMUNITY_LEVEL", "host_participation": "HOST_IS_SOURCE"}
+        ],
     )
     assert _categories(doc, _index(doc)) == ["host_participation_without_host"]
     doc["host"] = {"preferred_term": "plant", "term": {"id": "NCBITaxon:15368"}}
     assert _categories(doc, _index(doc)) == []
+
+
+def test_strict_host_interaction_boundary(tmp_path):
+    validate = runpy.run_path(str(REPO_ROOT / "scripts/validate_strict.py"))["validate_one"]
+    host = {"preferred_term": "plant", "term": {"id": "NCBITaxon:15368", "label": "plant"}}
+    microbe = {"preferred_term": "Bacteria", "term": {"id": "NCBITaxon:2", "label": "Bacteria"}}
+    interaction = {"name": "exchange", "scope": "COMMUNITY_LEVEL", "participating_taxa": [microbe]}
+    path = tmp_path / "community.yaml"
+
+    def check(event, **fields):
+        doc = _record(A, [], name="Example", ecological_interactions=[event], **fields)
+        doc["taxonomy"] = [{"taxon_term": copy.deepcopy(microbe)}]
+        path.write_text(yaml.safe_dump(doc))
+        return [error["category"] for error in validate(path)]
+
+    for role in ("HOST_IS_SOURCE", "HOST_IS_TARGET", "RECIPROCAL"):
+        interaction["host_participation"] = role
+        assert check(interaction, host=host) == []
+    assert check(interaction) == ["host_participation_without_host"]
+    pair = {"name": "pair", "source_taxon": microbe, "host_participation": "HOST_IS_TARGET"}
+    results = {
+        "default": check(pair, host=host),
+        "pairwise": check(dict(pair, scope="PAIRWISE"), host=host),
+    }
+    for slot in ("source_taxon", "target_taxon", "participating_taxa"):
+        misplaced = [microbe, host] if slot == "participating_taxa" else host
+        event = {"name": "misplaced", slot: misplaced}
+        results[slot] = check(event, host=host)
+    assert results == {
+        "default": ["host_participation_scope"],
+        "pairwise": ["host_participation_scope"],
+        "source_taxon": ["host_in_microbial_slot"],
+        "target_taxon": ["host_in_microbial_slot"],
+        "participating_taxa": ["host_in_microbial_slot"],
+    }
 
 
 def test_every_record_passes():
