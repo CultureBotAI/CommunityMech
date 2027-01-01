@@ -340,6 +340,11 @@ def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path,
         pytest.param("date: !!timestamp never", True, id="timestamp-preview"),
         pytest.param("{}", False, id="empty-mapping"),
         pytest.param("id: CommunityMech:900002", False, id="missing-name"),
+        pytest.param("id: CommunityMech:900002\nname:", False, id="null-name"),
+        pytest.param("id: CommunityMech:900002\nname: ''", False, id="empty-name"),
+        pytest.param("id: CommunityMech:900002\nname: 77", False, id="numeric-name"),
+        pytest.param("id: CommunityMech:900002\nname: [Bad]", False, id="list-name"),
+        pytest.param("id: CommunityMech:900002\nname: '   '", False, id="spaces-only-name"),
     ],
 )
 def test_bad_neighbor_is_isolated_before_publication(

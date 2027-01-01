@@ -246,9 +246,14 @@ class CommunityRenderer:
     @staticmethod
     def _index_entry(yaml_file: Path, data: dict, output_dir: Path) -> tuple[dict, dict]:
         """Prepare both index rows before publishing a detail page."""
+        record_id = data["id"]
+        name = data["name"]
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("name must be a nonblank string")
+
         tree_row = {
-            "id": data["id"],
-            "label": data["name"],
+            "id": record_id,
+            "label": name,
             "group": "Communities",
             "categories": [data.get("community_category") or "Unassigned category"],
             "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
@@ -256,7 +261,7 @@ class CommunityRenderer:
         community = {
             "id": yaml_file.stem,
             "content_vector": content_vector(data),
-            "name": data["name"],
+            "name": name,
             "description": data.get("description", ""),
             "ecological_state": data.get("ecological_state", ""),
             "community_category": data.get("community_category", ""),
