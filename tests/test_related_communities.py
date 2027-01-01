@@ -15,6 +15,7 @@ import pytest
 import yaml
 
 from communitymech.paths import REPO_ROOT, record_files, record_path
+from communitymech.validators import related_communities
 from communitymech.validators.related_communities import (
     check_record,
     compute_relation,
@@ -132,6 +133,32 @@ def test_missing_inverse_link_fails():
         ],
     )
     assert _categories(asymmetric, _index(asymmetric, target)) == []
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ambiguous_target_precedes_roster_and_inverse_checks(tmp_path, monkeypatch, reverse):
+    basis = "SHARED_STRAIN_DESIGNATIONS"
+    source = _record(A, ["X"], [{"identifier": B, "relation": "MEMBER_SUBSET_OF", "basis": basis}])
+    matching = _record(
+        B, ["X", "Y"], [{"identifier": A, "relation": "MEMBER_SUPERSET_OF", "basis": basis}]
+    )
+    conflicting = _record(B, ["Z"])
+    first, second = tmp_path / "first.yaml", tmp_path / "second.yaml"
+    first.write_text(yaml.safe_dump(matching))
+    second.write_text(yaml.safe_dump(conflicting))
+
+    # Rebuild the real index on each call without populating the shared corpus cache.
+    paths = [first]
+    monkeypatch.setattr(related_communities, "record_files", lambda: paths)
+    build = related_communities._corpus_index_and_duplicates
+    monkeypatch.setattr(related_communities, "_corpus_index_and_duplicates", build.__wrapped__)
+    assert list(check_record(source)) == []
+    paths.append(second)
+    if reverse:
+        paths.reverse()
+    problems = list(check_record(source))
+    assert [category for category, _ in problems] == ["related_community_ambiguous_target"]
+    assert all(text in problems[0][1] for text in (B, first.name, second.name))
 
 
 def test_duplicate_record_id_fails():

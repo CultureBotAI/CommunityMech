@@ -147,6 +147,13 @@ def check_record(
         if target == own_id:
             yield "related_community_self_link", f"{label}: a record cannot relate to itself"
             continue
+        if duplicate_ids and target in duplicate_ids:
+            names = ", ".join(sorted(path.name for path in duplicate_ids[target]))
+            yield (
+                "related_community_ambiguous_target",
+                f"{label}: shared by multiple records ({names})",
+            )
+            continue
         if target not in index:
             yield "related_community_unknown_target", f"{label}: no record has this id"
             continue
