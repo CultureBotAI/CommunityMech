@@ -25,10 +25,16 @@ so a curated claim can be shown to come from the source it names.
   papers that no API will serve; it is not a way around the open-access check.
 
 `tests/test_no_paywalled_text_in_repo.py` rejects PDFs and flags a publisher
-rights assertion beside a body-sized cache file. Its size, rights-text and
-Creative Commons marker checks are heuristics, not a license audit. A marker
-exempts a file from this heuristic; it does not establish that its actual terms
-permit the cached version or every intended use. Check those terms separately.
+rights assertion beside a body-sized cache file. A successful Europe PMC
+fetch records `is_open_access` and `license` in the front matter. Automatic
+appends require a recognized CC BY family licence. Stop for manual review
+if the cache already records terms or may contain an earlier article, or
+if the new body asserts publisher rights. This also protects local imports
+from inheriting an earlier licence. For boilerplate in an abstract, the check
+requires an OA flag and a CC BY family licence or, on older entries, an
+article-level declaration at the start of the Europe PMC text. It still
+flags rights assertions in the appended body. Check the terms separately
+for the version and intended use.
 
 ## Why the line is drawn there
 

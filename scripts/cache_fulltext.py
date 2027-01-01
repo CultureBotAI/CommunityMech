@@ -26,6 +26,7 @@ Usage:
 """
 
 import html
+import json
 import re
 import sys
 import time
@@ -33,6 +34,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import yaml
+
+from communitymech.cache_terms import CC, RIGHTS, looks_like_abstract
 
 CACHE_DIR = Path(__file__).parent.parent / "references_cache"
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
@@ -96,17 +101,16 @@ def _get(url: str, *, attempts: int = _ATTEMPTS, sleep=time.sleep) -> bytes:
     raise AssertionError("unreachable")  # pragma: no cover
 
 
-def _pmcid(pmid: str) -> tuple[str | None, bool]:
-    """Return (pmcid, is_open_access) for a PMID via Europe PMC, or (None, False)."""
-    import json
-
-    q = urllib.parse.quote(f"EXT_ID:{pmid} AND SRC:MED")
+def _pmcid(query: str) -> tuple[str | None, bool, str | None]:
+    """Return the PMCID, availability of OA text and reported licence together."""
+    q = urllib.parse.quote(query)
     data = json.loads(_get(f"{EPMC}/search?query={q}&format=json&resultType=core"))
     results = data.get("resultList", {}).get("result", [])
     if not results:
-        return None, False
+        return None, False, None
     r = results[0]
-    return r.get("pmcid"), r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
+    available = r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
+    return r.get("pmcid"), available, r.get("license") or r.get("licence")
 
 
 class _NoFullTextServedError(Exception):
@@ -140,17 +144,32 @@ def _fulltext_xml(pmcid: str) -> str:
     return text.strip()
 
 
-def _pmcid_for_doi(doi: str) -> tuple[str | None, bool]:
-    """Return (pmcid, is_open_access) for a DOI via Europe PMC, or (None, False)."""
-    import json
+def _check_append(original: str, text: str) -> None:
+    """Never transfer licence terms from one version of a paper to another."""
+    body = original
+    if body.startswith("---\n"):
+        fields, body = body[4:].split("\n---\n", 1)
+        metadata = yaml.safe_load(fields) or {}
+        if {"license", "licence", "is_open_access"}.intersection(metadata):
+            raise ValueError("cache already records access terms, review the version first")
+        if metadata.get("content_type") not in (None, "abstract", "abstract_only"):
+            raise ValueError("cache is not marked as an abstract, review before appending")
+    if not looks_like_abstract(body):
+        raise ValueError("cache may already contain an article, review before appending")
+    if not text.strip() or RIGHTS.search(text):
+        raise ValueError("empty article or publisher rights notice, review before appending")
 
-    q = urllib.parse.quote(f'DOI:"{doi}"')
-    data = json.loads(_get(f"{EPMC}/search?query={q}&format=json&resultType=core"))
-    results = data.get("resultList", {}).get("result", [])
-    if not results:
-        return None, False
-    r = results[0]
-    return r.get("pmcid"), r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
+
+def _append_oa_text(cache: Path, pmcid: str, license_name: str | None, text: str) -> None:
+    """Keep the abstract and its metadata, recording terms only on successful fetch."""
+    if not CC.fullmatch(license_name or ""):
+        raise ValueError("Europe PMC has no recognized CC BY licence, review before caching")
+    original = cache.read_text(encoding="utf-8")
+    _check_append(original, text)
+    terms = f"is_open_access: true\nlicense: {json.dumps(license_name)}"
+    body = original[4:] if original.startswith("---\n") else "---\n" + original
+    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
+    cache.write_text(f"---\n{terms}\n{body}{sep}{text}\n", encoding="utf-8")
 
 
 def _unpaywall_location(doi: str) -> str | None:
@@ -173,7 +192,6 @@ def _unpaywall_location(doi: str) -> str | None:
     ``_LookupFailed`` carrying a message is truthy and would otherwise be
     mistaken for a URL.
     """
-    import json
     import os
 
     email = os.environ.get("UNPAYWALL_EMAIL")
@@ -232,7 +250,7 @@ def cache_one_doi(doi: str) -> str:
         return f"[skip] {doi}: no abstract cache ({cache.name}); fetch the abstract first"
     if MARKER in cache.read_text(encoding="utf-8"):
         return f"[ok] {doi}: full text already cached"
-    pmcid, oa = _pmcid_for_doi(doi)
+    pmcid, oa, license_name = _pmcid(f'DOI:"{doi}"')
     if not pmcid or not oa:
         head = f"{doi}: no Europe PMC full text (pmcid={pmcid}, oa={oa})"
         where = _unpaywall_location(doi)
@@ -259,10 +277,7 @@ def cache_one_doi(doi: str) -> str:
             f"[skip] {doi}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append_oa_text(cache, pmcid, license_name, text)
     return f"[cached] {doi}: appended {len(text)} chars of OA full text from {pmcid}"
 
 
@@ -312,7 +327,8 @@ def cache_from_file(ref: str, path: Path) -> str:
     if len(text) < 500:
         return f"[skip] {label}: only {len(text)} chars extracted from {path.name}; refusing"
     sep = f"\n\n{MARKER} (local file {path.name}) =====\n\n"
-    head = cache.read_text(encoding="utf-8").rstrip() if cache.exists() else ""
+    head = cache.read_text(encoding="utf-8") if cache.exists() else ""
+    _check_append(head, text)
     cache.write_text(head + sep + text + "\n", encoding="utf-8")
     return f"[cached] {label}: appended {len(text)} chars from {path.name} -> {cache.name}"
 
@@ -335,7 +351,7 @@ def cache_one(pmid: str) -> str:
         return f"[skip] {pmid}: no abstract cache ({cache.name}); fetch the abstract first"
     if MARKER in cache.read_text(encoding="utf-8"):
         return f"[ok] {pmid}: full text already cached"
-    pmcid, oa = _pmcid(pmid)
+    pmcid, oa, license_name = _pmcid(f"EXT_ID:{pmid} AND SRC:MED")
     if not pmcid or not oa:
         return f"[skip] {pmid}: not open-access in Europe PMC (pmcid={pmcid}, oa={oa})"
     try:
@@ -349,10 +365,7 @@ def cache_one(pmid: str) -> str:
             f"[skip] {pmid}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append_oa_text(cache, pmcid, license_name, text)
     return f"[cached] {pmid}: appended {len(text)} chars of OA full text from {pmcid}"
 
 
