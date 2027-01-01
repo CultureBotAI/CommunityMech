@@ -17,7 +17,7 @@ authors:
 journal: Microbiology Spectrum
 year: '2023'
 doi: 10.1128/spectrum.04528-22
-content_type: abstract_only
+content_type: abstract_and_full_text
 full_text_attempted: true
 ---
 

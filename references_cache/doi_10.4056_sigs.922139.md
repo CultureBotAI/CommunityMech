@@ -14,7 +14,7 @@ authors:
 journal: Standards in Genomic Sciences
 year: '2010'
 doi: 10.4056/sigs.922139
-content_type: abstract_only
+content_type: abstract_and_full_text
 full_text_attempted: true
 ---
 

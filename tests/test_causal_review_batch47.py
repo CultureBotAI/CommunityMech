@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-geobacter-pseudomonas-batch47.yaml"
@@ -105,6 +106,6 @@ def test_all_original_nodes_and_arrows_have_hash_bound_decisions():
     assert len(row["history_files"]) == 1 and (ROOT / row["history_files"][0]).is_file()
     assert doc["curation_history"][-1]["llm_assisted"] is True
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     assert "abstract only" in row["source_review"]["PMID:28992596"]["scope"]
     assert ledger["issue_deduplication"]["ignored_hidden_local_search"] is True

@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-wetland-crossfeeding-batch66.yaml"
@@ -97,7 +98,7 @@ def test_magnetite_retains_model_exchange_with_role_and_replication_limits():
 def test_batch66_caches_canonical_participants_and_existing_gaps_preserved():
     ledger, _, docs = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     for doc in docs.values():
         canonical = {
             t["taxon_term"]["preferred_term"]: t["taxon_term"]["term"] for t in doc["taxonomy"]

@@ -10,7 +10,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2022'
 doi: 10.3389/fmicb.2022.780346
-content_type: abstract_only
+content_type: abstract_and_full_text
 full_text_attempted: true
 ---
 

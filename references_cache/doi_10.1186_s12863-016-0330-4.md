@@ -10,7 +10,7 @@ authors:
 journal: BMC Genetics
 year: '2016'
 doi: 10.1186/s12863-016-0330-4
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Metagenome-scale analysis yields insights into the structure and function of microbial communities in a copper bioleaching heap

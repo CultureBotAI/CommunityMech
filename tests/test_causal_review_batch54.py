@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-infant-gut-batch54.yaml"
@@ -108,7 +109,7 @@ def test_all_retained_arrows_are_qualified_and_research_gaps_stay_open():
 def test_cache_appendix_preserves_prefix_and_short_primary_verified_quotes():
     ledger, _ = records()
     update = ledger["reference_cache_update"]
-    raw = (ROOT / update["path"]).read_bytes()
+    raw = reviewed_cache(ROOT, update["path"], update["updated_sha256"])
     original, marker, extra = raw.partition(b"\n\n## Primary-Source Excerpts (2026-10-06)")
     assert marker and extra
     assert hashlib.sha256(original).hexdigest() == update["original_sha256"]

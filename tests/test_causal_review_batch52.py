@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-urls-amd-proteome-batch52.yaml"
@@ -131,4 +132,4 @@ def test_every_node_and_arrow_has_a_hash_bound_decision():
         assert (ROOT / row["history_files"][0]).is_file()
         assert doc["curation_history"][-1]["llm_assisted"] is True
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)

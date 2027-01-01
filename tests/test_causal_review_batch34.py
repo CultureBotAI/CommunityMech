@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch34.yaml"
@@ -143,7 +144,7 @@ def test_batch34_every_original_arrow_accounted_for_after_renames():
             (e["source"], e["target"]) for e in row["edges_after"]
         } | {remap(e) for e in row["removed_edge_decisions"]}
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
 
 
 def test_batch34_preserved_metadata_and_access_limits_are_not_certified():

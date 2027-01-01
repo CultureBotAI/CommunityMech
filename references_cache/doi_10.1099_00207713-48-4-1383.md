@@ -11,7 +11,7 @@ authors:
 journal: International Journal of Systematic Bacteriology
 year: '1998'
 doi: 10.1099/00207713-48-4-1383
-content_type: full_text_html
+content_type: abstract_only
 full_text_attempted: true
 full_text_provider: openalex
 full_text_url: "https://research.wur.nl/en/publications/syntrophobacter-fumaroxidans-sp-nov-a-syntrophic-propionate-degra"

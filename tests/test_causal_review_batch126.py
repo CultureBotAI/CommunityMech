@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = ROOT / "kb/communities/Synechococcus_Halomonas_Light_Driven_PHB_Coculture.yaml"
@@ -79,7 +80,7 @@ def test_cache_is_short_attributed_and_not_mislabeled_as_full_text():
     ledger = yaml.safe_load(LEDGER.read_text())
     change = ledger["cache_changes"][0]
     cache = (ROOT / change["path"]).read_text()
-    assert hashlib.sha256(cache.encode()).hexdigest() == change["after_sha256"]
+    reviewed_cache(ROOT, change["path"], change["after_sha256"])
     assert change["path"].endswith(".md") and change["appended_excerpt_words"] == 5
     appendix = cache.split("## Primary-source identity excerpt", 1)[1]
     assert QUOTE in appendix and "publisher-indexed" in appendix

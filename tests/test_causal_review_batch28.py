@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-four-records-batch28.yaml"
@@ -152,4 +153,4 @@ def test_batch28_accounts_for_every_node_arrow_history_and_source_limit():
     assert ledger["open_nongraph_followups"] == [1371, 1372, 1373]
     assert len(ledger["reference_cache_original_hashes"]) == 5
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        reviewed_cache(ROOT, path, expected)

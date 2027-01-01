@@ -11,7 +11,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2024'
 doi: 10.3389/fmicb.2024.1423741
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Cr(VI) removal performance from wastewater by microflora isolated from tannery effluents in a semi-arid environment: a SEM, EDX, FTIR and zeta potential study

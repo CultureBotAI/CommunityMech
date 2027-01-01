@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = (
@@ -121,7 +122,7 @@ def test_milk_robustness_is_an_establishment_endpoint_not_universal_recovery():
 def test_source_excerpt_update_keeps_original_cache_prefix_and_provenance():
     ledger, _ = records()
     update = ledger["reference_cache_update"]
-    raw = (ROOT / update["path"]).read_bytes()
+    raw = reviewed_cache(ROOT, update["path"], update["updated_sha256"])
     original, marker, extra = raw.partition(b"\n\n## Primary-Source Excerpts (2026-10-06)")
     assert marker and extra
     assert hashlib.sha256(original).hexdigest() == update["original_sha256"]

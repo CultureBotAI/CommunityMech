@@ -15,7 +15,7 @@ authors:
 journal: Journal of Environmental Chemical Engineering
 year: '2025'
 doi: 10.1016/j.jece.2025.120403
-content_type: full
+content_type: abstract_and_full_text_excerpts
 ---
 
 # Enhancement of gallium recovery from waste LEDs via biogenic lixiviants produced by mixed microbial community

@@ -11,7 +11,7 @@ authors:
 journal: Microbial Biotechnology
 year: '2009'
 doi: 10.1111/j.1751-7915.2009.00112.x
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Dynamic of active microorganisms inhabiting a bioleaching industrial heap of low‐grade copper sulfide ore monitored by real‐time PCR and oligonucleotide prokaryotic acidophile microarray
