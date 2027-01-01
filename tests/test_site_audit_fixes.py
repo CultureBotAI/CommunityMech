@@ -329,3 +329,70 @@ def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path,
     assert not (output / "target.html").exists()
     html = (output / "first.html").read_text()
     assert target in html and "target.html" not in html
+
+
+@pytest.mark.parametrize(
+    "bad_yaml,preview",
+    [
+        pytest.param("flag: !!bool maybe", False, id="boolean-site"),
+        pytest.param("flag: !!bool maybe", True, id="boolean-preview"),
+        pytest.param("date: !!timestamp never", False, id="timestamp-site"),
+        pytest.param("date: !!timestamp never", True, id="timestamp-preview"),
+        pytest.param("{}", False, id="empty-mapping"),
+        pytest.param("id: CommunityMech:900002", False, id="missing-name"),
+    ],
+)
+def test_bad_neighbor_is_isolated_before_publication(
+    tmp_path, monkeypatch, capsys, bad_yaml, preview
+):
+    monkeypatch.setattr(paths, "KB_COMMUNITIES", tmp_path)
+    bad_id = "CommunityMech:900002"
+    good = tmp_path / "good.yaml"
+    good.write_text(
+        "id: CommunityMech:900001\nname: Good\nrelated_communities:\n"
+        f"- identifier: {bad_id}\n  relation: SAME_STUDY_AS\n  basis: SOURCE_STATEMENT\n"
+    )
+    if "!!" in bad_yaml:
+        bad_yaml = f"id: {bad_id}\nname: Bad\n{bad_yaml}"
+    (tmp_path / "bad.yaml").write_text(bad_yaml + "\n")
+    renderer = CommunityRenderer()
+    if preview:
+        html = renderer.render_community(good)
+    else:
+        output = tmp_path / "site" / "communities"
+        output.mkdir(parents=True)
+        (output / "bad.html").write_text("previous page")
+        assert renderer.render_all(tmp_path, output) == ["bad.yaml"]
+        log = capsys.readouterr().out
+        assert log.count("✗ bad.yaml:") == 1 and "Rendered 1 communities" in log
+        assert (output / "bad.html").read_text() == "previous page"
+        rows = json.loads((output.parent / "communities.json").read_text())
+        assert [row["id"] for row in rows] == ["good"]
+        assert bad_id not in (output.parent / "tree.html").read_text()
+        html = (output / "good.html").read_text()
+    assert bad_id in html and "bad.html" not in html
+
+
+def test_page_and_index_share_one_read_per_source(tmp_path, monkeypatch):
+    first = tmp_path / "first.yaml"
+    second = tmp_path / "second.yaml"
+    first.write_text("id: CommunityMech:900001\nname: First\n")
+    second.write_text("id: CommunityMech:900002\nname: Second\n")
+    reads = {first: 0, second: 0}
+    original_open = open
+
+    def deny_third_read(file, *args, **kwargs):
+        if file in reads:
+            reads[file] += 1
+            if file == second and reads[file] == 3:
+                raise PermissionError("denied on third read")
+        return original_open(file, *args, **kwargs)
+
+    monkeypatch.setattr("io.open", deny_third_read)
+    monkeypatch.setattr("builtins.open", deny_third_read)
+    output = tmp_path / "site" / "communities"
+    assert CommunityRenderer().render_all(tmp_path, output) == []
+    assert reads == {first: 1, second: 1}
+    assert (output / "first.html").is_file() and (output / "second.html").is_file()
+    rows = json.loads((output.parent / "communities.json").read_text())
+    assert [row["name"] for row in rows] == ["First", "Second"]
