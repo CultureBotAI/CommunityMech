@@ -37,8 +37,8 @@ files in the same dir: `GTDB2NCBI.tsv.gz`, `gtdb/bac120_taxonomy.tsv`,
 
 `<kg-microbe>` is resolved as: `--kg-microbe-dir`, else `$KG_MICROBE_DIR`, else
 `../../kg-microbe` (walking up from the repo to tolerate the nested
-`CommunityMech/CommunityMech` layout). Default local checkout:
-`/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/kg-microbe`.
+`CommunityMech/CommunityMech` layout). Set `KG_MICROBE_DIR` if your checkout is
+elsewhere.
 
 ## GTDB CURIE scheme
 
