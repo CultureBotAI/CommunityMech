@@ -7,6 +7,7 @@ taxonomy, ecological interactions, and evidence.
 
 import json
 import re
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
@@ -187,10 +188,11 @@ class CommunityRenderer:
 
     def _generate_index(
         self,
-        yaml_files: list[Path],
+        yaml_files: Iterable[Path],
         output_dir: Path,
     ) -> None:
         """Generate index.html listing all communities."""
+        yaml_files = list(yaml_files)  # The embedding maps also consume the input.
         communities = []
         tree_rows = []
         for yaml_file in yaml_files:
@@ -210,7 +212,7 @@ class CommunityRenderer:
                         "label": data["name"],
                         "group": "Communities",
                         "categories": [data.get("community_category") or "Unassigned category"],
-                        "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
+                        "url": quote((Path(output_dir.name) / f"{yaml_file.stem}.html").as_posix()),
                     }
                 )
 
@@ -230,6 +232,7 @@ class CommunityRenderer:
                 )
 
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
+        tree_rows.sort(key=lambda row: (row["label"].casefold(), row["id"]))
         output_dir.parent.mkdir(parents=True, exist_ok=True)
         tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
         (output_dir.parent / "tree.html").write_text(

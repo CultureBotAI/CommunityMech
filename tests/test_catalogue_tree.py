@@ -56,3 +56,24 @@ def test_tree_link_uses_the_actual_output_directory_and_escapes_names(tmp_path):
     url = json.loads(payload[1])[0]["url"]
     assert url == "alternate%20records/name%20%231.html"
     assert (tmp_path / unquote(url)).is_file()
+
+
+def test_tree_order_and_current_directory_links(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    first, second = Path("Zulu.yaml"), Path("Alpha.yaml")
+    first.write_text("id: 'CommunityMech:2'\nname: Zulu\n")
+    second.write_text("id: 'CommunityMech:1'\nname: alpha\n")
+    renderer = CommunityRenderer()
+
+    def render(sources):
+        renderer._generate_index(sources, Path("."))
+        html = Path("tree.html").read_text()
+        payload = re.search(
+            r'<script id="tree-records" type="application/json">(.*?)</script>', html, re.S
+        )
+        assert payload
+        return json.loads(payload[1])
+
+    rows = render([first, second])
+    assert rows == render([second, first]) == render(iter([first, second]))
+    assert [row["url"] for row in rows] == ["Alpha.html", "Zulu.html"]
