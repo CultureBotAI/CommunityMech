@@ -294,7 +294,7 @@ def test_bad_sources_do_not_block_community_pages(tmp_path, monkeypatch, capsys,
         log = capsys.readouterr().out
         assert all(f"{name}:" in log for name in failures)
         assert "fixture read denied" in log
-        assert sorted(p.name for p in output.glob("*.html")) == ["good.html"]
+        assert [p.name for p in output.iterdir() if p.suffix == ".html"] == ["good.html"]
         rows = json.loads((output.parent / "communities.json").read_text())
         assert [row["id"] for row in rows] == ["good"]
         html = (output / "good.html").read_text()
