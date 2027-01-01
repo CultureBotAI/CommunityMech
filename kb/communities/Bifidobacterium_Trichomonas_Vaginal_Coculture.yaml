@@ -40,6 +40,21 @@ environment_term:
     label: laboratory environment
   notes: The association was characterised in vitro; the system models the vaginal microbiota, where
     B. breve abundance is reported to fall during T. vaginalis infection.
+host:
+  preferred_term: HeLa human epithelial cells
+  term:
+    id: NCBITaxon:9606
+    label: Homo sapiens
+  microbial_status: NOT_REPORTED
+  description: HeLa is the human epithelial cell line used in the separate host-cell assays. The taxon identifies the host
+    species.
+  evidence:
+  - reference: PMID:41688526
+    supports: SUPPORT
+    evidence_source: IN_VITRO
+    snippet: HeLa cells showed no cytopathic effects or changes after treatment with B. breve, whether given before or alongside
+      T. vaginalis
+    explanation: Records the host-cell outcome, which is the basis for concluding that the commensal confers no protection.
 taxonomy:
 - taxon_term:
     preferred_term: Bifidobacterium breve
@@ -80,22 +95,6 @@ taxonomy:
       proliferation by 1.2-fold, while bacterial abundance was reduced by 27%
     explanation: Quantifies the asymmetric outcome for both members, which is the record's central
       observation.
-- taxon_term:
-    preferred_term: HeLa human epithelial cells
-    term:
-      id: NCBITaxon:9606
-      label: Homo sapiens
-    gtdb_grounding_status: NO_GTDB_EQUIVALENT
-    notes: Host epithelium, represented by the HeLa cell line. Grounded to the host species, since
-      NCBITaxon has no term for a cell line.
-  evidence:
-  - reference: PMID:41688526
-    supports: SUPPORT
-    evidence_source: IN_VITRO
-    snippet: HeLa cells showed no cytopathic effects or changes after treatment with B. breve,
-      whether given before or alongside T. vaginalis
-    explanation: Records the host-cell outcome, which is the basis for concluding that the commensal
-      confers no protection.
 ecological_interactions:
 - name: Direct Bifidobacterium-Trichomonas Surface Association
   description: Confocal imaging after 4 hours of anaerobic coculture showed B. breve around the T. vaginalis surface.
@@ -279,10 +278,7 @@ ecological_interactions:
     term:
       id: NCBITaxon:5722
       label: Trichomonas vaginalis
-  - preferred_term: HeLa human epithelial cells
-    term:
-      id: NCBITaxon:9606
-      label: Homo sapiens
+  host_participation: HOST_IS_TARGET
   biological_processes:
   - preferred_term: cell adhesion
     term:
@@ -379,6 +375,11 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Separate vaginal contact, paired fitness and molecular or host-response inference; decisions: reports/causal_graph_review/decisions/20261005-eleven-records-batch6.yaml;
     https://github.com/CultureBotAI/CommunityMech/issues/1254'
+  llm_assisted: true
+- timestamp: '2027-01-01T11:05:13Z'
+  curator: codex
+  action: CURATE_HOST_MEMBERSHIP
+  changes: Move HeLa cells to the host assay and keep the two coculture members. https://github.com/CultureBotAI/CommunityMech/issues/2380
   llm_assisted: true
 discussions:
 - discussion_id: trichomonas_contact_lipid_and_adhesin_mediation

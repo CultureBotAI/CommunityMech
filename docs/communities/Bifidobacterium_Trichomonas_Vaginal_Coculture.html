@@ -563,46 +563,6 @@
                     </tr>
 
 
-                    <tr>
-                        <td>
-                            <strong>HeLa human epithelial cells<span class="ontology-label"> — ontology label: Homo sapiens</span></strong>
-                        </td>
-                        <td>
-                            <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=9606"
-                               class="term-link" target="_blank" rel="noopener noreferrer">
-                                NCBITaxon:9606
-                            </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_9606.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=HeLa%20human%20epithelial%20cells" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
-                        </td>
-                        <td>
-
-                        </td>
-                        <td>N/A</td>
-                    </tr>
-
-                    <tr class="evidence-row-container">
-                        <td colspan="4">
-                            <ul class="evidence-list">
-
-                                <li class="evidence-item">
-
-                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41688526/"
-                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41688526</a>
-
-                                    - SUPPORT (IN_VITRO)
-
-                                    <div class="snippet">"HeLa cells showed no cytopathic effects or changes after treatment with B. breve, whether given before or alongside T. vaginalis"</div>
-
-                                </li>
-
-                            </ul>
-                        </td>
-                    </tr>
-
-
                 </tbody>
             </table>
             </div>
@@ -972,6 +932,7 @@
             <div class="interaction-card">
                 <div class="interaction-header">
                     <h3>Adhesin Transcripts and HeLa Nonprotection</h3>
+                    <span class="interaction-type">HOST_IS_TARGET</span>
                 </div>
                 <p class="prewrap interaction-description">B. breve exposure increased parasite adhesin-associated transcripts, while HeLa assays did not show reduced parasite adherence or epithelial damage. Host pretreatment, simultaneous exposure and exposure to pretreated parasites are distinct designs. Cytokine responses varied by assay and time; lack of cytoprotection is not absence of cytokine effects or proof that adhesins mediate nonprotection.</p>
 
@@ -982,9 +943,7 @@
 
                     Bifidobacterium breve,
 
-                    Trichomonas vaginalis,
-
-                    HeLa human epithelial cells
+                    Trichomonas vaginalis
 
                 </p>
 
@@ -1079,6 +1038,29 @@
 
 
 
+
+        <section id="host">
+            <h2>Host</h2>
+            <div class="metadata">
+                <p><strong>HeLa human epithelial cells</strong> (<a href="https://www.ebi.ac.uk/ols4/search?q=NCBITaxon%3A9606"
+            class="term-link" target="_blank" rel="noopener noreferrer">NCBITaxon:9606</a> Homo sapiens)
+                    <span class="badge">NOT_REPORTED</span></p>
+
+
+
+                <p class="prewrap">HeLa is the human epithelial cell line used in the separate host-cell assays. The taxon identifies the host species.</p>
+
+        <ul class="evidence-list">
+
+            <li class="evidence-item">
+                <a href="https://pubmed.ncbi.nlm.nih.gov/41688526/" rel="noreferrer">PMID:41688526</a> - SUPPORT (IN_VITRO)
+                <div class="snippet">"HeLa cells showed no cytopathic effects or changes after treatment with B. breve, whether given before or alongside T. vaginalis"</div>
+            </li>
+
+        </ul>
+
+            </div>
+        </section>
         <section>
             <h2>Environmental Factors</h2>
             <div class="table-scroll" role="region" tabindex="0" aria-label="Environmental Factors">
@@ -1340,15 +1322,6 @@
                     TraitMech: Trichomonas vaginalis ↗
                 </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_9606.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: HeLa human epithelial cells ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=HeLa%20human%20epithelial%20cells"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: HeLa human epithelial cells ↗
-                </a>
-
 
 
                 <a href="https://culturebotai.github.io/CultureMech/"
@@ -1425,13 +1398,6 @@
         taxonData["Trichomonas vaginalis"] = {
             id: "NCBITaxon:5722",
             label: "Trichomonas vaginalis",
-            abundance: "UNKNOWN",
-            roles: []
-        };
-
-        taxonData["HeLa human epithelial cells"] = {
-            id: "NCBITaxon:9606",
-            label: "HeLa human epithelial cells",
             abundance: "UNKNOWN",
             roles: []
         };
@@ -1700,9 +1666,7 @@
 
                 "Bifidobacterium breve",
 
-                "Trichomonas vaginalis",
-
-                "HeLa human epithelial cells"
+                "Trichomonas vaginalis"
 
             ];
             participantKeys.forEach(function(key) {
@@ -1732,7 +1696,7 @@
         var svg = d3.select("#network-svg");
         var width = container.clientWidth - 32;
         // Dynamic height based on node count: minimum 500px, add 40px per node
-        var nodeCount = 9;
+        var nodeCount = 8;
         var height = Math.max(500, 400 + nodeCount * 20);
         svg.attr("width", width).attr("height", height);
 
