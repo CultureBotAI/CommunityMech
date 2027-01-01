@@ -634,7 +634,7 @@ def _apply_batch_report(report_path: Path):
 @click.option(
     "--include-hosts/--exclude-hosts",
     default=False,
-    help="Include non-microbial host taxa in representations (default: exclude)",
+    help="Compatibility flag. Coverage counts all unique declared taxon IDs.",
 )
 def generate_umap(
     communities_dir: Path,
