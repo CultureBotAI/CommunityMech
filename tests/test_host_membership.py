@@ -43,6 +43,11 @@ def test_hela_is_the_assay_host():
             "NCBITaxon:236401",
             "NCBITaxon:186490",
         ),
+        (
+            "BioModels_MODEL1806250005_Cicada_Sulcia_Hodgkinia",
+            "NCBITaxon:1699721",
+            "NCBITaxon:573657",
+        ),
     ],
 )
 def test_biomodels_insect_is_the_host(name, host, partner):
