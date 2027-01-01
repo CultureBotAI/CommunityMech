@@ -54,3 +54,19 @@ def test_genome_project_and_chromosome_cite_the_same_identification():
     project, chromosome = evidence["PRJNA29071"], evidence["CP001107.1"]
     assert project["snippet"] == chromosome["snippet"]
     assert project["evidence_source"] == chromosome["evidence_source"] == "OTHER"
+
+
+def test_anammox_article_title_is_bibliographic():
+    row = dataset_reviews()["CommunityMech:000146"]
+    doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+    paper = next(
+        item
+        for item in doc["external_resources"]
+        if item["resource_id"] == "doi:10.1038/ncomms15416"
+    )
+    assert paper["evidence"][0]["evidence_source"] == "OTHER"
+    assert any(
+        event["evidence_source"] == "COMPUTATIONAL"
+        for edge in doc["ecological_interactions"]
+        for event in edge.get("evidence", [])
+    )
