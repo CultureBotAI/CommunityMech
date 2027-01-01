@@ -173,7 +173,7 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
 
 
-def test_coscinodiscus_cs4_uses_the_current_ncbi_genus_in_all_five_slots():
+def test_coscinodiscus_cs4_keeps_four_ncbi_terms_without_a_gtdb_mapping():
     _, docs = records()
     community = docs[1]
     diatom, cs4, *_ = [member["taxon_term"] for member in community["taxonomy"]]
@@ -188,7 +188,5 @@ def test_coscinodiscus_cs4_uses_the_current_ncbi_genus_in_all_five_slots():
     assert len(partners) == 3
     for taxon in [cs4, *partners]:
         assert taxon["term"] == {"id": "NCBITaxon:74032", "label": "Antarctobacter"}
-    mapping = cs4["gtdb_classification"]
-    assert mapping["ncbi_source_id"] == "NCBITaxon:74032"
-    assert mapping["gtdb_id"] == "GTDB:g__Mameliella"
-    assert mapping["is_reclassified"] is True
+        assert "gtdb_classification" not in taxon
+    assert cs4["gtdb_grounding_status"] == "UNRESOLVED"
