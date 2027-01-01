@@ -50,7 +50,19 @@
                 <dl class="kv">
                     {% if soil.term %}<dt>Soil type</dt><dd>{{ term_ref(soil.term) }}</dd>{% endif %}
                     {% if soil.texture %}<dt>Texture</dt><dd>{{ term_ref(soil.texture) }}</dd>{% endif %}
-                    {% if soil.location %}<dt>Location</dt><dd>{{ soil.location.place_name or '' }}{% if soil.location.latitude is not none and soil.location.longitude is not none %} ({{ soil.location.latitude }}, {{ soil.location.longitude }}){% endif %}</dd>{% endif %}
+                    {% set location = soil.location or {} -%}
+                    {% set lat = location.get('latitude') -%}
+                    {% set lon = location.get('longitude') -%}
+                    {% if location.place_name or lat is not none or lon is not none %}
+                    <dt>Location</dt><dd>
+                        {{- location.place_name or '' -}}
+                        {% if lat is not none and lon is not none -%}
+                            {{ ' ' if location.place_name }}({{ lat }}, {{ lon }})
+                        {%- elif lat is not none or lon is not none -%}
+                            {{ ' (incomplete coordinates)' if location.place_name else 'Incomplete coordinates' }}
+                        {%- endif -%}
+                    </dd>
+                    {% endif %}
                     {% for key, label in [("sampling_depth", "Sampling depth"), ("sieve_size", "Sieve size"), ("ph", "pH"), ("water_content", "Water content"), ("organic_carbon", "Organic carbon")] %}
                     {% if soil[key] %}<dt>{{ label }}</dt><dd>{{ quantity(soil[key]) }}</dd>{% endif %}
                     {% endfor %}

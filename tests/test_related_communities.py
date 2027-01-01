@@ -323,3 +323,37 @@ def test_new_dynamic_enums_keep_their_checked_roots():
         "SoilTerm": ["ENVO:00001998"],
         "UnitTerm": ["UO:0000000"],
     }
+
+
+@pytest.mark.parametrize(
+    "location, expected",
+    [
+        ({"place_name": "Field"}, "Field"),
+        ({"place_name": "Field", "latitude": None, "longitude": None}, "Field"),
+        ({"place_name": "Field", "latitude": 41.5}, "Field (incomplete coordinates)"),
+        ({"longitude": -3}, "Incomplete coordinates"),
+        ({"latitude": None, "longitude": 0}, "Incomplete coordinates"),
+        ({"place_name": "Field", "latitude": 41.5, "longitude": -3}, "Field (41.5, -3)"),
+        ({"latitude": 0, "longitude": 0}, "(0, 0)"),
+        ({"latitude": None}, None),
+        ({}, None),
+    ],
+)
+def test_soil_location_renders_only_complete_coordinate_pairs(location, expected):
+    from communitymech.render import CommunityRenderer
+
+    template = CommunityRenderer().env.get_template("community.html")
+    html = template.render(
+        community={
+            "name": "Field study",
+            "id": A,
+            "soils": [{"preferred_term": "soil", "location": location}],
+        },
+        source_file="field.yaml",
+        related_pages={},
+    )
+    label = "<dt>Location</dt><dd>"
+    if expected is None:
+        assert label not in html
+    else:
+        assert html.split(label, 1)[1].split("</dd>", 1)[0].strip() == expected
