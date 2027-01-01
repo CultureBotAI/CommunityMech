@@ -27,7 +27,13 @@ def record_case(identifier):
 
 
 @pytest.mark.parametrize(
-    "identifier", ["CommunityMech:000025", "CommunityMech:000515", "CommunityMech:000516"]
+    "identifier",
+    [
+        "CommunityMech:000025",
+        "CommunityMech:000195",
+        "CommunityMech:000515",
+        "CommunityMech:000516",
+    ],
 )
 def test_reviewed_successor_chain_and_current_record_mutation(identifier):
     provenance, predecessor, row = record_case(identifier)
