@@ -57,6 +57,25 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, 
     assert cache.read_bytes() == result
 
 
+@pytest.mark.parametrize("suffix", [".md", ".txt"])
+def test_refetched_article_is_not_appended_again(tmp_path, monkeypatch, writer, suffix):
+    monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
+    cache = tmp_path / f"PMID_42{suffix}"
+    marker = "Abstract\nFull text (re-fetched 2026-06-15 via Europe PMC fullTextXML):\n"
+    cache.write_text(marker)
+    assert not writer._has_full_text(cache)
+    cache.write_text(marker + "Retrieved article. " * 40)
+    original = cache.read_bytes()
+    assert writer.cache_from_file("42", cache).startswith("[ok]")
+    assert cache.read_bytes() == original
+
+
+def test_article_can_start_on_the_delimiter_line(tmp_path, writer):
+    cache = tmp_path / "PMID_42.txt"
+    cache.write_text("===== OPEN-ACCESS FULL TEXT (Europe PMC PMC42) ===== Article text")
+    assert writer._has_full_text(cache)
+
+
 def test_supplement_excerpt_does_not_invalidate_full_article(tmp_path, monkeypatch, writer):
     monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
     cache = tmp_path / "PMID_42.md"

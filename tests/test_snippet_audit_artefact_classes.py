@@ -156,20 +156,40 @@ def test_selected_excerpts_do_not_hide_independently_retrieved_text(audit, tmp_p
     assert audit.cache_text("PMID:1") == ("Independent retrieved abstract.", True)
 
 
-def test_append_keeps_curated_snippets_out_of_the_article(audit, tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "layout",
+    [
+        "## Cached Evidence Snippets",
+        "## Content",
+        "## Introduction\nNotes\n## Methods\nNotes\n## Results",
+        "## Retained Abstract\nNotes\n## Selected Results Excerpt",
+    ],
+)
+@pytest.mark.parametrize("in_article", [False, True])
+def test_append_keeps_curated_snippets_out_of_the_article(
+    audit, tmp_path, monkeypatch, layout, in_article
+):
     monkeypatch.syspath_prepend(str(REPO / "scripts"))
     import cache_fulltext
 
     monkeypatch.setattr(audit, "CACHE", tmp_path)
     cache = tmp_path / "PMID_1.md"
-    cache.write_text(
-        "---\ncontent_type: selected_excerpts\n---\n"
-        "## Cached Evidence Snippets\nCurated copy only.\n"
-    )
-    cache_fulltext._append(cache, "local file paper.txt", "Independent article text. " * 12)
+    quote = "A distinctive quotation from the selection."
+    selection = f"{layout}\n{quote}\n"
+    cache.write_text("---\ncontent_type: selected_excerpts\n---\n" + selection)
+    cache.with_suffix(".txt").write_text("Independent companion abstract.")
+    article = "Independent article text. " * 12 + (quote if in_article else "")
+    cache_fulltext._append(cache, "local file paper.txt", article)
     body, found = audit.cache_text("PMID:1")
     assert found and "Independent article text." in body
-    assert "Curated copy only." not in body
+    assert "Independent companion abstract." in body
+    assert body.count(quote) == int(in_article)
+    header, retained = cache.read_text().split("\n---\n", 1)
+    assert yaml.safe_load(header) == {
+        "content_type": "full_text",
+        "before_full_text": "selected_excerpts",
+    }
+    assert retained.startswith(selection)
 
 
 def test_000136_article_matches_after_normalization_only(audit, tmp_path):

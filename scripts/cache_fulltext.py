@@ -226,7 +226,7 @@ def _doi_cache_path(doi: str) -> Path:
 
 
 def _has_full_text(cache: Path) -> bool:
-    """Require the writer's section delimiter and text, not just a marker prefix."""
+    """Require a current or re-fetched article delimiter followed by text."""
     text = cache.read_text(encoding="utf-8")
     if text.startswith("---\n"):
         header, _, text = text.partition("\n---\n")
@@ -237,7 +237,8 @@ def _has_full_text(cache: Path) -> bool:
             "excerpt" in kind and not kind.startswith("abstract_and_full_text_with_")
         ):
             return False
-    return bool(re.search(rf"^{MARKER} \(.+?\) =====\s+\S", text, re.M))
+    delimiter = rf"^(?:{MARKER} \(.+?\) =====|Full text \(re-fetched.*$)"
+    return bool(re.search(delimiter + r"\s+\S", text, re.M))
 
 
 def _with_full_text_header(raw: bytes) -> bytes:
@@ -254,8 +255,10 @@ def _with_full_text_header(raw: bytes) -> bytes:
         rb"""^(content_type:[ \t]*['"]?)(?:abstract\w*|unavailable|selected_\w+)(?=['"]?[ \t]*\r?$)""",
         rb"\1" + coverage,
         header[0],
-        flags=re.M,
+        flags=re.M | re.I,
     )
+    if re.search(rb"""^content_type:[ \t]*['"]?selected_excerpts\b""", header[0], re.M | re.I):
+        updated = re.sub(rb"^---(\r?\n)", rb"---\1before_full_text: selected_excerpts\1", updated)
     return updated + raw[header.end() :]
 
 

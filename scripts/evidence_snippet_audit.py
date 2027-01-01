@@ -214,6 +214,13 @@ def cache_text(reference: str) -> tuple[str, bool]:
             # An unreadable cache entry is not evidence of anything; skip it.
             continue
         t = SELECTED_EXCERPT_SECTION.sub("", t)
+        header = FRONTMATTER.match(t)
+        if header and "\nbefore_full_text: selected_excerpts\n" in header[0]:
+            # The selection can have ordinary article headings. Trust only the new section.
+            parts = re.split(r"^===== OPEN-ACCESS FULL TEXT \(.+?\) =====\n", t, flags=re.M)
+            if len(parts) > 1 and parts[-1].strip():
+                real_bodies.append(parts[-1])
+            continue
         if p.suffix == ".txt":
             # Retain the retrieved dump, not its curated selected-excerpt appendices.
             if t.strip():
