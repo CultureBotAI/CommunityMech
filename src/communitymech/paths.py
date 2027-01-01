@@ -65,6 +65,11 @@ UNRESOLVED_CACHE_PREFIXES: frozenset[str] = frozenset(
 )
 
 
+def reference_cache_stem(reference: str) -> str:
+    """Use the validator's filename spelling, preserving case within the citation."""
+    return reference.strip().replace(":", "_").replace("/", "_")
+
+
 def canonical_cache_name(name: str) -> str | None:
     """The name this cache file should have, or None if it is already right.
 

@@ -40,12 +40,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-from communitymech.paths import record_files
+from communitymech.paths import REFERENCES_CACHE, record_files, reference_cache_stem
 
 # Both record roots, not kb/communities alone. `data/isolates` holds the same
 # root class -- 4 records with 66 snippets, 3 ecological_interactions and 3
 # gtdb_classification blocks -- and this module could not see any of it (#689).
-CACHE = Path(__file__).parent.parent / "references_cache"
+CACHE = REFERENCES_CACHE
 
 # Snippet ends with a single capital + period, e.g. "… from C." — the shape an
 # abbreviated genus leaves behind when a sentence splitter treats it as a stop.
@@ -68,7 +68,7 @@ def _cache_texts(reference: str) -> list[str]:
     manufacture a continuation across the boundary. `.json` files are CrossRef
     metadata rather than prose and are excluded.
     """
-    key = reference.replace("PMID:", "PMID_").replace("doi:", "DOI_").replace("/", "_")
+    key = reference_cache_stem(reference)
     return [
         " ".join(candidate.read_text(errors="replace").split())
         for candidate in sorted(CACHE.glob(key + ".*"))
@@ -129,3 +129,31 @@ def test_no_snippet_truncated_at_a_genus_abbreviation(path: Path):
         + "\nExtend each to the end of the clause; the continuation shown is what "
         "the cached reference actually says next."
     )
+
+
+@pytest.mark.parametrize(
+    "reference,stem",
+    [
+        ("doi:10.1234/AbC", "doi_10.1234_AbC"),
+        ("GITHUB:example/project", "GITHUB_example_project"),
+        ("PMID:12345", "PMID_12345"),
+    ],
+)
+def test_truncation_gate_resolves_each_cache_prefix(reference, stem, tmp_path, monkeypatch):
+    monkeypatch.setitem(globals(), "CACHE", tmp_path)
+    source = "The sample contained A. example in the original text."
+    (tmp_path / f"{stem}.txt").write_text(source)
+    (tmp_path / f"{stem}.md").write_text("A different abstract.")
+    (tmp_path / f"{stem}.json").write_text("{}")
+    path = tmp_path / "example.yaml"
+
+    def check(snippet):
+        path.write_text(yaml.safe_dump({"reference": reference, "snippet": snippet}))
+        assert yaml.safe_load(path.read_text())["snippet"] == snippet
+        test_no_snippet_truncated_at_a_genus_abbreviation(path)
+
+    check(source)
+    with pytest.raises(AssertionError, match="truncated at a genus abbreviation"):
+        check("The sample contained A.")
+    check(source)
+    assert _cache_texts(reference) == ["A different abstract.", source]
