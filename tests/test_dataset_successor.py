@@ -19,10 +19,18 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
         assert row["edges_before"] == previous.get("edges_after", [])
         doc = yaml.safe_load(raw)
         assert doc["id"] == identifier
-        event = doc["curation_history"][-1]
-        assert event["action"] == "CURATE_DATASET_LINKS" and event["llm_assisted"]
-        (history,) = row["history_files"]
-        receipt = yaml.safe_load((ROOT / history).read_text())
-        assert receipt["target"]["path"] == row["path"]
-        assert receipt["events"][0]["type"] == "EDIT"
-        assert receipt["events"][0]["summary"] == event["changes"] == row["summary"]
+        events = [
+            event for event in doc["curation_history"] if event["action"] == "CURATE_DATASET_LINKS"
+        ]
+        histories = row["history_files"]
+        assert events and events == doc["curation_history"][-len(events) :]
+        assert events[-1]["changes"] == row["summary"]
+        assert len(events) == row["curation_events_added"] == len(histories)
+        assert len(set(histories)) == len(histories)
+        for event, history in zip(events, histories, strict=True):
+            assert event["llm_assisted"]
+            receipt = yaml.safe_load((ROOT / history).read_text())
+            assert receipt["target"]["path"] == row["path"]
+            (edit,) = receipt["events"]
+            assert edit["type"] == "EDIT"
+            assert edit["summary"] == event["changes"]
