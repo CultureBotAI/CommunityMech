@@ -127,6 +127,7 @@ SYMBOLS = {
     "®": "r",
     "™": "tm",
     "©": "c",
+    "ﬁ": "fi",  # PDF extraction (#1863). Leave literal matching unchanged.
 }
 
 

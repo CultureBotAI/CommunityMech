@@ -484,3 +484,19 @@ def test_independently_sourced_quote_visible_in_markdown_is_not_shadowed(
     assert audit.audit_records([record]).stats == {"MATCH": 1}
     md.write_text("---\ncontent_type: selected_excerpts\n---\n## Content\nOther notes.")
     assert audit.audit_records([record]).stats == {"SHADOWED": 1}
+
+
+def test_photopha_pdf_ligature_is_only_a_rendering_difference(audit, tmp_path, monkeypatch):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "PMID_1.txt").write_text(
+        "attri-\nbuting core metabolites to a speci ﬁc co-culture partner is not possible."
+    )
+    monkeypatch.setattr(audit, "CACHE", cache)
+    record = tmp_path / "example.yaml"
+    quote = "attributing core metabolites to a specific co-culture partner is not possible"
+    _write_record(record, quote)
+    assert audit.audit_records([record]).stats == {"RENDERING": 1}
+
+    _write_record(record, quote.replace("specific", "different"))
+    assert audit.audit_records([record]).stats == {"MISMATCH": 1}
