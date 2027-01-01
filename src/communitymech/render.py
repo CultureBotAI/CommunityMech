@@ -108,9 +108,7 @@ class CommunityRenderer:
         Returns:
             Rendered HTML string
         """
-        # Load community data
-        with open(yaml_path) as f:
-            community = yaml.safe_load(f)
+        community = self._read_community(yaml_path)
         community.update(populated_sections(community))
 
         # Load template
@@ -134,12 +132,23 @@ class CommunityRenderer:
         return html
 
     @staticmethod
+    def _read_community(path: Path) -> dict:
+        with path.open() as f:
+            community = yaml.safe_load(f)
+        if not isinstance(community, dict):
+            raise ValueError("expected a YAML mapping")
+        return community
+
+    @staticmethod
     def _page_stems(sources: list[Path]) -> dict[str, str]:
         """Only files selected for publication get a detail page."""
         stems = {}
         for path in sources:
-            with path.open() as f:
-                doc = yaml.safe_load(f) or {}
+            try:
+                doc = CommunityRenderer._read_community(path)
+            except (OSError, ValueError, yaml.YAMLError):
+                # Discovery is best-effort. The render loop reports each bad source.
+                continue
             if doc.get("id"):
                 stems[str(doc["id"])] = path.stem
         return stems
@@ -178,13 +187,27 @@ class CommunityRenderer:
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
         failed: list[str] = []
-        for yaml_file in yaml_files:
-            try:
-                output_file = output_dir / f"{yaml_file.stem}.html"
-                self.render_community(yaml_file, output_file, page_stems=page_stems)
-            except Exception as e:
-                print(f"  ✗ {yaml_file.name}: {e}")
-                failed.append(yaml_file.name)
+        candidates = yaml_files
+        while True:
+            published = []
+            for yaml_file in candidates:
+                try:
+                    output_file = output_dir / f"{yaml_file.stem}.html"
+                    self.render_community(yaml_file, output_file, page_stems=page_stems)
+                except Exception as e:
+                    print(f"  ✗ {yaml_file.name}: {e}")
+                    failed.append(yaml_file.name)
+                else:
+                    published.append(yaml_file)
+
+            # Even a readable target can fail during rendering or writing. Only
+            # repeat when a link destination disappeared, never retry a failed file.
+            written = {path.stem for path in published}
+            remaining = {key: stem for key, stem in page_stems.items() if stem in written}
+            if remaining == page_stems:
+                break
+            page_stems = remaining
+            candidates = published
 
         # A swallowed failure used to leave the previous page in place and still
         # print "✅ Rendered 312", so `check-docs-current` saw no diff and
@@ -197,7 +220,7 @@ class CommunityRenderer:
             print(f"❌ {len(failed)} failed to render, so their pages are STALE: {failed}")
 
         # Generate index page
-        self._generate_index(yaml_files, output_dir)
+        self._generate_index(published, output_dir)
 
         return failed
 

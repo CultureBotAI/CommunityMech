@@ -250,3 +250,82 @@ def test_related_community_filename_is_one_encoded_segment(tmp_path, monkeypatch
     assert not url.query and not url.fragment
     destination = output / unquote(url.path)
     assert destination.name == f"{stem}.html" and destination.is_file()
+
+
+@pytest.mark.parametrize("preview", [False, True], ids=["site", "preview"])
+def test_bad_sources_do_not_block_community_pages(tmp_path, monkeypatch, capsys, preview):
+    sources = tmp_path / "records"
+    sources.mkdir()
+    monkeypatch.setattr(paths, "KB_COMMUNITIES", sources)
+    output = tmp_path / "site" / "communities"
+    bad_id = "CommunityMech:900002"
+    good = sources / "good.yaml"
+    good.write_text(
+        yaml.safe_dump(
+            {
+                "id": "CommunityMech:900001",
+                "name": "Good",
+                "related_communities": [
+                    {"identifier": bad_id, "relation": "SAME_STUDY_AS", "basis": "SOURCE_STATEMENT"}
+                ],
+            }
+        )
+    )
+    (sources / "list.yaml").write_text("- not a mapping\n")
+    (sources / "malformed.yaml").write_text("id: [broken\n")
+    unreadable = sources / "unreadable.yaml"
+    unreadable.write_text(yaml.safe_dump({"id": bad_id, "name": "Unreadable"}))
+    original_open = open
+
+    def deny_one_file(file, *args, **kwargs):
+        if file == unreadable:
+            raise PermissionError("fixture read denied")
+        return original_open(file, *args, **kwargs)
+
+    # Exercise both Path.open and open, even when the test runner can read mode 000.
+    monkeypatch.setattr("io.open", deny_one_file)
+    monkeypatch.setattr("builtins.open", deny_one_file)
+    renderer = CommunityRenderer()
+    if preview:
+        html = renderer.render_community(good)
+    else:
+        failures = renderer.render_all(sources, output)
+        assert failures == ["list.yaml", "malformed.yaml", "unreadable.yaml"]
+        log = capsys.readouterr().out
+        assert all(f"{name}:" in log for name in failures)
+        assert "fixture read denied" in log
+        assert sorted(p.name for p in output.glob("*.html")) == ["good.html"]
+        rows = json.loads((output.parent / "communities.json").read_text())
+        assert [row["id"] for row in rows] == ["good"]
+        html = (output / "good.html").read_text()
+    assert bad_id in html and "unreadable.html" not in html
+
+
+def test_related_link_is_removed_when_the_target_fails_after_discovery(tmp_path, monkeypatch):
+    target = "CommunityMech:900002"
+    (tmp_path / "first.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "id": "CommunityMech:900001",
+                "name": "Source",
+                "related_communities": [
+                    {"identifier": target, "relation": "SAME_STUDY_AS", "basis": "SOURCE_STATEMENT"}
+                ],
+            }
+        )
+    )
+    (tmp_path / "target.yaml").write_text(yaml.safe_dump({"id": target, "name": "Target"}))
+    output = tmp_path / "site" / "communities"
+    renderer = CommunityRenderer()
+    render = renderer.render_community
+
+    def fail_target(path, *args, **kwargs):
+        if path.stem == "target":
+            raise OSError("cannot write target")
+        return render(path, *args, **kwargs)
+
+    monkeypatch.setattr(renderer, "render_community", fail_target)
+    assert renderer.render_all(tmp_path, output) == ["target.yaml"]
+    assert not (output / "target.html").exists()
+    html = (output / "first.html").read_text()
+    assert target in html and "target.html" not in html
