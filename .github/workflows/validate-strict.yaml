@@ -42,6 +42,7 @@ env:
 jobs:
   validate-strict:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,7 +118,9 @@ jobs:
         run: just test-record-reviews
 
       - name: Run tests
-        run: uv run pytest tests/ -q --no-cov
+        # Show the active test and dump its stack after five minutes (#1073).
+        timeout-minutes: 60
+        run: uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300
 
       - name: Upload reports
         if: always()

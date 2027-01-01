@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -105,8 +106,29 @@ def test_ci_runs_the_full_suite_once_on_the_fleet_python():
     )
     assert setup["with"]["python-version"] == "3.13"
     assert document["env"]["UV_PYTHON"] == "3.13"
-    assert any(step.get("run") == "uv run pytest tests/ -q --no-cov" for step in job["steps"])
+    suites = [step for step in job["steps"] if step.get("name") == "Run tests"]
+    assert len(suites) == 1
+    assert suites[0]["run"] == "uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300"
+    assert 0 < suites[0]["timeout-minutes"] < job["timeout-minutes"] <= 90
     assert any(step.get("uses") == "extractions/setup-just@v3" for step in job["steps"])
+
+
+def test_label_workflow_bounds_both_domain_gates():
+    """The reusable workflow prints a group for each recipe and runs just <recipe>."""
+    document = yaml.safe_load((WORKFLOWS / "label-correspondence.yaml").read_text())
+    job = document["jobs"]["label-correspondence"]
+    recipes = job["with"]["extra-enforce-recipes"].splitlines()
+    assert recipes == ["ci-validate-terms-taxa", "ci-validate-terms-all"]
+    for recipe in recipes:
+        result = subprocess.run(
+            ["just", "--no-dotenv", "--color", "never", "--dry-run", recipe],
+            cwd=REPO,
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        gate = recipe.removeprefix("ci-")
+        assert result.stderr.strip() == f"timeout --verbose --kill-after=1m 60m just {gate}"
 
 
 def test_commands_that_invoke_research_dependencies_have_a_python_preflight():
