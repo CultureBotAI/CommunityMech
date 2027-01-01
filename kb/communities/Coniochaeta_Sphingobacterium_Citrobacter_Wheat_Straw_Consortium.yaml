@@ -91,8 +91,9 @@ taxonomy:
     culture_collections:
     - collection: DSM
       accession: DSM 106342
-    genome_accession: PHGV01000000
-    genome_url: https://www.ncbi.nlm.nih.gov/nuccore/PHGV01000000
+    genome_accession: PHGU01000000
+    genome_url: https://www.ncbi.nlm.nih.gov/nuccore/PHGU01000000
+    notes: NCBI master PHGU00000000.1 identifies strain w15 (BioSample SAMN08043191).
   abundance_level: COMMON
   functional_role:
   - PRIMARY_DEGRADER
@@ -108,6 +109,12 @@ taxonomy:
     evidence_source: COMPUTATIONAL
     snippet: members of the novel species, coined Sphingobacterium paramultivorum
     explanation: Supports the updated NCBI-grounded taxonomy used for strain w15.
+  - reference: PMID:36991472
+    supports: SUPPORT
+    evidence_source: LABORATORY
+    snippet: Sphingobacterium paramultivorum w15 (DSM 106342)
+    explanation: The study identifies w15 as DSM 106342. The NCBI WGS master PHGU00000000.1 names w15 and
+      links BioSample SAMN08043191.
 - taxon_term:
     preferred_term: Citrobacter freundii so4
     term:
@@ -126,8 +133,10 @@ taxonomy:
     culture_collections:
     - collection: DSM
       accession: DSM 106340
-    genome_accession: PHGU01000000
-    genome_url: https://www.ncbi.nlm.nih.gov/nuccore/PHGU01000000
+    genome_accession: PHGV01000000
+    genome_url: https://www.ncbi.nlm.nih.gov/nuccore/PHGV01000000
+    notes: The study names this strain so4. NCBI master PHGV00000000.1 lists soB4 (BioSample SAMN08043190),
+      gives the same DSM 106340 identifier and names so4 in the submission title.
   abundance_level: COMMON
   functional_role:
   - SECONDARY_FERMENTER
@@ -143,6 +152,12 @@ taxonomy:
     evidence_source: COMPUTATIONAL
     snippet: detoxification-related proteins
     explanation: Supports C. freundii so4 as a functional helper involved in detoxification-related expression.
+  - reference: PMID:36991472
+    supports: SUPPORT
+    evidence_source: LABORATORY
+    snippet: Citrobacter freundii so4 (DSM106340T)
+    explanation: The study identifies so4 as DSM 106340. The terminal T is transcribed from the paper and
+      does not establish type-strain status.
 ecological_interactions:
 - name: Fungal Lignocellulose-Associated Transcript Profile
   description: Coniochaeta sp. 2T2.1 expresses genes annotated for cellulose and xylan degradation and lignin modification.
@@ -425,15 +440,29 @@ associated_datasets:
 - title: Sphingobacterium w15 genome assembly
   dataset_type: GENOMICS
   repository: OTHER
-  accession: PHGV01000000
-  url: https://www.ncbi.nlm.nih.gov/nuccore/PHGV01000000
+  accession: PHGU01000000
+  url: https://www.ncbi.nlm.nih.gov/nuccore/PHGU01000000
   description: Draft genome assembly for the w15 bacterial member originally reported as S. multivorum.
+  evidence:
+  - reference: https://www.ncbi.nlm.nih.gov/nuccore/PHGU00000000.1
+    supports: SUPPORT
+    evidence_source: DATABASE
+    snippet: Sphingobacterium paramultivorum strain w15
+    explanation: BioSample SAMN08043191 links w15 to the first WGS version PHGU01000000.
 - title: Citrobacter freundii so4 genome assembly
   dataset_type: GENOMICS
   repository: OTHER
-  accession: PHGU01000000
-  url: https://www.ncbi.nlm.nih.gov/nuccore/PHGU01000000
-  description: Draft genome assembly for the C. freundii so4 bacterial member.
+  accession: PHGV01000000
+  url: https://www.ncbi.nlm.nih.gov/nuccore/PHGV01000000
+  description: The study calls DSM 106340 so4. The NCBI genome record lists the same culture as soB4 and
+    uses so4 in the submission title.
+  evidence:
+  - reference: https://www.ncbi.nlm.nih.gov/nuccore/PHGV00000000.1
+    supports: SUPPORT
+    evidence_source: DATABASE
+    snippet: Citrobacter freundii strain soB4
+    explanation: The WGS master links BioSample SAMN08043190 and DSM 106340 to soB4. Its submission title
+      names Citrobacter freundii so4. PHGV01000000 is the first WGS version.
 external_resources:
 - name: Exact-system primary publication - Coniochaeta eco-enzymological role
   repository: OTHER
@@ -564,4 +593,11 @@ curation_history:
     two bacterial inferred roles as a subset, preserving vitamin supplementation and nonexclusive ribE expression.;
     Attribute the reported fungal response to the tested bacterial pair, not solely w15 or reciprocal harm.; Preserve
     measured shaking-speed-dependent community mass loss while qualifying proposed mediators. Issue #1349; reports/causal_graph_review/decisions/20261005-three-records-batch23.yaml'
+  llm_assisted: true
+- timestamp: '2027-01-01T09:50:20Z'
+  curator: codex
+  action: CORRECT_GENOME_ACCESSIONS
+  changes: 'Corrected the reversed WGS accessions and URLs in both strain and dataset entries for w15 (PHGU01000000)
+    and so4 (PHGV01000000). Linked the archive spelling soB4 to so4 through DSM 106340 and the submission
+    title. CommunityMech issue #2577.'
   llm_assisted: true
