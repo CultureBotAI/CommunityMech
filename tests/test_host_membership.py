@@ -38,6 +38,11 @@ def test_hela_is_the_assay_host():
             "NCBITaxon:36667",
             "NCBITaxon:84565",
         ),
+        (
+            "BioModels_MODEL1806250004_Sharpshooter_Sulcia_Baumannia",
+            "NCBITaxon:236401",
+            "NCBITaxon:186490",
+        ),
     ],
 )
 def test_biomodels_insect_is_the_host(name, host, partner):
