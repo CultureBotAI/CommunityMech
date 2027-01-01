@@ -1,13 +1,14 @@
 id: CommunityMech:000384
 name: Dairy Wastewater Algal-Cyanobacterial Cultivation Panel
-description: 'A bounded non-sterile laboratory panel that compared mono-, co-, and sequential cultures of the screened phototrophs
-  Chlorella sorokiniana, Euglena gracilis, Synechocystis sp., and Desertifilum tharense during dairy-wastewater treatment.
-  The 12-day experiment grew four monocultures, four 1:1 dry-weight co-cultures, and four sequential cyanobacterium/microalga
-  cultures in 50% diluted raw dairy wastewater in 500 mL bottles with 250 mL working volume. Samples were fractionated into
-  phycosphere-attached and free-living bacteria for V3-V4 16S rRNA MiSeq profiling, with raw sequence data deposited under
-  NCBI BioProject PRJNA1265442. This is a panel record: the four named taxa were assayed across the treatment bottles rather
-  than all co-occurring in every bottle, and indigenous dairy-wastewater bacteria were intentionally retained by non-sterile
-  sample handling.'
+description: 'A bounded non-sterile laboratory panel that compared mono-, co-, and sequential cultures of the
+  screened phototrophs Chlorella sorokiniana, Euglena gracilis, Synechocystis sp., and Desertifilum tharense
+  during dairy-wastewater treatment. The 12-day experiment grew four monocultures, four 1:1 dry-weight co-cultures,
+  and four sequential cyanobacterium/microalga cultures in 50% diluted raw dairy wastewater in 500 mL bottles
+  with 250 mL working volume. Samples were fractionated into phycosphere-attached and free-living bacteria
+  for V3-V4 16S rRNA profiling. The article reports MiSeq paired-end reads, while the PRJNA1265442 run records
+  list NovaSeq X Plus single-end reads. This is a panel record: the four named taxa were assayed across the
+  treatment bottles rather than all co-occurring in every bottle, and indigenous dairy-wastewater bacteria
+  were intentionally retained by non-sterile sample handling.'
 ecological_state: ENGINEERED
 community_origin: ENGINEERED
 community_category: BIOREMEDIATION
@@ -234,31 +235,36 @@ cultivation_setup:
 associated_datasets:
 - accession: PRJNA1265442
   title: Dairy-wastewater algal/cyanobacterial phycosphere and free-living 16S dataset
-  description: NCBI BioProject containing raw paired-end V3-V4 16S rRNA amplicon reads from phycosphere-associated and free-living
-    bacterial fractions across the 12 MC, CC, and SC culture groups.
+  description: The Specifications and Methods 4.4 report MiSeq PE300 for V3–V4 profiling. Section 3.1 describes
+    paired-end files. In contrast, all 26 MCS libraries in ENA study SRP587285 list NovaSeq X Plus and SINGLE,
+    as does NCBI experiment SRX28907617 (run SRR33681287). The 21 distinct BioSamples do not establish replicate
+    counts. Neither run order nor the supplementary MN/MC and AS/AT/ACK labels establish a run-to-treatment
+    or fraction key. The discrepancy remains unresolved.
   organism: dairy wastewater algal/cyanobacterial cultivation panel
   dataset_type: AMPLICON_16S
   repository: NCBI_BIOPROJECT
   sample_types:
-  - phycosphere-associated bacteria
-  - free-living bacteria
+  - Article reports phycosphere-associated bacteria (unmapped to runs)
+  - Article reports free-living bacteria (unmapped to runs)
   conditions:
-  - MC1-MC4 monocultures
-  - CC1-CC4 co-cultures
-  - SC1-SC4 sequential cultures
-  platform: Illumina MiSeq PE300
+  - Article reports MC1-MC4 monocultures (unmapped to runs)
+  - Article reports CC1-CC4 co-cultures (unmapped to runs)
+  - Article reports SC1-SC4 sequential cultures (unmapped to runs)
+  platform: Article reports Illumina MiSeq PE300 paired-end. Archive lists Illumina NovaSeq X Plus, SINGLE.
   url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1265442
   publication: PMID:41561919
-  findings: The data article reports taxonomic profiles of the top bacterial phyla and genera in phycosphere and free-living
-    fractions and CCA/RDA links to NH4+-N, total nitrogen, total phosphorus, COD, biomass, total chlorophyll, lipids, and
-    EPS polysaccharides.
+  findings: The data article reports taxonomic profiles of the top bacterial phyla and genera in phycosphere
+    and free-living fractions and CCA/RDA links to NH4+-N, total nitrogen, total phosphorus, COD, biomass,
+    total chlorophyll, lipids, and EPS polysaccharides.
   evidence:
   - reference: PMID:41561919
     supports: SUPPORT
     evidence_source: OTHER
-    snippet: The raw paired-end sequencing files (in FASTQ format) generated for all samples in this study are publicly available
-      in the NCBI Sequence Read Archive (SRA) under the BioProject accession number PRJNA1265442
-    explanation: Links the raw 16S amplicon reads to BioProject PRJNA1265442.
+    snippet: The raw paired-end sequencing files (in FASTQ format) generated for all samples in this study
+      are publicly available in the NCBI Sequence Read Archive (SRA) under the BioProject accession number
+      PRJNA1265442
+    explanation: Section 3.1 names the deposit and reports paired-end files. This does not reconcile the archive
+      layout or assign runs to study groups.
 external_resources:
 - name: Data article - dairy wastewater microalgal cultivation 16S dataset
   repository: OTHER
@@ -284,6 +290,11 @@ curation_history:
   curator: codex
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Expose unresolved treatment-specific causal structure in the empty dairy panel. Issue #1537; reports/causal_graph_review/decisions/20261006-kefir-dairy-batch59.yaml'
+  llm_assisted: true
+- timestamp: '2027-01-01T22:19:44Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Distinguish reported sequencing from archive metadata for the dairy panel. (#2620)
   llm_assisted: true
 discussions:
 - discussion_id: dairy_panel_treatment_specific_causal_structure

@@ -261,10 +261,116 @@ growth_media:
     snippet: Around 50 synchronized C. elegans stage 1 larvae (L1) were raised at 20° on NGM
     explanation: Supports NGM plate use and host incubation temperature.
 associated_datasets:
-- title: Exact-composition publication - CeMbio twelve-strain microbiome resource
+- title: CeMbio whole-genome sequencing BioProject
+  dataset_type: GENOMICS
+  repository: ENA
+  accession: PRJEB37895
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37895
+  description: ENA lists 17 bacterial whole-genome sequencing runs. These are isolate reads, separate from
+    the colonization experiments.
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: Whole genome sequencing data for the bacteria are available from the European Nucleotide Archive
+      (accession number PRJEB37895)
+    explanation: Supports the CeMbio genome dataset accession.
+  publication: PMID:32669368
+- accession: PRJEB37101
+  title: CeMbio colonization experiment 2
+  description: Experiment 2 of the C. elegans microbiome study. ENA lists 15 paired MiSeq amplicon runs.
+  dataset_type: AMPLICON_16S
+  repository: ENA
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37101
+  publication: PMID:32669368
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Microbiome 16S amplicon sequencing data are publicly available under accession numbers PRJEB37101
+      (experiment 2) and PRJEB37035 (experiment 3).
+    explanation: The paper assigns PRJEB37101 to experiment 2.
+- accession: PRJEB37035
+  title: CeMbio colonization experiment 3
+  description: Experiment 3 of the C. elegans microbiome study. ENA lists 146 paired MiSeq amplicon runs.
+  dataset_type: AMPLICON_16S
+  repository: ENA
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37035
+  publication: PMID:32669368
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Microbiome 16S amplicon sequencing data are publicly available under accession numbers PRJEB37101
+      (experiment 2) and PRJEB37035 (experiment 3).
+    explanation: The paper assigns PRJEB37035 to experiment 3.
+- accession: PRJNA400855
+  title: Earlier C. elegans bacterial genome project
+  description: The paper cites MYb10, MYb11 and MYb71 within this broader collection. It separately cites GCA_004341505.1
+    for JUb134, BioSample SAMN13190037 for JUb44 and GCF_003752235.1 for JUb66. These are source identifiers,
+    not assertions of current assembly versions.
+  dataset_type: GENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA400855
+  publication: PMID:32669368
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Complete genome sequences for Acinetobacter guillouniae MYb10, Pseudomonas lurida MYb11 and Ochrobactrum
+      vermis MYb71 were deposited previously (PRJNA400855)
+    explanation: The paper names three isolates in the earlier project.
+- accession: PRJNA624308
+  title: Additional CeMbio isolate genomes
+  description: The article cites this project for additional genomes. ENA lists WGS runs for BIGb0170, BIGb0172
+    and BIGb0393.
+  dataset_type: GENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA624308
+  publication: PMID:32669368
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The remaining genomes are published under the Bioproject PRJNA624308.
+    explanation: Isolate genome project in the data availability statement.
+- accession: 10.25387/g3.12580454
+  title: CeMbio experimental tables and model files
+  description: File S2 contains experimental tables. File S3 contains original and adapted SBML models. Table
+    S3 has primer and strain naming discrepancies, and Table S4.7 in File S2 has inconsistent genus and strain
+    columns. The closest ATCC relatives in Table S4.13 are not strain aliases.
   dataset_type: OTHER
+  repository: FIGSHARE
+  url: https://gsajournals.figshare.com/articles/dataset/Supplemental_Material_for_Dirksen_et_al_2020/12580454
+  publication: PMID:32669368
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: 'All experimental data are provided in the supplement (see File S2) and have been uploaded to
+      the GSA Figshare Portal. Supplemental material available at figshare: https://doi.org/10.25387/g3.12580454'
+    explanation: Identifies the collection and experimental tables.
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: The inferred metabolic network models are available in the supplement (SBML format; File S3).
+    explanation: File S3 holds inferred networks.
+external_resources:
+- name: CeMbio strain resource at Caenorhabditis Genetics Center
   repository: OTHER
-  accession: PMID:32669368
+  resource_id: CeMbio
+  url: https://cgc.umn.edu/
+  description: The primary paper reports strain availability through the CGC. Search for CeMbio in strain descriptions.
+  evidence:
+  - reference: PMID:32669368
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: all isolates are available from the Caenorhabditis Genetics Center (CGC, http://cgc.umn.edu ;
+      search for ‘CeMbio’ in strain descriptions)
+    explanation: Supports public strain availability for the defined community.
+- name: Exact-composition publication - CeMbio twelve-strain microbiome resource
+  resource_id: PMID:32669368
+  repository: OTHER
   url: https://pubmed.ncbi.nlm.nih.gov/32669368/
   description: Primary CeMbio publication defining the twelve-strain reference community, member selection,
     colonization assays, strain genomes, diagnostic primers, and metabolic models.
@@ -274,55 +380,24 @@ associated_datasets:
     evidence_source: IN_VITRO
     snippet: Based on the above analyses, we selected 12 isolates to constitute the CeMbio resource.
     explanation: Lists the primary publication defining the exact CeMbio composition.
-- title: Exact-composition publication - CeMbio odor preference study
-  dataset_type: PHENOTYPE
+- name: Exact-composition publication - CeMbio odor preference study
+  resource_id: PMID:38228683
   repository: OTHER
-  accession: PMID:38228683
   url: https://pubmed.ncbi.nlm.nih.gov/38228683/
-  description: Follow-up publication studying C. elegans odor preference toward the same twelve CeMbio
-    reference strains.
+  description: Follow-up publication studying C. elegans odor preference toward the same twelve CeMbio reference
+    strains. The authors offer data on request.
   evidence:
   - reference: PMID:38228683
     supports: SUPPORT
     evidence_source: IN_VITRO
     snippet: twelve bacterial species that comprise CeMbio
     explanation: Lists a follow-up publication using the same exact CeMbio reference strain composition.
-- title: CeMbio whole-genome sequencing BioProject
-  dataset_type: GENOMICS
-  repository: OTHER
-  accession: PRJEB37895
-  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37895
-  description: European Nucleotide Archive genome sequencing data for the CeMbio bacterial strains.
-  evidence:
-  - reference: PMID:32669368
-    supports: SUPPORT
-    evidence_source: COMPUTATIONAL
-    snippet: Whole genome sequencing data for the bacteria are available from the European Nucleotide Archive (accession number PRJEB37895)
-    explanation: Supports the CeMbio genome dataset accession.
-- title: CeMbio 16S amplicon sequencing datasets
-  dataset_type: AMPLICON_16S
-  repository: OTHER
-  accession: PRJEB37101; PRJEB37154
-  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB37101
-  description: Public 16S amplicon sequencing datasets from CeMbio colonization experiments.
-  evidence:
-  - reference: PMID:32669368
-    supports: SUPPORT
-    evidence_source: COMPUTATIONAL
-    snippet: Microbiome 16S amplicon sequencing data are publicly available under accession numbers PRJEB37101
-    explanation: Supports public 16S data associated with CeMbio community experiments.
-external_resources:
-- name: CeMbio strain resource at Caenorhabditis Genetics Center
-  repository: OTHER
-  resource_id: CeMbio
-  url: https://cgc.umn.edu/
-  description: CGC distributes CeMbio strains; the primary paper instructs users to search for CeMbio in strain descriptions.
-  evidence:
-  - reference: PMID:32669368
+  - reference: PMID:38228683
     supports: SUPPORT
     evidence_source: OTHER
-    snippet: all isolates are available from the Caenorhabditis Genetics Center (CGC, http://cgc.umn.edu; search for ‘CeMbio’ in strain descriptions)
-    explanation: Supports public strain availability for the defined community.
+    snippet: The datasets generated and analyzed in this publication are available from the corresponding author
+      upon request.
+    explanation: The odor study describes access by request.
 metal_relevance: NOT_APPLICABLE
 discussions:
 - discussion_id: cembio_assembly_diet_and_odor_mediation
@@ -346,4 +421,9 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: Separate CeMbio colonization, development, metabolic hypotheses and individual-member odor assays; reports/causal_graph_review/decisions/20261005-ten-records-batch10.yaml;
     https://github.com/CultureBotAI/CommunityMech/issues/1272
+  llm_assisted: true
+- timestamp: '2027-01-01T22:19:47Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate CeMbio experiments, genome reads, supplements and publications. (#2462)
   llm_assisted: true
