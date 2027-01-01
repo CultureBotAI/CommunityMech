@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-three-records-batch21.yaml"
@@ -140,7 +141,7 @@ def test_batch21_ledger_accounts_for_every_node_arrow_and_cache():
     assert sum(len(r["removed_edge_decisions"]) for r in rows) == 0
     assert sum(len(r["renamed_nodes"]) for r in rows) == 5
     for row in rows:
-        raw = (ROOT / row["path"]).read_bytes()
+        raw = reviewed_bytes(ROOT / row["path"])
         assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
         doc = yaml.safe_load(raw)
         nodes = doc["ecological_interactions"]

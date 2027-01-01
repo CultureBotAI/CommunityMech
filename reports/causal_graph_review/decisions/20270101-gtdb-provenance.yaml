@@ -1,0 +1,1168 @@
+reviewer: codex
+review_mode: gtdb_mapping_provenance_only
+scientific_review: false
+independent_approval: false
+issues:
+- 2519
+- 2523
+- 2546
+- 2548
+- 2550
+- 2552
+- 2554
+- 2557
+- 2560
+- 2567
+- 2573
+- 2580
+- 2586
+- 2587
+- 2590
+- 2609
+- 2610
+- 2615
+- 2617
+- 2640
+- 2651
+- 2653
+- 2656
+- 2677
+- 2684
+records:
+- path: kb/communities/Cinnamate_Degradation_Consortium.yaml
+  id: CommunityMech:000018
+  original_sha256: 6b8b4403e3b23932e5a7f59de1f2580dab061a5327e45f1d62cadd4d32c107d9
+  record_sha256: 1881c17be2006041a6e2b4b844244f1ed3c996920ec3f173dc0ad0240400258e
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-two-records-batch16.yaml
+    record_sha256: 6b8b4403e3b23932e5a7f59de1f2580dab061a5327e45f1d62cadd4d32c107d9
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2519)
+  issues:
+  - 2519
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 2
+  node_decisions:
+  - node: Cinnamate β-Oxidation to Benzoate
+    rationale: Retain the supported benzoate substrate link and proposed beta-oxidation without unsupported commensalism
+      or fatty-acid process typing.
+  - node: Syntrophic Benzoate Degradation
+    rationale: Retain measured syntrophic degradation and mixed products; qualify the electron-carrier arrow and
+      remove unqualified hydrogen metabolite assertions.
+  - node: Methanogenesis
+    rationale: Retain methane production with partial route evidence; distinguish the reconstituted methanogen from
+      the original isolate and avoid complete-mineralization claims.
+  edges_after: &id001
+  - source: Cinnamate β-Oxidation to Benzoate
+    target: Syntrophic Benzoate Degradation
+    description: Benzoate formed by P. cinnamivorans supplies substrate for the Syntrophus-methanogen association.
+      The reported stepwise conversion and BESA-associated arrest at benzoate support this substrate connection
+      without resolving every enzyme step.
+  - source: Syntrophic Benzoate Degradation
+    target: Methanogenesis
+    description: HYPOTHESIZED - benzoate oxidation could supply H2 as reducing equivalents for CO2-reducing methanogenesis.
+      The observed association and methane product support metabolic coupling, but the accessible abstract does
+      not discriminate electron carriers or trace carbon and electron flux between partners.
+  references:
+  - PMID:12432464
+  edges_before: *id001
+  history_files:
+  - history/records/Cinnamate_Degradation_Consortium/2027-01-01T222851Z-codex-dbeef2.yaml
+- path: kb/communities/Copper_Biomining_Heap_Leach.yaml
+  id: CommunityMech:000019
+  original_sha256: c670422e7c8b46bb9104877bdb7b53d3d3ab307591727669c3b412030ebcb595
+  record_sha256: 7af572b99cd8309f5bdf6b1f14dfb0ebfe0933dbe90e776348d3a3140a312ca5
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-d.yaml
+    record_sha256: c670422e7c8b46bb9104877bdb7b53d3d3ab307591727669c3b412030ebcb595
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2573)
+  issues:
+  - 2573
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  node_decisions:
+  - node: Acidithiobacillus Iron Oxidation and Early-Heap Association
+    rationale: Separate measured intrinsic iron oxidation from early-heap association and failed recovery under
+      SX reagent.
+  - node: Aged-Heap Iron-Oxidizer Association
+    rationale: Retain observed succession with correct abundance scale and species boundaries, without competition
+      or resolved field flux.
+  - node: Sulfur Oxidation to Sulfuric Acid
+    rationale: Distinguish sulfur-oxidation capacity and RNA activity from stable DNA counts, constant acid flux
+      and selective passivation removal.
+  - node: Copper Sulfide Dissolution
+    rationale: Retain conditional mineral/redox feedback and direct laboratory outcomes without a closed five-member
+      consortium claim.
+  - node: Sulfobacillus Iron and Sulfur Oxidation Capacity
+    rationale: Preserve laboratory Sulfobacillus oxidation/leaching and low-ORP advantage; bound field genus-to-species
+      and thermal inference.
+  edges_after: &id002
+  - source: Acidithiobacillus Iron Oxidation and Early-Heap Association
+    target: Copper Sulfide Dissolution
+    description: PARTIAL - A. ferrooxidans iron oxidation can replenish ferric oxidant for mineral attack. The chemical
+      cycle and laboratory oxidation support this direction, but the SX assay shows that retained iron oxidation
+      need not sustain copper recovery, and the field contribution is not taxon-resolved.
+  - source: Aged-Heap Iron-Oxidizer Association
+    target: Copper Sulfide Dissolution
+    description: PARTIAL - iron oxidation by the aged-heap associated taxa could replenish ferric oxidant for dissolution.
+      Field succession and separate L. ferriphilum cultures support the proposed contribution without measuring
+      their individual heap fluxes or proving displacement-driven leaching.
+  - source: Sulfur Oxidation to Sulfuric Acid
+    target: Copper Sulfide Dissolution
+    description: PARTIAL - sulfur oxidation can generate acidity and limit reduced-sulfur accumulation, helping
+      sustain mineral attack under suitable conditions. A. thiooxidans-specific acid flux and passivation removal
+      were not selectively established in the field survey.
+  - source: Copper Sulfide Dissolution
+    target: Acidithiobacillus Iron Oxidation and Early-Heap Association
+    description: PARTIAL - mineral attack releases ferrous iron that can supply A. ferrooxidans oxidation, regenerating
+      ferric oxidant. This is a chemically grounded substrate feedback, not a measured taxon-resolved closed loop
+      in the industrial heap.
+  - source: Copper Sulfide Dissolution
+    target: Aged-Heap Iron-Oxidizer Association
+    description: PARTIAL - released ferrous iron can supply the iron-oxidizing taxa associated with older strips.
+      Their individual uptake and feedback fluxes were not traced by the field abundance and RNA assays.
+  - source: Copper Sulfide Dissolution
+    target: Sulfur Oxidation to Sulfuric Acid
+    description: PARTIAL - mineral dissolution generates reduced inorganic sulfur substrates that can feed A. thiooxidans
+      sulfur oxidation. The reaction-cycle context supports direction, not selective proof of its share of field
+      acid generation or passivation control.
+  - source: Copper Sulfide Dissolution
+    target: Sulfobacillus Iron and Sulfur Oxidation Capacity
+    description: PARTIAL - chalcopyrite-associated ferrous iron and reduced sulfur can feed Sulfobacillus oxidation
+      in the tested cultures. This substrate feedback does not demonstrate exact-species transfer or activity in
+      hotter industrial heap niches.
+  - source: Sulfobacillus Iron and Sulfur Oxidation Capacity
+    target: Copper Sulfide Dissolution
+    description: PARTIAL - Sulfobacillus iron/sulfur oxidation can support leaching in the tested laboratory systems,
+      subject to redox potential and SX inhibition. The lower-ORP advantage contradicts a universal more-iron-oxidation
+      benefit; exact field-species and hot-zone contributions remain unresolved.
+  references:
+  - doi:10.1111/j.1751-7915.2009.00112.x
+  - doi:10.3389/fmicb.2018.03059
+  - doi:10.3389/fmicb.2022.820052
+  - doi:10.1038/s41598-021-95324-9
+  - PMID:22123759
+  - PMID:19104861
+  edges_before: *id002
+  history_files:
+  - history/records/Copper_Biomining_Heap_Leach/2027-01-01T222851Z-codex-37ecfa.yaml
+- path: kb/communities/Defined_Multispecies_Enamel_Caries_Model.yaml
+  id: CommunityMech:000082
+  original_sha256: 320691301cf3e2d94ca9bf69873471e12309ce32271eecc02c3b222a08e6b9d6
+  record_sha256: 7a76be8e648958931222b578aee46d9d077a7843e2246f3ec7f147010a2c99ac
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch29.yaml
+    record_sha256: 320691301cf3e2d94ca9bf69873471e12309ce32271eecc02c3b222a08e6b9d6
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2609)
+  issues:
+  - 2609
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Four-Species Enamel Biofilm Formation
+    rationale: Retain the inoculated biofilm platform without interspecies facilitation or universal persistence
+      claims.
+  - node: Treatment-Dependent Viable Biofilm Counts
+    rationale: Retain treatment- and species-specific viable-count outcomes without cross-feeding or a uniform calcium
+      effect.
+  - node: Mineral-Dependent Demineralization Restraint
+    rationale: Retain endpoint-specific enamel mineral outcomes without microbial competition or an untested mediation
+      mechanism.
+  edges_after: &id003 []
+  references:
+  - PMID:23446436
+  edges_before: *id003
+  history_files:
+  - history/records/Defined_Multispecies_Enamel_Caries_Model/2027-01-01T222851Z-codex-a9ed4a.yaml
+- path: kb/communities/Desert_Tomato_Salt_Stress_SynCom5.yaml
+  id: CommunityMech:000096
+  original_sha256: 7fb2c3641380b2013a82dfebdeda01aa6df976f96e8307e2e2df4e93f75d92c6
+  record_sha256: 9187a387e15f0fc45267befd826b628772403a58b3bacfcb007f6a9193b00ce3
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch32.yaml
+    record_sha256: 7fb2c3641380b2013a82dfebdeda01aa6df976f96e8307e2e2df4e93f75d92c6
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2640)
+  issues:
+  - 2640
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 3
+  - 4
+  node_decisions:
+  - node: SynCom C promotion of salt-stressed tomato biomass
+    rationale: Retain the sterile-sand biomass comparison with canonical five-member participants, without untested
+      mutualism.
+  - node: SynCom C activation of root SOS marker expression
+    rationale: Retain measured root expression and qualify its ion-homeostasis contribution.
+  - node: SynCom C reduction of shoot sodium-potassium imbalance
+    rationale: Retain measured shoot ion balance and qualify its biomass contribution.
+  - node: SynCom C five-strain salt protection
+    rationale: Retain the distinct nonsterile combination screen without restoring a workflow arrow.
+  edges_after: &id004
+  - source: SynCom C activation of root SOS marker expression
+    target: SynCom C reduction of shoot sodium-potassium imbalance
+    description: PARTIAL - early SOS-associated expression could support ion transport and thereby reduce later
+      shoot ionic imbalance. Expression was measured, but its mediation of the ion phenotype was not selectively
+      perturbed in this SynCom experiment.
+  - source: SynCom C reduction of shoot sodium-potassium imbalance
+    target: SynCom C promotion of salt-stressed tomato biomass
+    description: PARTIAL - improved shoot ion balance could reduce salt injury and support biomass accumulation.
+      Treatment-associated endpoints support this interpretation without selectively establishing ion balance as
+      the mediator.
+  references:
+  - PMID:35444261
+  edges_before: *id004
+  history_files:
+  - history/records/Desert_Tomato_Salt_Stress_SynCom5/2027-01-01T222850Z-codex-f2ddd9.yaml
+- path: kb/communities/East_River_Floodplain_Core_Microbiome.yaml
+  id: CommunityMech:000137
+  original_sha256: 152ced119bc2c3699bd6d14465561ce7fa7e5010c0defbeb40f027303b9b83e7
+  record_sha256: 7d23e33b9962237e4f5700cbeda65534028c54e481fbdf6b90ef6766fadbf539
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch35.yaml
+    record_sha256: 152ced119bc2c3699bd6d14465561ce7fa7e5010c0defbeb40f027303b9b83e7
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2677)
+  issues:
+  - 2677
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 2
+  - 3
+  node_decisions:
+  - node: Core Floodplain Biogeochemical Potential Reservoir
+    rationale: Retain operational core genomic potential with a partial source-supported participant roster.
+  - node: Core Floodplain Aerobic and Sulfur Oxidation Capacity
+    rationale: Retain core gene-content enrichment without part-whole causality or realized flux.
+  - node: Low-Organic-Carbon-Associated Gene Transcription in Floodplain L
+    rationale: Retain low-carbon-associated transcription at floodplain L with explicit taxonomic and temporal limits.
+  edges_after: &id005 []
+  references:
+  - PMID:34022966
+  edges_before: *id005
+  history_files:
+  - history/records/East_River_Floodplain_Core_Microbiome/2027-01-01T222850Z-codex-116403.yaml
+- path: kb/communities/Deepwater_Horizon_Deep_Sea_Oil_Plume_Succession.yaml
+  id: CommunityMech:000166
+  original_sha256: 06463537162a490178cf1ac16b3e619cbbe7d842e1c24d991fcce0150533dfae
+  record_sha256: 72f7d4408763599f8dd9b1f194aead67c971c94e85764f50a7a20aa402a7ea7a
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-d.yaml
+    record_sha256: 06463537162a490178cf1ac16b3e619cbbe7d842e1c24d991fcce0150533dfae
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2610)
+  issues:
+  - 2610
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 2
+  - 3
+  - 4
+  node_decisions:
+  - node: Cold Hydrocarbon Biodegradation and Bioremediation Potential
+    rationale: Retain measured cold biodegradation and qualified bioremediation potential; consolidate duplicate
+      oxygen context without asserting syntrophy or oxygen conservation.
+  - node: Colwellia-Dominated Oil-Associated Flocs
+    rationale: Retain positive Colwellia-dominated flocs while qualifying their proposed contribution to degradation
+      and removing unsupported facilitation.
+  - node: Proposed Community Hydrocarbon Pathway Complementarity
+    rationale: Retain positive SIP/genome evidence and the complementary-pathway hypothesis, distinguish surface/deep
+      and laboratory/field contexts, and retain alternative explanations.
+  edges_after: &id006
+  - source: Colwellia-Dominated Oil-Associated Flocs
+    target: Cold Hydrocarbon Biodegradation and Bioremediation Potential
+    description: HYPOTHESIZED - aggregation with oil droplets could support Colwellia-associated hydrocarbon access
+      and degradation. The enrichment observations and separate isolate assay do not selectively test this route
+      or establish its contribution to in situ plume attenuation.
+  - source: Proposed Community Hydrocarbon Pathway Complementarity
+    target: Cold Hydrocarbon Biodegradation and Bioremediation Potential
+    description: HYPOTHESIZED - complementary pathways could expand community hydrocarbon transformation and contribute
+      to bioremediation. SIP and annotated repertoires support this model but do not establish intertaxon flux,
+      necessity or the contribution of this room-temperature enrichment mechanism in the cold field plume.
+  references:
+  - PMID:20736401
+  - PMID:22616650
+  - PMID:27572965
+  - PMID:24865772
+  - PMID:25071745
+  edges_before: *id006
+  history_files:
+  - history/records/Deepwater_Horizon_Deep_Sea_Oil_Plume_Succession/2027-01-01T222850Z-codex-66aea1.yaml
+- path: kb/communities/Clostridium_Thermoanaerobacter_Cellulosic_Bioethanol_Coculture.yaml
+  id: CommunityMech:000168
+  original_sha256: 0b2e76d94c5f2eb1d40c8505f71e811b3b4784ed0322a278f4b27628a37e7e63
+  record_sha256: c573f07bbcf00f7df92ff9bb16118727f18290b72a52fd486ba7a1dc51c210d9
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch21.yaml
+    record_sha256: 0b2e76d94c5f2eb1d40c8505f71e811b3b4784ed0322a278f4b27628a37e7e63
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2546)
+  issues:
+  - 2546
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Cellulose Hydrolysis Supporting Coculture Fermentation
+    rationale: Retain the proposed sugar-supply direction with flux and condition bounds, not direct cellulose or
+      ethanol donation.
+  - node: Enhanced Ethanol Output in X514 Cocultures
+    rationale: Retain comparative community ethanol production without an unsupported donor-recipient output relation.
+      Keep the abstract-level C. thermocellum comparison separate from the LQRI-specific fed-batch study.
+  - node: X514 B12 Biosynthesis and Proposed Fermentation Support
+    rationale: Retain biosynthetic capacity and the 39E intervention as support for an explicitly hypothesized X514
+      contribution, not vitamin donation or commensalism. Retain X514 as the source of its intrinsic capacity with
+      no recipient, rather than using community-level scope.
+  edges_after: &id007
+  - source: Cellulose Hydrolysis Supporting Coculture Fermentation
+    target: Enhanced Ethanol Output in X514 Cocultures
+    description: PARTIAL - access to LQRI-derived soluble sugars can support X514 fermentation and higher community
+      ethanol output. Partner flux and the separate contributions of sugar removal and operating conditions remain
+      unresolved.
+  - source: X514 B12 Biosynthesis and Proposed Fermentation Support
+    target: Enhanced Ethanol Output in X514 Cocultures
+    description: HYPOTHESIZED - B12 biosynthesis may support X514 fermentation and thereby contribute to coculture
+      ethanol output. Comparative genomes and the 39E supplementation response support this proposal, but do not
+      selectively establish the causal contribution in X514.
+  references:
+  - PMID:21868218
+  - PMID:23275517
+  edges_before: *id007
+  history_files:
+  - history/records/Clostridium_Thermoanaerobacter_Cellulosic_Bioethanol_Coculture/2027-01-01T222850Z-codex-41ba4b.yaml
+- path: kb/communities/Clostridium_Cellulovorans_Methanosarcina_Cellulose_Methane_Coculture.yaml
+  id: CommunityMech:000174
+  original_sha256: c6b526dc6a76ffb307bdd56cc43df3b3365fc2def4fe027d53924869f5746d78
+  record_sha256: e977104a7994c53e283b6d3f313800ad5df38e6cd7dd19585b91ff6fbe1ad91c
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch19.yaml
+    record_sha256: c6b526dc6a76ffb307bdd56cc43df3b3365fc2def4fe027d53924869f5746d78
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2548)
+  issues:
+  - 2548
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Cellulose Fermentation to Methanogenesis Precursors
+    rationale: Retain cellulose-derived precursor supply and methane link; distinguish measured pools from resolved
+      flux and exclude other VFAs from blanket uptake.
+  - node: Coculture-Associated Multi-Substrate Methanogenesis by M. barkeri
+    rationale: Preserve coculture-specific multisubstrate findings and negative controls; qualify pathway/feedback
+      inference without inventing reverse donation.
+  - node: Coculture-Associated Cellulose Degradation and pH Stabilization
+    rationale: Preserve improved cellulose degradation and pH, while qualifying mediation and retaining unchanged
+      fermenter growth rather than categorical mutualism.
+  edges_after: &id008
+  - source: Cellulose Fermentation to Methanogenesis Precursors
+    target: Coculture-Associated Multi-Substrate Methanogenesis by M. barkeri
+    description: Cellulose fermentation supplies hydrogen, formate and acetate for coculture-associated methanogenesis
+      by M. barkeri. Exact-pair gas/product profiles and controls support this relationship, but do not resolve
+      each precursor contribution; formate use is condition-dependent rather than evidence that formate alone supports
+      the methanogen.
+  - source: Coculture-Associated Multi-Substrate Methanogenesis by M. barkeri
+    target: Coculture-Associated Cellulose Degradation and pH Stabilization
+    description: HYPOTHESIZED - M. barkeri consumption of formate and acetate, together with hydrogen removal and
+      a changed C. cellulovorans fermentation pattern, reduces accumulated acid products and could help stabilize
+      pH and sustain cellulose degradation. The measured coculture outcomes support this model, but do not isolate
+      product removal or pH as the unique mediator. Lower butyrate/lactate pools are not evidence that the methanogen
+      consumed those acids.
+  references:
+  - PMID:28191038
+  edges_before: *id008
+  history_files:
+  - history/records/Clostridium_Cellulovorans_Methanosarcina_Cellulose_Methane_Coculture/2027-01-01T222850Z-codex-6c6b14.yaml
+- path: kb/communities/Clostridium_Thermoanaerobacterium_JN4_GD17_Cellulosic_Biofuel_Coculture.yaml
+  id: CommunityMech:000180
+  original_sha256: 5dfcac09163ce6ac2930e58230d3d82efda7d5f63cda1afeba33bc16c05d2ecd
+  record_sha256: aedd11508475798b0b53949381d4f821bc068a7aa396baad2c854103ba96d3e6
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch22.yaml
+    record_sha256: 5dfcac09163ce6ac2930e58230d3d82efda7d5f63cda1afeba33bc16c05d2ecd
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2567)
+  issues:
+  - 2567
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Enhanced Community Fermentation Products
+    rationale: Represent enhanced fermentation products with both canonical participants; retain the lack of improved
+      overall cellulose utilization.
+  - node: GD17 Competitive Conversion of Released Sugars
+    rationale: Preserve metabolic advantage and resource competition without unsupported reciprocal-harm typing
+      or directly traced flux.
+  - node: GD17 Growth Inhibition of JN4
+    rationale: Retain the stimulant intervention and estimated JN4 suppression while bounding viability, added-carbon
+      and product-mediation claims.
+  edges_after: &id009
+  - source: GD17 Competitive Conversion of Released Sugars
+    target: Enhanced Community Fermentation Products
+    description: PARTIAL - faster GD17 conversion of JN4-released soluble sugars can contribute to higher community
+      fermentation output. Monoculture conversion assays and coculture product measurements support this model,
+      but do not directly measure the partner-specific contribution.
+  - source: GD17 Growth Inhibition of JN4
+    target: Enhanced Community Fermentation Products
+    description: PARTIAL - reduced JN4 biomass and cellulose use can constrain the cellulose-derived contribution
+      to community products. Stimulant-driven rebalancing supports this possibility, not a measured reduction of
+      total fermentation products or a resolved carbon balance when extra substrate is supplied.
+  references:
+  - PMID:31551972
+  - PMID:27538932
+  edges_before: *id009
+  history_files:
+  - history/records/Clostridium_Thermoanaerobacterium_JN4_GD17_Cellulosic_Biofuel_Coculture/2027-01-01T222850Z-codex-ccd9c0.yaml
+- path: kb/communities/Clostridium_Caldicellulosiruptor_Minimal_Medium_Coculture.yaml
+  id: CommunityMech:000193
+  original_sha256: d4d2ba27f20dc52220bd8e443288c91b3b7e7a0606f8c2cc4855d63e48423e20
+  record_sha256: db8b1679885f6277b7c7e27e26f2d6a598131a54484044c933db8f6425fd40d6
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch18.yaml
+    record_sha256: d4d2ba27f20dc52220bd8e443288c91b3b7e7a0606f8c2cc4855d63e48423e20
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2523)
+  issues:
+  - 2523
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Reduced-Nutrient Defined Cellulose-Xylan Medium
+    rationale: Retain reduced-medium development as context; remove context-only arrow and unsupported facilitation/process
+      annotations.
+  - node: Observed Co-Maintenance On Cellulose And Xylan
+    rationale: Preserve observed population maintenance with explicit abstract-only scope, without categorical facilitation
+      or indefinite stability.
+  - node: Thermophilic Plant-Polysaccharide Conversion Capacity
+    rationale: Preserve measured member transcript/protein responses; remove unsupported ecological niche partitioning
+      and retain the earlier edge removal.
+  edges_after: &id010 []
+  references:
+  - PMID:23306120
+  - PMID:21227922
+  edges_before: *id010
+  history_files:
+  - history/records/Clostridium_Caldicellulosiruptor_Minimal_Medium_Coculture/2027-01-01T222850Z-codex-0a34de.yaml
+- path: kb/communities/Coniochaeta_Sphingobacterium_Citrobacter_Wheat_Straw_Consortium.yaml
+  id: CommunityMech:000195
+  original_sha256: eb6927ba0ac59c0884bc3f479f20606ca4ae1f80b0855c415759db879a03fd2f
+  record_sha256: 56d93f9269f918f6d92b242c4ab507cb211b0973cdeda346970039c1388bd9be
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch23.yaml
+    record_sha256: eb6927ba0ac59c0884bc3f479f20606ca4ae1f80b0855c415759db879a03fd2f
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2580)
+  issues:
+  - 2580
+  curation_events_added: 1
+  mapping_indices:
+  - 1
+  node_decisions:
+  - node: Fungal Lignocellulose-Associated Transcript Profile
+    rationale: Represent intrinsic fungal transcript-based capacity with its canonical source only.
+  - node: Bacterial Carbohydrate And Support Transcript Profiles
+    rationale: Represent the two bacterial inferred roles as a subset, preserving vitamin supplementation and nonexclusive
+      ribE expression.
+  - node: Bacterial-Pair-Associated Fungal Response
+    rationale: Attribute the reported fungal response to the tested bacterial pair, not solely w15 or reciprocal
+      harm.
+  - node: Community Wheat-Straw Degradation
+    rationale: Preserve measured shaking-speed-dependent community mass loss while qualifying proposed mediators.
+  edges_after: &id011
+  - source: Fungal Lignocellulose-Associated Transcript Profile
+    target: Community Wheat-Straw Degradation
+    description: PARTIAL - expression of fungal lignocellulose-associated genes is consistent with a contribution
+      to measured wheat-straw loss. Protein activity, partner-resolved flux and selective enzyme perturbations are
+      needed to assign the fungal share or show that transcript differences mediate the shaking-speed effect.
+  - source: Bacterial Carbohydrate And Support Transcript Profiles
+    target: Community Wheat-Straw Degradation
+    description: PARTIAL - the inferred bacterial carbohydrate and support functions could contribute to whole-consortium
+      wheat-straw loss. Transcript patterns and observed growth support this contribution, but do not selectively
+      establish enzyme activity, detoxification, exchanged-carbon flux or the bacterial share of degradation.
+  references:
+  - PMID:36991472
+  - PMID:31769802
+  - PMID:34683378
+  edges_before: *id011
+  history_files:
+  - history/records/Coniochaeta_Sphingobacterium_Citrobacter_Wheat_Straw_Consortium/2027-01-01T222851Z-codex-7ba8b1.yaml
+- path: kb/communities/Clostridium_Phytofermentans_Ecoli_Cellobiose_Biofilm_Consortium.yaml
+  id: CommunityMech:000196
+  original_sha256: 9a4fdb8dc3bbda96d454f371df026770f3baa65a1cff23b8c43d883ff3105836
+  record_sha256: f045a1d05ed504f7e09491ae6a480331efcac249f7f6b4e58662193aa68f0427
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch21.yaml
+    record_sha256: 9a4fdb8dc3bbda96d454f371df026770f3baa65a1cff23b8c43d883ff3105836
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2550)
+  issues:
+  - 2550
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Cellobiose Hydrolysis And Glucose Scavenging Feedback
+    rationale: Preserve glucose cross-feeding and positive inhibition/enzyme controls while bounding feedback and
+      cellobiose-versus-polymer scope.
+  - node: Reciprocal Necromass-Supported Partner Growth
+    rationale: Represent reciprocal necromass assays with both existing participants; retain growth and CFU support
+      without isolating peptides or asserting anaerobic metabolism in the aerobic assay.
+  - node: Biofilm Oxygen Partitioning
+    rationale: Preserve oxygen consumption and spatial partitioning after anoxic establishment; remove unsupported
+      colonization typing and bound qPCR interpretation.
+  - node: Measured Planktonic Conversion and Biofilm Biomass Outcomes
+    rationale: Separate directly measured planktonic products from biofilm mass and unmeasured biofilm product flux;
+      remove aggregate endpoint syntrophy.
+  edges_after: &id012
+  - source: Cellobiose Hydrolysis And Glucose Scavenging Feedback
+    target: Measured Planktonic Conversion and Biofilm Biomass Outcomes
+    description: PARTIAL - glucose scavenging can relieve inhibition and sustain cellobiose conversion, consistent
+      with glucose-addition, extracellular-enzyme and coculture comparisons. This supports the planktonic conversion
+      model, not a direct measurement of biofilm ethanol output.
+  - source: Reciprocal Necromass-Supported Partner Growth
+    target: Measured Planktonic Conversion and Biofilm Biomass Outcomes
+    description: PARTIAL - necromass-addition controls support resource recovery as a contributor to partner growth
+      and consortium biomass. They do not isolate its contribution to all planktonic products or establish biofilm
+      ethanol production.
+  - source: Biofilm Oxygen Partitioning
+    target: Measured Planktonic Conversion and Biofilm Biomass Outcomes
+    description: PARTIAL - biological oxygen consumption helps preserve an anoxic region after the anoxic-to-oxic
+      transition and supports the biofilm biomass response. It is not a demonstrated driver of biofilm ethanol output,
+      which was not directly measured.
+  references:
+  - PMID:33268782
+  edges_before: *id012
+  history_files:
+  - history/records/Clostridium_Phytofermentans_Ecoli_Cellobiose_Biofilm_Consortium/2027-01-01T222850Z-codex-5d61df.yaml
+- path: kb/communities/Dehalococcoides_Desulfovibrio_Lactate_TCE_Syntrophy.yaml
+  id: CommunityMech:000199
+  original_sha256: bc9eebbdf57b937cc87c72ee439f404bb7ab51b99b2f06e2f11fd240a454c629
+  record_sha256: a9cf83b9930836aaff816064188a6deeb40dd2dc33c3aa85ab96a322eb8189d0
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml
+    record_sha256: bc9eebbdf57b937cc87c72ee439f404bb7ab51b99b2f06e2f11fd240a454c629
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2651)
+  issues:
+  - 2651
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Lactate Fermentation Supports Dehalococcoides Growth
+    rationale: Retain positive fermentation support with cofactor and ancillary-mechanism limits.
+  - node: Enhanced TCE Dechlorination By Syntrophic Support
+    rationale: Represent measured recipient activity without a duplicate transfer claim.
+  - node: Sulfide-Associated Inhibition Of Dechlorination
+    rationale: Retain the conditional negative arrow while separating sulfide toxicity from hydrogen competition.
+  edges_after: &id013
+  - source: Lactate Fermentation Supports Dehalococcoides Growth
+    target: Enhanced TCE Dechlorination By Syntrophic Support
+    description: DvH-derived hydrogen and acetate support strain-195 growth and reductive dechlorination in the
+      tested coculture. The faster dechlorination comparison does not isolate every proposed ancillary benefit;
+      proton translocation, amino-acid supply and corrinoid-related effects are not separately demonstrated by this
+      arrow.
+  - source: Sulfide-Associated Inhibition Of Dechlorination
+    target: Enhanced TCE Dechlorination By Syntrophic Support
+    description: Under the tested high-sulfate, electron-donor-excess conditions, accumulated sulfide suppresses
+      strain-195 dechlorination despite available hydrogen. Electron allocation to sulfate reduction is not sufficient
+      evidence that hydrogen competition caused this inhibition. The arrow qualifies the recipient phenotype under
+      this perturbation, not its unperturbed coculture rate.
+  references:
+  - PMID:21881617
+  - PMID:28159790
+  - PMID:24463969
+  - PMID:24015929
+  edges_before: *id013
+  history_files:
+  - history/records/Dehalococcoides_Desulfovibrio_Lactate_TCE_Syntrophy/2027-01-01T222850Z-codex-515729.yaml
+- path: kb/communities/Dehalococcoides_Desulfovibrio_Pelosinus_Corrinoid_Triculture.yaml
+  id: CommunityMech:000200
+  original_sha256: 2d771dc7df594f59d55d100bdf4e7ed6bbc571dfea0a4e37a774583e831910dc
+  record_sha256: 00cfcaae63b7c4b3be7586607b499d52f2c9009e4dba80bf719296d0d3e2df2f
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml
+    record_sha256: 2d771dc7df594f59d55d100bdf4e7ed6bbc571dfea0a4e37a774583e831910dc
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2653)
+  issues:
+  - 2653
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 2
+  node_decisions:
+  - node: Hydrogen Provision By Desulfovibrio
+    rationale: Retain syntrophic hydrogen support with the required cofactor context.
+  - node: Corrinoid Provision By Pelosinus
+    rationale: Retain corrinoid cross-feeding without assigning DMB production or an exclusive cofactor route.
+  - node: Dhc195 Corrinoid Salvaging And Remodeling
+    rationale: Assign salvaging/remodeling to Dhc195 and classify measured transcript evidence correctly.
+  - node: Hydrogen- and Corrinoid-Supported TCE Dechlorination
+    rationale: Make the complete canonical triculture and DMB-dependent outcome explicit.
+  edges_after: &id014
+  - source: Hydrogen Provision By Desulfovibrio
+    target: Hydrogen- and Corrinoid-Supported TCE Dechlorination
+    description: DvH-supplied hydrogen supports the electron-donor requirement of Dhc195 in the lactate-fed triculture,
+      together with partner corrinoids and externally supplied DMB. Hydrogen provision alone does not make the cobalamin-free
+      two-member coculture sustainable.
+  - source: Corrinoid Provision By Pelosinus
+    target: Dhc195 Corrinoid Salvaging And Remodeling
+    description: PfR7 supplies corrinoid substrates that Dhc195 can salvage and remodel in the presence of externally
+      supplied DMB. This does not exclude donor guided cobalamin biosynthesis or establish that all functional cofactor
+      passes through recipient remodeling.
+  - source: Dhc195 Corrinoid Salvaging And Remodeling
+    target: Hydrogen- and Corrinoid-Supported TCE Dechlorination
+    description: Recipient salvaging and remodeling contributes compatible cofactor for sustainable TCE dechlorination
+      in the DMB-amended triculture when DvH supplies hydrogen. The source supports this route but does not selectively
+      separate its contribution from cobalamin formed by the donor in the presence of DMB.
+  references:
+  - PMID:24463969
+  edges_before: *id014
+  history_files:
+  - history/records/Dehalococcoides_Desulfovibrio_Pelosinus_Corrinoid_Triculture/2027-01-01T222850Z-codex-ef9dde.yaml
+- path: kb/communities/Clostridium_Saccharomyces_Cellulose_Ethanol_Coculture.yaml
+  id: CommunityMech:000206
+  original_sha256: fa05e29f87dd939c2d7a694b88083fb080077be68faa3d53007d0762609c7915
+  record_sha256: 5fafaddf7c392c13b9e5b7fd8c4deec7fc00935621d9b71353bc229ff7ab8f0c
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch21.yaml
+    record_sha256: fa05e29f87dd939c2d7a694b88083fb080077be68faa3d53007d0762609c7915
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2552)
+  issues:
+  - 2552
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  node_decisions:
+  - node: Cellulose Hydrolysis Feeds Yeast Fermentation
+    rationale: Retain soluble-sugar cross-feeding with enzyme-assisted output context, distinguishing feedstock,
+      exchange and product.
+  - node: Oxygen Protection of Anaerobic Cellulolytic Partner
+    rationale: Retain the positive respiratory-protection and conditional mutualism evidence, not universal partner
+      dependence.
+  - node: Oxygen-Dependent Long-Term Population Maintenance
+    rationale: Represent oxygen-dependent viable population maintenance as a two-member outcome and keep the separate
+      long-term assay conditions.
+  edges_after: &id015
+  - source: Cellulose Hydrolysis Feeds Yeast Fermentation
+    target: Oxygen-Dependent Long-Term Population Maintenance
+    description: Bacterial cellulose hydrolysis provides soluble carbon that can sustain yeast in the oxygen-controlled
+      culture. PARTIAL - the long-term viable-count comparison supports this cooperation but does not directly partition
+      carbon transfer or isolate every stabilizing mechanism.
+  - source: Oxygen Protection of Anaerobic Cellulolytic Partner
+    target: Oxygen-Dependent Long-Term Population Maintenance
+    description: PARTIAL - yeast respiratory protection together with oxygen-supported yeast growth and bacterial
+      sugar supply can stabilize the pairing. Oxygen-positive versus oxygen-negative viable-count controls support
+      the conditional cooperation, without selectively measuring every mediator.
+  references:
+  - PMID:23628342
+  edges_before: *id015
+  history_files:
+  - history/records/Clostridium_Saccharomyces_Cellulose_Ethanol_Coculture/2027-01-01T222851Z-codex-34365a.yaml
+- path: kb/communities/Clostridium_Thermocellum_Saccharoperbutylacetonicum_Cellulosic_Butanol_Coculture.yaml
+  id: CommunityMech:000208
+  original_sha256: 750b838217019c6d341bdb5d6e797acead41d051c49ba068e48bb58e1cff9f87
+  record_sha256: 548e3c3b404bd6826402ddd021d0041682e2f4eb3ddd310c93456e6151715f05
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch22.yaml
+    record_sha256: 750b838217019c6d341bdb5d6e797acead41d051c49ba068e48bb58e1cff9f87
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2554)
+  issues:
+  - 2554
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  node_decisions:
+  - node: Staged Cellulose Hydrolysis Feeding Solventogenesis
+    rationale: Retain proposed soluble-carbon cross-feeding and the positive staging control, with temperature and
+      inoculum-carbon limits.
+  - node: Selective Butanol Production With Low Acetone
+    rationale: Represent selective solvent output with both participants, retaining the acetone and enzyme controls
+      without inferred donation or pathway shutdown.
+  - node: Reduced Hydrogen Output and Proposed Redox Allocation
+    rationale: Retain lower hydrogen as a community association and an explicitly hypothesized redox contribution,
+      not hydrogen transfer.
+  edges_after: &id016
+  - source: Staged Cellulose Hydrolysis Feeding Solventogenesis
+    target: Selective Butanol Production With Low Acetone
+    description: PARTIAL - preincubation supplies hydrolysis products that can support N1-4 solventogenesis. The
+      staged-versus-simultaneous comparison supports this process contribution, while coupled temperature changes
+      and glucose carried in with the inoculum prevent selective flux attribution or a complete explanation of low
+      acetone.
+  - source: Reduced Hydrogen Output and Proposed Redox Allocation
+    target: Selective Butanol Production With Low Acetone
+    description: HYPOTHESIZED - reduced electron allocation to hydrogen could favor the butanol branch and contribute
+      to solvent selectivity. The observed inverse association supports this redox proposal, not a selectively demonstrated
+      causal effect or transfer of hydrogen between partners.
+  references:
+  - PMID:21764954
+  - PMID:22999358
+  - PMID:25818258
+  edges_before: *id016
+  history_files:
+  - history/records/Clostridium_Thermocellum_Saccharoperbutylacetonicum_Cellulosic_Butanol_Coculture/2027-01-01T222851Z-codex-2fc85f.yaml
+- path: kb/communities/Dehalococcoides_Methanosarcina_DMB_Cobalamin_Coculture.yaml
+  id: CommunityMech:000209
+  original_sha256: fbf9a3612c04d172cd46cc210b069e03e627b5dcec722682651abfe6e0e6afb7
+  record_sha256: e0229ad1910eb5581389c90454f68112e1d170fe3ef17c7aaf78ab96e663a93c
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml
+    record_sha256: fbf9a3612c04d172cd46cc210b069e03e627b5dcec722682651abfe6e0e6afb7
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2656)
+  issues:
+  - 2656
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: DMB-Guided Cobalamin Support
+    rationale: Retain conditional DMB-associated cofactor support without assigning an exclusive route.
+  - node: Factor III Is Insufficient Without DMB
+    rationale: Retain the negative compatibility result without commensalism or toxicity.
+  - node: Cobalamin-Dependent Reductive Dechlorination
+    rationale: Represent BAV1 dechlorination as a recipient phenotype without reverse cross-feeding.
+  edges_after: &id017
+  - source: DMB-Guided Cobalamin Support
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: With externally supplied DMB, the partner-associated corrinoid system supplies compatible cofactor
+      and enables BAV1 dechlorination and growth. This does not assign an exclusive donor-versus-recipient remodeling
+      route or imply that DMB is required when compatible cobalamin is supplied directly.
+  - source: Factor III Is Insufficient Without DMB
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: Failure to supply an adequate compatible cofactor leaves BAV1 dechlorination constrained in the
+      unamended coculture. This denotes a missing nutritional input, not active inhibition by factor III. DMB-associated
+      cofactor production or direct compatible-cobalamin supplementation can overcome that limitation.
+  references:
+  - PMID:23479750
+  - PMID:12840758
+  edges_before: *id017
+  history_files:
+  - history/records/Dehalococcoides_Methanosarcina_DMB_Cobalamin_Coculture/2027-01-01T222850Z-codex-d5b363.yaml
+- path: kb/communities/Drought_Rhizosphere_Iron_Actinobacteria_Community.yaml
+  id: CommunityMech:000235
+  original_sha256: 78a88de36ea96eb3337b3a097690d36a7c469a6c2644d29ffe7ceccba1d31485
+  record_sha256: 5e390838fb624ecf9b27ebfa3ef502d1a406f136ae3a19322904cc3c2d30c191
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-d.yaml
+    record_sha256: 78a88de36ea96eb3337b3a097690d36a7c469a6c2644d29ffe7ceccba1d31485
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2684)
+  issues:
+  - 2684
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  node_decisions:
+  - node: Drought-Associated Genomic Transport Capacity
+    rationale: Retain drought-associated genomic capacity without expression or gene-mediated fitness claims.
+  - node: Maize TOM1 Loss and Relative Actinobacteria Enrichment
+    rationale: Retain the maize genotype response with watered-control and relative-abundance boundaries.
+  - node: Iron Amendment Suppresses the Sc1 Drought Response
+    rationale: Retain the Sc1 iron-amendment observation without phylum-wide or same-community extrapolation.
+  edges_after: &id018 []
+  references:
+  - PMID:34050180
+  edges_before: *id018
+  history_files:
+  - history/records/Drought_Rhizosphere_Iron_Actinobacteria_Community/2027-01-01T222851Z-codex-91e77d.yaml
+- path: kb/communities/Coastal_Forested_Wetland_Seawater_Ion_Microcosm_Community.yaml
+  id: CommunityMech:000258
+  original_sha256: e162c6cd9dbdeb52c6de413c7108459022495518f4084261cd33b5167fa95eac
+  record_sha256: 523da8acf82cc85ea61cf3f2381c3f0a072e31fe09e2df824b870066173c69e6
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-c.yaml
+    record_sha256: e162c6cd9dbdeb52c6de413c7108459022495518f4084261cd33b5167fa95eac
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2557)
+  issues:
+  - 2557
+  curation_events_added: 1
+  mapping_indices:
+  - 1
+  node_decisions:
+  - node: Experimental Seawater-Ion Exposure
+    rationale: Retain the controlled four-arm perturbation without unsupported niche-partitioning or single-ion
+      attribution.
+  - node: Week-12 Sulfate-Reduction Feature Response
+    rationale: Bound the sulfate feature null to the measured relative abundances and week; preserve sulfate exposure
+      and hydrogen-sulfide observations.
+  - node: Relative Carbon Nitrogen And Phosphorus Gene Abundances
+    rationale: Keep relative DNA functional-potential measurements distinct from transcription, activity and causal
+      mediation.
+  - node: Week-12 Greenhouse-Gas Flux Response
+    rationale: Preserve gas-specific factorial and pairwise outcomes without converting net emissions into individual
+      pathway flux.
+  edges_after: &id019
+  - source: Experimental Seawater-Ion Exposure
+    target: Relative Carbon Nitrogen And Phosphorus Gene Abundances
+    description: The controlled ion mixtures altered relative DNA gene abundances at week 12, supporting a treatment
+      effect on measured functional potential. PARTIAL - the responsible ions and biological mediators remain unresolved;
+      this is not evidence of gene expression or activity changes.
+  - source: Experimental Seawater-Ion Exposure
+    target: Week-12 Greenhouse-Gas Flux Response
+    description: Controlled seawater-ion exposure changed week-12 whole-core net gas fluxes in treatment-specific
+      comparisons. PARTIAL - factorial mixture effects and individual pairwise contrasts differ, and community composition
+      or gene correlations do not establish the mediators of each gas response.
+  references:
+  - PMID:38628812
+  edges_before: *id019
+  history_files:
+  - history/records/Coastal_Forested_Wetland_Seawater_Ion_Microcosm_Community/2027-01-01T222850Z-codex-a8c246.yaml
+- path: kb/communities/Clostridium_Cellulovorans_Rhodopseudomonas_Cellulose_Biohydrogen_Coculture.yaml
+  id: CommunityMech:000264
+  original_sha256: 098636b907cba0b2e1033dc83983a4f164f176d3891c1fd640cdd9c834b9afe3
+  record_sha256: 275963580096603e18d220265e93882aaf61e281ea656fdcff9945e9951b9610
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-c.yaml
+    record_sha256: 098636b907cba0b2e1033dc83983a4f164f176d3891c1fd640cdd9c834b9afe3
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2560)
+  issues:
+  - 2560
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: VFA Cross-Feeding and pH Stabilization
+    rationale: Retain VFA supply and a qualified metabolic link; separate pools and pH feedback from resolved flux.
+  - node: Integrated Dark and Photo Fermentation for Hydrogen
+    rationale: Retain enhanced output and the ammonium intervention; remove categorical endpoint syntrophy and unmeasured
+      N2-fixation typing.
+  - node: Transcriptomic Responses Associated with Cocultivation
+    rationale: Preserve expression observations; remove transfer typing and the expression-to-output arrow.
+  edges_after: &id020
+  - source: VFA Cross-Feeding and pH Stabilization
+    target: Integrated Dark and Photo Fermentation for Hydrogen
+    description: VFA supply supports R. palustris photofermentation. PARTIAL - acid consumption can also sustain
+      fermenter activity through a smaller pH decline; partner fluxes and the separate contributions of these routes
+      are not directly resolved.
+  references:
+  - doi:10.1128/AEM.00789-16
+  edges_before: *id020
+  history_files:
+  - history/records/Clostridium_Cellulovorans_Rhodopseudomonas_Cellulose_Biohydrogen_Coculture/2027-01-01T222850Z-codex-eddf56.yaml
+- path: kb/communities/Composting_SynCom_Lignocellulose_Degradation_Humus.yaml
+  id: CommunityMech:000277
+  original_sha256: 16e496ddf18a513d3b3ca26c61999146cdf18b0675044ad7ae0d1425482ed270
+  record_sha256: a47737095a99f684cee4ac79e3a27e5e48a319b13ae3dc5e1aa7fe87450675bb
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-three-records-batch23.yaml
+    record_sha256: 16e496ddf18a513d3b3ca26c61999146cdf18b0675044ad7ae0d1425482ed270
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2586)
+  issues:
+  - 2586
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Native Microbiome Response To SynCom Inoculation
+    rationale: Retain native-community enrichment without establishment or inoculant-roster inference.
+  - node: Metagenomic CAZyme Repertoire Enrichment
+    rationale: Distinguish metagenomic potential from enzyme activity and qualify proposed mediation.
+  - node: Enriched lignocellulose degradation and humus accumulation
+    rationale: Preserve measured treatment benefits without assigning them selectively to a taxon, gene or precursor.
+  edges_after: &id021
+  - source: Native Microbiome Response To SynCom Inoculation
+    target: Metagenomic CAZyme Repertoire Enrichment
+    description: HYPOTHESIZED - a compositional shift toward native degraders could contribute to the enriched CAZyme
+      gene repertoire. The abstract links community and functional profiles, but does not establish gene ownership
+      or selective mediation by Thermobifida and Actinomadura.
+  - source: Metagenomic CAZyme Repertoire Enrichment
+    target: Enriched lignocellulose degradation and humus accumulation
+    description: HYPOTHESIZED - the enriched gene repertoire could support polymer hydrolysis and supply humification
+      precursors, contributing to the measured degradation and humus outcomes. Metagenomic, metabolomic and correlation
+      analyses support this model, not a selective enzyme or precursor perturbation establishing mediation.
+  references:
+  - PMID:41297400
+  edges_before: *id021
+  history_files:
+  - history/records/Composting_SynCom_Lignocellulose_Degradation_Humus/2027-01-01T222850Z-codex-b28e56.yaml
+- path: kb/communities/Crucian_Carp_Gut_Disease_Resistance_SynCom.yaml
+  id: CommunityMech:000293
+  original_sha256: 33bf3037b4c1c8a9edfaf278e940e1647c18eaad57dadc2d14ca5e63fe3e72e2
+  record_sha256: 4a76c5d02838b819c1ef521eb6854bb8b0144cd6a8191e5f7a4f9491aea04a69
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20270101-dataset-links-d.yaml
+    record_sha256: 33bf3037b4c1c8a9edfaf278e940e1647c18eaad57dadc2d14ca5e63fe3e72e2
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2587)
+  issues:
+  - 2587
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 2
+  node_decisions:
+  - node: SynCom-associated intestinal immune responses
+    rationale: Retain measured enzyme/transcript responses while distinguishing pathway annotation from direct IgA
+      measurement or microbial fitness.
+  - node: SynCom-associated intestinal barrier markers
+    rationale: Retain transcript/pathway and DAO observations without promoting them to protein, permeability or
+      selective mediation evidence.
+  - node: SynCom-mediated suppression of Aeromonas hydrophila
+    rationale: Preserve SynCom survival and calibrated qPCR endpoints, separate from FMT and from reciprocal microbial
+      competition.
+  edges_after: &id022
+  - source: SynCom-associated intestinal immune responses
+    target: SynCom-mediated suppression of Aeromonas hydrophila
+    description: PARTIAL - prechallenge immune-associated responses could contribute to the improved survival and
+      reduced pathogen DNA loads after SynCom feeding. The treatment comparison supports protection, but no selective
+      immune blockade or rescue establishes these responses as necessary or sufficient mediators.
+  - source: SynCom-associated intestinal barrier markers
+    target: SynCom-mediated suppression of Aeromonas hydrophila
+    description: PARTIAL - altered barrier-associated transcripts could contribute to lower intestinal and kidney
+      pathogen DNA loads and improved survival after challenge. The SynCom treatment effect is measured, but marker
+      changes and ambiguous DAO activity do not isolate epithelial barrier function as the necessary mediator.
+  references:
+  - PMID:41280275
+  edges_before: *id022
+  history_files:
+  - history/records/Crucian_Carp_Gut_Disease_Resistance_SynCom/2027-01-01T222850Z-codex-468894.yaml
+- path: kb/communities/Corynebacterium_glutamicum_Shewanella_oneidensis_Succinic_Acid_Coculture.yaml
+  id: CommunityMech:000294
+  original_sha256: 12ec7d94161d772e79598564ae50e6f322c9cfd82e889a2fd5e0fbcde687f8f6
+  record_sha256: a6986cb56516b7e9c34586b86552c9bba528af53174ed117278594fc97f35fe1
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261025-c2s5-review-remediation.yaml
+    record_sha256: 12ec7d94161d772e79598564ae50e6f322c9cfd82e889a2fd5e0fbcde687f8f6
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2590)
+  issues:
+  - 2590
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  node_decisions:
+  - node: Riboflavin-Supplemented Coculture Response
+    rationale: Retain the measured external-additive response at coculture scope without asserting directed exchange
+      or syntrophy.
+  - node: Corynebacterium Coculture Transcript Response
+    rationale: Represent Corynebacterium transcript response with its canonical source only and qualify inferred
+      flux and causal mediation.
+  - node: Enhanced Succinic Acid Production
+    rationale: Preserve distinct parent-strain and K1 intervention outcomes without assigning parent results to
+      the engineered derivative.
+  edges_after: &id023
+  - source: Riboflavin-Supplemented Coculture Response
+    target: Corynebacterium Coculture Transcript Response
+    description: HYPOTHESIZED - altered coculture redox conditions could contribute to the Corynebacterium transcript
+      response. Additive screening and the transcriptomic interpretation support this candidate link, but the accessible
+      abstract does not selectively establish riboflavin-dependent electron transfer as its cause.
+  - source: Corynebacterium Coculture Transcript Response
+    target: Enhanced Succinic Acid Production
+    description: PARTIAL - the transcript-based interpretation is consistent with metabolic changes contributing
+      to increased succinic acid yield. Positive coculture, riboflavin and ldhA-deletion outcomes support the production
+      strategy, but do not selectively establish this transcript response or inferred flux redistribution as the
+      mediator of each yield comparison.
+  references:
+  - PMID:42203120
+  edges_before: *id023
+  history_files:
+  - history/records/Corynebacterium_glutamicum_Shewanella_oneidensis_Succinic_Acid_Coculture/2027-01-01T222851Z-codex-b2b217.yaml
+- path: kb/communities/DIETsimp_Lignocellulose_to_Methane_DIET_Consortia.yaml
+  id: CommunityMech:000297
+  original_sha256: 41e06f6c3fa5433a002180badb92870c4664a3863c394d4c7d25acf38a23a3be
+  record_sha256: 5139359a2c0d15613653a2c9b2e017e451866aa36419d596093cccd1e0498899
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-four-records-batch28.yaml
+    record_sha256: 41e06f6c3fa5433a002180badb92870c4664a3863c394d4c7d25acf38a23a3be
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2615)
+  issues:
+  - 2615
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  - 1
+  - 2
+  node_decisions:
+  - node: Proposed S. globosa to M. mazei DIET Syntrophy
+    rationale: Retain the explicitly proposed S. globosa donor relationship and qualified arrow without assigning
+      every substrate, a resolved carrier or obligatory dependence.
+  - node: Proposed C. aceticum to M. mazei DIET Syntrophy
+    rationale: Retain the parallel proposed C. aceticum donor relationship, canonical synonym grounding and qualified
+      arrow without a donor-to-donor causal dependency.
+  - node: Proposed M. mazei CO2 Reduction to Methane
+    rationale: Represent the proposed intrinsic M. mazei CO2-reduction step source-only; preserve positive whole-consortium
+      conductivity/spectral evidence without taxon-specific flux or selective performance attribution.
+  edges_after: &id024
+  - source: Proposed S. globosa to M. mazei DIET Syntrophy
+    target: Proposed M. mazei CO2 Reduction to Methane
+    description: HYPOTHESIZED - direct electron delivery by Sphaerochaeta globosa could supply reducing equivalents
+      for the proposed M. mazei CO2-to-methane step. The available abstract proposes this contribution but does
+      not trace donor-specific electrons, establish the carrier, or selectively perturb that route; this arrow does
+      not assert a dependency between the two bacterial donors.
+  - source: Proposed C. aceticum to M. mazei DIET Syntrophy
+    target: Proposed M. mazei CO2 Reduction to Methane
+    description: HYPOTHESIZED - direct electron delivery by Clostridium aceticum (Andreesenella acetica) could supply
+      reducing equivalents for the proposed M. mazei CO2-to-methane step. The available abstract proposes this contribution
+      but does not trace donor-specific electrons, establish the carrier, or selectively perturb that route; this
+      arrow does not assert a dependency between the two bacterial donors.
+  references:
+  - PMID:42229598
+  edges_before: *id024
+  history_files:
+  - history/records/DIETsimp_Lignocellulose_to_Methane_DIET_Consortia/2027-01-01T222850Z-codex-6faab6.yaml
+- path: kb/communities/Cultivated_Meat_Contaminant_SynCom.yaml
+  id: CommunityMech:000366
+  original_sha256: 432da24bbdadb8fb88ea3c7aec46d75743748ef94449b645a1a199bd651d047e
+  record_sha256: 24afbc77b23a0ffbb3b870fae6887cdc87ae2228a4d4412b47be406889b33377
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-gtdb-provenance.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-four-records-batch28.yaml
+    record_sha256: 432da24bbdadb8fb88ea3c7aec46d75743748ef94449b645a1a199bd651d047e
+  scope: Only GTDB mapping_source wording and the corresponding history entry changed. The prior graph decisions
+    and qualifications carry forward. No new scientific review was performed.
+  summary: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2617)
+  issues:
+  - 2617
+  curation_events_added: 1
+  mapping_indices:
+  - 0
+  node_decisions:
+  - node: Six-Contaminant Potential Metabolic Complementarity
+    rationale: Retain WGS-predicted potential complementarity with unresolved taxa and topology, not demonstrated
+      inter-organism exchange or robustness causality.
+  - node: 1018-k6 SynCom Antimicrobial Suppression
+    rationale: Retain the abstract-supported exogenous peptide suppression outcome. MIC and long-term effective
+      dose are not equated, and the old workflow arrow from complementarity to antimicrobial testing remains absent.
+  edges_after: &id025 []
+  references:
+  - PMID:42425643
+  edges_before: *id025
+  history_files:
+  - history/records/Cultivated_Meat_Contaminant_SynCom/2027-01-01T222850Z-codex-127589.yaml

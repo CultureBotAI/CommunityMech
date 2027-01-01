@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml"
@@ -129,8 +130,9 @@ def test_batch30_preserves_topology_and_records_all_decisions_history_and_limits
         assert row["status"] == "reviewed" and row["outcome"] == "changed"
         assert not row["removed_node_decisions"] and not row["removed_edge_decisions"]
         assert row["curation_events_added"] == 1 and len(row["history_files"]) == 1
-        assert doc["curation_history"][-1]["llm_assisted"] is True
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert yaml.safe_load(raw)["curation_history"][-1]["llm_assisted"] is True
+        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(
             n["name"] for n in doc["ecological_interactions"]
         )

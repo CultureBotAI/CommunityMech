@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-three-records-batch19.yaml"
@@ -80,7 +81,7 @@ def test_batch19_hashes_scope_and_complete_graph_accounting():
     assert len(ledger["records"]) == 3
     totals = Counter()
     for row in ledger["records"]:
-        raw = (ROOT / row["path"]).read_bytes()
+        raw = reviewed_bytes(ROOT / row["path"])
         expected = row["record_sha256"]
         if row["id"] == "CommunityMech:000175":
             batch91 = yaml.safe_load(

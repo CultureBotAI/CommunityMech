@@ -4,6 +4,7 @@ import hashlib
 
 import yaml
 from dataset_successor import ROOT, dataset_digest, dataset_reviews
+from gtdb_successor import reviewed_bytes
 
 
 def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
@@ -14,7 +15,7 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
         records = yaml.safe_load(parent.read_text())["records"]
         (previous,) = [item for item in records if item["id"] == identifier]
         assert previous["review_file"] == str(parent.relative_to(ROOT))
-        raw = (ROOT / row["path"]).read_bytes()
+        raw = reviewed_bytes(ROOT / row["path"])
         assert hashlib.sha256(raw).hexdigest() == dataset_digest(previous)
         assert row["edges_before"] == previous.get("edges_after", [])
         doc = yaml.safe_load(raw)
