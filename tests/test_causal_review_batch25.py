@@ -4,6 +4,7 @@ import hashlib
 from collections import Counter
 from pathlib import Path
 
+import historical_cache
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,4 +158,4 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
         )
     assert len(ledger["reference_cache_original_hashes"]) == 8
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        historical_cache.assert_cache_digest(ROOT, path, expected)

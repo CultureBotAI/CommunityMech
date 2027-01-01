@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 
+import historical_cache
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,7 +143,7 @@ def test_batch40_preserves_original_aliases_and_source_access_limits():
     text = (ROOT / ledger["records"][1]["path"]).read_text()
     assert "&coculture_design" in text and "*coculture_design" in text
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        historical_cache.assert_cache_digest(ROOT, path, expected)
     assert ledger["edison"]["status"] == "not_required_for_existing_structure_repairs"
     assert "no provider job or spend" in ledger["edison"]["rationale"]
     assert all(

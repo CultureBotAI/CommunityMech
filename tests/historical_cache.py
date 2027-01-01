@@ -22,3 +22,29 @@ def assert_historical_cache_hash(root, ledger, path, digest, *, allow_missing_tr
     assert len(parts) > 1 and parts[0] == "references_cache" and ".." not in parts, path
     content = subprocess.check_output(["git", "-C", str(root), "show", f"{base}:{path}"])
     assert hashlib.sha256(content).hexdigest() == digest, path
+
+
+# The two corrected cache notes point to the same article under its DOI.
+_POINTERS = {
+    "references_cache/PMID_31409662.md": "10.1128_mSystems.00352-19",
+    "references_cache/PMID_34964290.md": "10.1002_mbo3.1254",
+}
+
+
+def assert_cache_digest(root, path, digest):
+    """Check the live bytes against a review, allowing only the #1094 moves and links."""
+    if path.startswith("references_cache/doi_DOI:") and path.endswith(".json"):
+        path = path.replace("doi_DOI:", "doi_", 1)
+    raw = (root / path).read_bytes()
+    if path in _POINTERS:
+        slug = _POINTERS[path]
+        target = (root / path).with_name(f"doi_{slug}.txt")
+        new = f"- See {target.name} for the DOI cache text.\n".encode()
+        old = f"- See DOI_{slug}.md for the DOI-oriented cache notes.\n".encode()
+        assert raw.count(new) == 1, path
+        marker = b"===== OPEN-ACCESS FULL TEXT (Europe PMC "
+        assert (
+            marker in raw and raw.partition(marker)[2] == target.read_bytes().partition(marker)[2]
+        )
+        raw = raw.replace(new, old)
+    assert hashlib.sha256(raw).hexdigest() == digest, path

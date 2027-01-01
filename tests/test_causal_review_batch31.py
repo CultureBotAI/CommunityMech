@@ -4,6 +4,7 @@ import hashlib
 from collections import Counter
 from pathlib import Path
 
+import historical_cache
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,4 +140,4 @@ def test_batch31_complete_decisions_and_pending_co_research_are_honest():
         assert retained | removed == {(e["source"], e["target"]) for e in row["edges_before"]}
     assert "#1392" in docs[1]["discussions"][0]["rationale"]
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        historical_cache.assert_cache_digest(ROOT, path, digest)

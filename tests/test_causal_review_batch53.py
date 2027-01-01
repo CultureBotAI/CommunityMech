@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 
+import historical_cache
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,6 +117,13 @@ def test_milk_robustness_is_an_establishment_endpoint_not_universal_recovery():
     )
     assert doc["taxonomy"][1]["strain_designation"]["strain_name"] == "CLL49"
     assert "#529" in doc["discussions"][-1]["rationale"]
+
+
+def test_biofilm_pointer_preserves_reviewed_cache():
+    ledger, _ = records()
+    path = "references_cache/PMID_34964290.md"
+    expected = ledger["reference_cache_original_hashes"][path]
+    historical_cache.assert_cache_digest(ROOT, path, expected)
 
 
 def test_source_excerpt_update_keeps_original_cache_prefix_and_provenance():
