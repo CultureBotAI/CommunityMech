@@ -33,7 +33,7 @@
                 <p><strong>Anatomical sites:</strong> {% for s in host.anatomical_sites %}{{ s.preferred_term }}{% if s.term and s.term.id %} ({{ term_ref(s.term) }}){% endif %}{% if s.description %} <span class="muted">{{ s.description }}</span>{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>
                 {% endif %}
                 {% if host.developmental_stage %}
-                <p><strong>Developmental stage:</strong> {{ host.developmental_stage.preferred_term }}{% if host.developmental_stage.term and host.developmental_stage.term.id %} ({{ term_ref(host.developmental_stage.term) }}){% endif %}</p>
+                <p><strong>Developmental stage:</strong> {{ host.developmental_stage.preferred_term }}{% if host.developmental_stage.term and host.developmental_stage.term.id %} ({{ term_ref(host.developmental_stage.term) }}){% endif %}{% if host.developmental_stage.description %} <span class="muted">{{ host.developmental_stage.description }}</span>{% endif %}</p>
                 {% endif %}
                 {% if host.description %}<p class="prewrap">{{ host.description }}</p>{% endif %}
                 {{ evidence_block(host.evidence) }}
