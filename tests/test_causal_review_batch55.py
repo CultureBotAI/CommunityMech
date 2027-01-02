@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch55.yaml"
@@ -153,7 +154,7 @@ def test_all_original_nodes_and_arrows_are_partitioned_into_decisions():
 def test_caches_unchanged_and_spot_check_does_not_claim_full_second_reading():
     ledger, _ = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     check = ledger["primary_spot_check"]
     assert not check["cache_changed"]
     assert sum(len(q.split()) for q in check["verified_excerpts"]) == check["quoted_words"] == 22

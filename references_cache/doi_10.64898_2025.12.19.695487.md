@@ -12,7 +12,7 @@ authors:
 - Jorge Barriuso
 year: '2025'
 doi: 10.64898/2025.12.19.695487
-content_type: abstract_only
+content_type: abstract_and_full_text_excerpts
 is_preprint: true
 peer_review_status: preprint
 full_text_attempted: true

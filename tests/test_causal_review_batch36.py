@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import corrections, reviewed_cache
 from m5_review_successor import assert_cache_successor, current_record_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -180,7 +181,10 @@ def test_batch36_all_original_nodes_and_arrows_have_dispositions():
             (e["source"], e["target"]) for e in row["edges_after"] + row["removed_edge_decisions"]
         }
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert_cache_successor(ROOT, path, digest)
+        if path in corrections():
+            reviewed_cache(ROOT, path, digest)
+        else:
+            assert_cache_successor(ROOT, path, digest)
 
 
 def test_batch36_nongraph_metadata_and_unread_sources_are_not_certified():

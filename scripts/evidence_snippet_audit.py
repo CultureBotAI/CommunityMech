@@ -61,16 +61,22 @@ FULLTEXT_MARKER = re.compile(
     r"^(Full text \(re-fetched|=====\s*OPEN-ACCESS FULL TEXT)", re.MULTILINE
 )
 SNIPPET_SECTION = re.compile(
-    r"(Quoted snippets used in curated records:|Key evidence used:|"
+    r"(^## Cached Evidence Snippets[ \t]*$|Quoted snippets used in curated records:|"
+    r"Key evidence used:|"
     r"Key snippets used in curated records:|Cached source notes:|"
     r"Snippets used in curated records:).*?"
     r"(?=\nURL:|\nDOI:|\n## |\nFull text \(re-fetched|\n=====\s*OPEN-ACCESS FULL TEXT|\Z)",
-    re.DOTALL | re.IGNORECASE,
+    re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 HEADER_LINES = re.compile(r"^(#+\s|Title:|Source:|URL:|DOI:|\*\*|reference_id:).*$", re.MULTILINE)
 UNAVAILABLE = re.compile(r"content_type:\s*unavailable", re.IGNORECASE)
 SELECTED_EXCERPTS = re.compile(r"content_type:\s*[\"']?selected_excerpts\b", re.IGNORECASE)
+MIXED_EXCERPTS = re.compile(
+    r"""^(?:content_type|before_full_text):[ \t]*['"]?"""
+    r"(abstract_\w+_excerpts?|selected_open_access_excerpts)\b",
+    re.MULTILINE | re.IGNORECASE,
+)
 # Selected appendices can occur in otherwise genuine PubMed dumps. A later
 # independently retrieved full-text section remains usable (#1362). Only the
 # existing, case-sensitive retrieval markers can end a selected section.
@@ -233,6 +239,29 @@ def _source_text(hits: list[Path]) -> tuple[str, bool]:
             # An unreadable cache entry is not evidence of anything; skip it.
             continue
         t = SELECTED_EXCERPT_SECTION.sub("", t)
+        header = FRONTMATTER.match(t)
+        if header and "\nbefore_full_text: " in header[0]:
+            # Only the last delimiter introduces the newly retrieved article.
+            parts = re.split(r"^===== OPEN-ACCESS FULL TEXT \(.+?\) =====\n", t, flags=re.M)
+            if len(parts) > 1 and parts[-1].strip():
+                real_bodies.append(parts[-1])
+            if "\nbefore_full_text: selected_excerpts\n" in header[0]:
+                continue
+            t = parts[0]
+        if header and (scope := MIXED_EXCERPTS.search(header[0])):
+            # A declared selection can include the abstract itself. The independent
+            # appended article, if any, was already separated above.
+            if re.search(r"^excerpt_scope: .*not a complete abstract", header[0], re.M):
+                continue
+            # Keep the initial abstract or Content section. In a mixed file the
+            # next heading starts the selection, even if it too says Content.
+            heading = CONTENT_HEADING.search(t)
+            start = heading.end() if heading else header.end() - 1
+            t = t[:start] + t[start:].partition("\n## ")[0]
+            # A supplement can follow a real full article. Other selections can
+            # themselves use the full-text delimiter for a Methods excerpt.
+            if not scope[1].startswith("abstract_and_full_text_with_"):
+                t = t.partition("\n===== OPEN-ACCESS FULL TEXT")[0]
         if p.suffix == ".txt":
             # Retain the retrieved dump, not its curated selected-excerpt appendices.
             if t.strip():

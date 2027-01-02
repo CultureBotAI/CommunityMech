@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,4 +143,4 @@ def test_batch19_hashes_scope_and_complete_graph_accounting():
     assert totals == {"before": 6, "after": 3, "removed": 3, "renames": 4}
     assert len(ledger["reference_cache_original_hashes"]) == 5
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        reviewed_cache(ROOT, path, expected)

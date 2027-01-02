@@ -126,7 +126,7 @@ def test_supplement_cache_has_explicit_not_full_text_provenance():
     ledger, _, _ = records()
     assert len(ledger["cache_changes"]) == 1
     cache = (ROOT / ledger["cache_changes"][0]["path"]).read_text()
-    assert "content_type: abstract_only" in cache
+    assert "content_type: abstract_with_supplement_excerpt" in cache
     assert "Public Supplement Figure S2 (not main-article full text)" in cache
     assert "Original PDF SHA256:" in cache
     assert "which formed VIV precipitates" in cache

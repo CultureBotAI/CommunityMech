@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch38.yaml"
@@ -167,7 +168,7 @@ def test_batch38_all_nodes_and_arrows_have_explicit_dispositions():
         assert len(row["edges_after"]) == 1
         assert row["edges_after"][0]["description"].startswith("HYPOTHESIZED -")
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
 
 
 def test_batch38_does_not_certify_nongraph_fields_or_unread_sources():
@@ -182,6 +183,6 @@ def test_batch38_does_not_certify_nongraph_fields_or_unread_sources():
     assert "Open access" in source and "retrieval returned403" in source
     assert "Remaining main body" in ledger["records"][1]["source_review"]["PMID:32252814"]["scope"]
     cache = (ROOT / "references_cache/PMID_33495623.md").read_text()
-    assert "content_type: abstract_only" in cache and "OPEN-ACCESS FULL TEXT" in cache
+    assert "content_type: abstract_and_full_text" in cache and "OPEN-ACCESS FULL TEXT" in cache
     assert ledger["issue_deduplication"]["ignored_hidden_local_files_included"] is True
     assert ledger["issue_deduplication"]["comments_exhaustive"] is False

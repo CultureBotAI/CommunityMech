@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261008-six-records-batch124.yaml"
@@ -166,9 +167,7 @@ def test_ledger_preserves_topology_history_and_limited_caches():
     assert len(ledger["cache_changes"]) == 5
     assert sum(c["before_sha256"] is None for c in ledger["cache_changes"]) == 1
     for cache in ledger["cache_changes"]:
-        assert (
-            hashlib.sha256((ROOT / cache["path"]).read_bytes()).hexdigest() == cache["after_sha256"]
-        )
+        reviewed_cache(ROOT, cache["path"], cache["after_sha256"])
     successor_file = (
         ROOT / "reports/causal_graph_review/decisions/20261106-c8s5-review-remediation.yaml"
     )

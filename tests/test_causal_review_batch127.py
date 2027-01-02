@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "kb/communities/Sulfide_Spring_Autotrophic_CPR_Biofilm.yaml"
@@ -111,9 +112,7 @@ def test_hash_linked_history_cache_and_no_extension():
     assert ledger["edison"] == {"required": False, "provider_submissions": 0, "credits_spent": 0}
     assert ledger["independent_approval"] is False
     change = ledger["cache_changes"][0]
-    assert (
-        hashlib.sha256((ROOT / change["path"]).read_bytes()).hexdigest() == change["after_sha256"]
-    )
+    reviewed_cache(ROOT, change["path"], change["after_sha256"])
     assert change["original_prefix_preserved"]
 
 

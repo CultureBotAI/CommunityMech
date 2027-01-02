@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch56.yaml"
@@ -128,7 +129,7 @@ def test_every_original_node_and_arrow_has_exactly_one_decision():
 def test_source_scope_does_not_certify_mismatching_cache_provenance():
     ledger, _ = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     assert all(not r["source_review"]["cache_provenance_certified"] for r in ledger["records"])
     assert ledger["issue_deduplication"]["ignored_hidden_local_search"] is True
     assert "field abstract only" in ledger["records"][0]["source_review"]["scope"]

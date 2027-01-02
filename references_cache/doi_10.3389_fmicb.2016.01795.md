@@ -13,7 +13,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2016'
 doi: 10.3389/fmicb.2016.01795
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Membrane Complexes of Syntrophomonas wolfei Involved in Syntrophic Butyrate Degradation and Hydrogen Formation

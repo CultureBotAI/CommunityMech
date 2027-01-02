@@ -11,7 +11,7 @@ authors:
 journal: Microorganisms
 year: '2021'
 doi: 10.3390/microorganisms9020321
-content_type: abstract_only
+content_type: abstract_and_full_text
 full_text_attempted: true
 ---
 

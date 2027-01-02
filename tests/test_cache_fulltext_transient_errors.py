@@ -224,7 +224,7 @@ def test_an_unpaywall_outage_is_not_reported_as_no_oa_copy(mod, monkeypatch, tmp
     cache = tmp_path / "DOI_10.1_x.md"
     cache.write_text("abstract")
     monkeypatch.setattr(mod, "_doi_cache_path", lambda doi: cache)
-    monkeypatch.setattr(mod, "_pmcid_for_doi", lambda doi: (None, False))
+    monkeypatch.setattr(mod, "_pmcid", lambda query: (None, False, None))
     monkeypatch.setattr(mod, "_unpaywall_location", lambda doi: mod._LookupFailed("URLError: down"))
 
     message = mod.cache_one_doi("10.1/x")
@@ -239,7 +239,7 @@ def test_a_real_absence_is_still_a_skip(mod, monkeypatch, tmp_path):
     cache = tmp_path / "DOI_10.1_x.md"
     cache.write_text("abstract")
     monkeypatch.setattr(mod, "_doi_cache_path", lambda doi: cache)
-    monkeypatch.setattr(mod, "_pmcid_for_doi", lambda doi: (None, False))
+    monkeypatch.setattr(mod, "_pmcid", lambda query: (None, False, None))
     monkeypatch.setattr(mod, "_unpaywall_location", lambda doi: None)
 
     message = mod.cache_one_doi("10.1/x")
@@ -281,7 +281,7 @@ def test_oa_but_no_xml_is_a_skip_not_an_error(mod, monkeypatch, tmp_path):
     cache = tmp_path / "PMID_1.md"
     cache.write_text("abstract only")
     monkeypatch.setattr(mod, "_cache_path", lambda pmid: cache)
-    monkeypatch.setattr(mod, "_pmcid", lambda pmid: ("PMC4333721", True))
+    monkeypatch.setattr(mod, "_pmcid", lambda query: ("PMC4333721", True, None))
     monkeypatch.setattr(
         mod,
         "_fulltext_xml",
@@ -309,7 +309,7 @@ def test_oa_but_no_xml_is_a_skip_on_the_doi_path_too(mod, monkeypatch, tmp_path)
     cache = tmp_path / "DOI_10.1_x.md"
     cache.write_text("abstract only")
     monkeypatch.setattr(mod, "_doi_cache_path", lambda doi: cache)
-    monkeypatch.setattr(mod, "_pmcid_for_doi", lambda doi: ("PMC4333721", True))
+    monkeypatch.setattr(mod, "_pmcid", lambda query: ("PMC4333721", True, None))
     monkeypatch.setattr(
         mod,
         "_fulltext_xml",
@@ -330,7 +330,7 @@ def test_a_non_404_from_fulltext_still_propagates(mod, monkeypatch, tmp_path):
     cache = tmp_path / "PMID_1.md"
     cache.write_text("abstract only")
     monkeypatch.setattr(mod, "_cache_path", lambda pmid: cache)
-    monkeypatch.setattr(mod, "_pmcid", lambda pmid: ("PMC1", True))
+    monkeypatch.setattr(mod, "_pmcid", lambda query: ("PMC1", True, None))
     monkeypatch.setattr(
         mod,
         "_fulltext_xml",
@@ -354,3 +354,86 @@ def test_a_returned_error_reaches_the_exit_code(mod, monkeypatch, capsys):
     monkeypatch.setattr(mod.sys, "argv", ["cache_fulltext.py", "7"])
 
     assert mod.main() == 1, "a printed [error] did not reach the exit code"
+
+
+@pytest.mark.parametrize(
+    "name,metadata",
+    [
+        ("PMID_1.md", {"license": "cc by"}),
+        ("doi_10.1_example.txt", {"licence": "cc by-nc"}),
+    ],
+)
+def test_fetch_records_europe_pmc_terms(mod, monkeypatch, tmp_path, name, metadata):
+    import json
+
+    import yaml
+
+    cache = tmp_path / name
+    header = "---\ntitle: Example\n---\n" if name.endswith(".md") else ""
+    cache.write_text(header + "Original abstract\n")
+    monkeypatch.setattr(mod, "CACHE_DIR", tmp_path)
+    result = {"pmcid": "PMC1", "isOpenAccess": "Y", "inEPMC": "Y", **metadata}
+    response = json.dumps({"resultList": {"result": [result]}}).encode()
+    monkeypatch.setattr(mod, "_get", lambda url: response)
+    monkeypatch.setattr(mod, "_fulltext", lambda pmcid: "Example body")
+    status = mod.cache_one("1") if header else mod.cache_one_doi("10.1/example")
+    assert status.startswith("[cached]")
+    contents = cache.read_text()
+    assert contents.startswith("---\n")
+    _, fields, body = contents.split("---\n", 2)
+    data = yaml.safe_load(fields)
+    assert data["is_open_access"] is True
+    assert data["license"] == metadata.get("license", metadata.get("licence"))
+    if header:
+        assert data["title"] == "Example"
+    assert body.startswith("Original abstract") and body.endswith("Example body\n")
+
+
+@pytest.mark.parametrize("ref", ["PMID:1", "doi:10.1/example"])
+@pytest.mark.parametrize(
+    "previous,terms,article",
+    [
+        ("Abstract", None, "Article"),
+        ("Abstract", "publisher-specific", "Article"),
+        ("Abstract", "cc by", "Article. All rights reserved."),
+        ("Earlier body " * 700, "cc by", "Article"),
+        ("---\ncontent_type: full_text_pdf\nlicense: cc-by\n---\nEarlier", "cc by-nc", "Article"),
+        ("---\nlicence: cc-by\n---\nEarlier", None, "Article"),
+        ("---\nlicense: cc-by\n---\nEarlier", "cc by-nc", "Article"),
+        ("---\nis_open_access: false\n---\nAbstract", "cc by", "Article"),
+    ],
+)
+def test_ambiguous_fetch_leaves_cache_untouched(
+    mod, tmp_path, monkeypatch, ref, previous, terms, article
+):
+    monkeypatch.setattr(mod, "CACHE_DIR", tmp_path)
+    cache = tmp_path / ("PMID_1.md" if ref.startswith("PMID:") else "doi_10.1_example.txt")
+    original = (previous + "\n").encode()
+    cache.write_bytes(original)
+    monkeypatch.setattr(mod, "_pmcid", lambda query: ("PMC1", True, terms))
+    monkeypatch.setattr(mod, "_fulltext", lambda pmcid: article)
+    assert mod._sweep([ref], mod._fetch) == 1
+    assert cache.read_bytes() == original
+
+
+@pytest.mark.parametrize("ref", ["PMID:1", "doi:10.1/example"])
+def test_refetched_article_skips_the_lookup(mod, tmp_path, monkeypatch, ref):
+    monkeypatch.setattr(mod, "CACHE_DIR", tmp_path)
+    cache = tmp_path / ("PMID_1.md" if ref.startswith("PMID:") else "doi_10.1_example.txt")
+    original = b"Abstract\nFull text (re-fetched via PMC):\nOlder body\n"
+    cache.write_bytes(original)
+    monkeypatch.setattr(mod, "_pmcid", lambda _: pytest.fail("already cached"))
+    assert mod._fetch(ref).startswith("[ok]")
+    assert cache.read_bytes() == original
+
+
+def test_local_file_does_not_inherit_earlier_terms(mod, tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "CACHE_DIR", tmp_path)
+    cache = tmp_path / "PMID_1.md"
+    original = b"---\nlicense: cc-by\n---\nEarlier version"
+    cache.write_bytes(original)
+    paper = tmp_path / "paper.txt"
+    paper.write_text("New article. " * 60)
+    monkeypatch.setattr(mod.sys, "argv", ["cache_fulltext.py", "1", "--from-file", str(paper)])
+    assert mod.main() == 1
+    assert cache.read_bytes() == original

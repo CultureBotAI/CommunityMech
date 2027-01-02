@@ -12,7 +12,7 @@ authors:
 journal: Nature Communications
 year: '2024'
 doi: 10.1038/s41467-024-55222-w
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Genome-scale metabolic modelling reveals interactions and key roles of symbiont clades in a sponge holobiont

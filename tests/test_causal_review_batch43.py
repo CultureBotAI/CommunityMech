@@ -6,6 +6,7 @@ import runpy
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-variovorax-batch43.yaml"
@@ -80,7 +81,7 @@ def test_hashes_history_and_source_limitations_are_retained():
     assert ledger["issue_deduplication"]["ignored_hidden_local_search"] is True
     assert ledger["base_commit"] == ledger["baseline_commit"]
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     source = row["source_review"]["PMID:41543249"]
     assert "stale abstract_only" in source["scope"]
     assert "no figure images" in source["scope"]

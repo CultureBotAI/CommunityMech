@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH = ROOT / "kb/communities/Clostridium_Acetobutylicum_Ljungdahlii_Fusion_Coculture.yaml"
@@ -109,4 +110,4 @@ def test_batch17_ledger_preserves_removed_evidence_and_every_review_decision():
         if e["target"] != removed["node"]
     }
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        reviewed_cache(ROOT, path, expected)

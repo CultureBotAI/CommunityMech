@@ -67,3 +67,10 @@ def test_no_two_tracked_caches_differ_only_by_case():
         "has to decide which fetch to keep:\n  "
         + "\n  ".join(f"{folded}: {names}" for folded, names in sorted(clashes.items()))
     )
+
+
+def test_tracked_paths_avoid_windows_reserved_characters():
+    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO, text=True)
+    forbidden = set('<>:"\\|?*')
+    bad = [p for p in paths.split("\0") if any(c in forbidden or ord(c) < 32 for c in p)]
+    assert not bad, f"Windows cannot check out these tracked paths: {bad}"

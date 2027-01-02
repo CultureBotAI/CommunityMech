@@ -7,7 +7,7 @@ authors:
 journal: Environmental Microbiome
 year: '2021'
 doi: 10.1186/s40793-021-00380-3
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # RETRACTED ARTICLE: Metagenome-assembled genomes infer potential microbial metabolism in alkaline sulphidic tailings

@@ -35,6 +35,21 @@ def test_workflow_nodes_and_associative_host_arrow_stay_removed():
     assert all("interaction_type" not in n for n in bsfl)
 
 
+def test_avena_summary_distinguishes_the_two_tentative_host_assignments():
+    path = ROOT / "kb/communities/Avena_Rhizosphere_CrossKingdom_SIP_Community.yaml"
+    summary = yaml.safe_load(path.read_text())["description"]
+    assert summary.count("CRISPR") == 1
+    assert (
+        "CRISPR spacer match suggests Burkholderiales_62_29 as a possible host of phage 68_11."
+        in summary
+    )
+    assert (
+        "GH25 sequence similarity and phylogeny suggest Catenulispora sp. "
+        "as a possible host of phage 69_17." in summary
+    )
+    assert "Neither infection was confirmed experimentally." in summary
+
+
 def test_phage_isotope_measurement_is_distinct_from_predicted_hosts():
     carbon, burk, caten, functions = nodes("Avena_Rhizosphere_CrossKingdom_SIP_Community")
     assert carbon["name"] == "Plant-Derived Carbon Incorporation into Phage DNA"
