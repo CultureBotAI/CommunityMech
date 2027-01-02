@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -881,6 +896,137 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Cyprus copper sulphide enrichment metagenomes</strong>
+
+                            <br><span class="dataset-description">Table S1 identifies six metagenomes. Each pools three replicates. The four-week samples represent the liquid phase. At eight weeks, attached material and supernatant were sampled separately. The project’s transcriptome description concerns other enrichments.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1170356" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1170356</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini Fe4 Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcopyrite (CuFeS2), 4 weeks, liquid phase. Pool of three replicates. ENA links this run to BioSample SAMN44105218 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914516" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914516</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini Fe8 Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcopyrite (CuFeS2), 8 weeks, attached fraction. Pool of three replicates. ENA links this run to BioSample SAMN44105219 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914515" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914515</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini Fe8S Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcopyrite (CuFeS2), 8 weeks, supernatant. Pool of three replicates. ENA links this run to BioSample SAMN44105220 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914514" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914514</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini S4 Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcocite (Cu2S), 4 weeks, liquid phase. Pool of three replicates. ENA links this run to BioSample SAMN44105221 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914513" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914513</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini S8 Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcocite (Cu2S), 8 weeks, attached fraction. Pool of three replicates. ENA links this run to BioSample SAMN44105222 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914512" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914512</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>JSantini SS8 Bioreactor metagenome</strong>
+
+                            <br><span class="dataset-description">Chalcocite (Cu2S), 8 weeks, supernatant. Pool of three replicates. ENA links this run to BioSample SAMN44105223 in PRJNA1170356.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR30914511" class="term-link" target="_blank" rel="noopener noreferrer">SRR30914511</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -963,6 +1109,531 @@
 
                             <a href="https://doi.org/10.1111/1758-2229.70261" class="term-link" target="_blank" rel="noopener noreferrer">doi:10.1111/1758-2229.70261</a>
 
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Metagenome run list (Table S1)</strong>
+
+                            <br><span class="dataset-description">The DNA sheet maps sample names to the six runs and mineral fractions.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12698208.1/EMI4-17-e70261-s004.xlsx" class="term-link" target="_blank" rel="noopener noreferrer">EMI4-17-e70261-s004.xlsx</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Raw reads are available on NCBI PRJNA 1170356"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Genome bins and putative plasmids (Table S2)</strong>
+
+                            <br><span class="dataset-description">The Organisms sheet lists 12 metagenome-assembled genome (MAG) BioSamples. Plasmids lists 12 putative plasmids without individual accession assignments.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12698208.1/EMI4-17-e70261-s003.xlsx" class="term-link" target="_blank" rel="noopener noreferrer">EMI4-17-e70261-s003.xlsx</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>ggKbase organism and plasmid collection</strong>
+
+                            <br><span class="dataset-description">The authors’ linked collection for the derived draft genomes and plasmids. The project landing page was accessible on 2027-01-02. No genome payloads were examined.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://ggkbase.berkeley.edu/cu_bioleaching_organisms_and_plasmids" class="term-link" target="_blank" rel="noopener noreferrer">cu_bioleaching_organisms_and_plasmids</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Draft genomes are also available on https://ggkbase.berkeley.edu/cu_bioleaching_organisms_and_plasmids"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Leptospirillum_ferrodiazotrophum_59_239</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 3, source JSantini Fe4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253046" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253046</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidthiobacillus_ferrooxidans_59_545</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 4, source JSantini Fe4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253041" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253041</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Ferroplasma_acidarmanus_related_37_242</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 5, source JSantini Fe4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253044" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253044</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidithiobacillus_ferrovorans-related_58_37</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 6, source JSantini Fe4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253039" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253039</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidithiobacillus_thiooxidans_53_1337</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 7, source JSantini SS8 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253040" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253040</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidithiobacillus_ferrooxidans-related_58_37</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 8, source JSantini S8 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253038" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253038</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Rhodospirillales_66_495</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 9, source JSantini Fe8 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253047" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253047</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidithiobacillales_thiooxidans_53_22</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 10, source JSantini Fe8 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253036" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253036</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Ferroplasma_acidarmanus_36_84</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 11, source JSantini S4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253042" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253042</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Gplasma_37_19</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 12, source JSantini S4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253045" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253045</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Acidithiobacillus_ferrivorans_57_58</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 13, source JSantini S4 Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253037" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253037</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>MAG BioSample Ferroplasma_acidarmanus_Type2_43_352</strong>
+
+                            <br><span class="dataset-description">Table S2, Organisms row 14, source JSantini Fe8S Bioreactor. NCBI BioSample confirms the bin name. This identifier denotes sample metadata.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN44253043" class="term-link" target="_blank" rel="noopener noreferrer">SAMN44253043</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41381092/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41381092</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"NCBI accession information for genomes is also listed in Table S2"</div>
+
+                                </li>
+
+                            </ul>
                         </td>
                     </tr>
 
@@ -1568,6 +2239,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

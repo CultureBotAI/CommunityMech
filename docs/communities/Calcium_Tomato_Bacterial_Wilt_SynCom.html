@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -909,16 +924,80 @@
 
                     <tr>
                         <td>
-                            <strong>Bi et al. calcium-tomato root microbiome and isolate genome reads</strong>
+                            <strong>Tomato root and rhizosphere 16S amplicons</strong>
 
-                            <br><span class="dataset-description">BioProject holding raw 16S rRNA amplicon sequencing data for the calcium gradient experiment; the same data-availability statement reports raw genome reads for the four SynCom isolates under SRR33220703, SRR33220740, SRR33221449, and SRR33221452.</span>
+                            <br><span class="dataset-description">Bi et al. report 112 samples and Illumina HiSeq 2500 PE250 sequencing. ENA returned one run (SRR29472123, BioSample SAMN41885045) on an Illumina NovaSeq 6000. The platform discrepancy remains unresolved and one run cannot establish coverage of all 112 samples.</span>
 
                         </td>
-                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
                         <td>NCBI_BIOPROJECT</td>
                         <td>
 
                             <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1125171" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1125171</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Dyella japonica BJJ-A sequencing run</strong>
+
+                            <br><span class="dataset-description">PRJNA1252363, BioSample SAMN48048052. Bi et al. report genome reads for this isolate (HiSeq 2500 PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies the run only.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR33220703" class="term-link" target="_blank" rel="noopener noreferrer">SRR33220703</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Rhodanobacter glycinis BJJ-B sequencing run</strong>
+
+                            <br><span class="dataset-description">PRJNA1252364, BioSample SAMN48048053. Bi et al. report genome reads for this isolate (HiSeq 2500 PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies the run only.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR33220740" class="term-link" target="_blank" rel="noopener noreferrer">SRR33220740</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Paenibacillus polymyxa BJJ-C sequencing run</strong>
+
+                            <br><span class="dataset-description">PRJNA1252366, BioSample SAMN48048055. Bi et al. report genome reads for this isolate (HiSeq 2500 PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies the run only.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR33221449" class="term-link" target="_blank" rel="noopener noreferrer">SRR33221449</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Pseudomonas aeruginosa BJJ-D sequencing run</strong>
+
+                            <br><span class="dataset-description">PRJNA1252367, BioSample SAMN48048076. Bi et al. report genome reads for this isolate (HiSeq 2500 PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies the run only.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/SRR33221452" class="term-link" target="_blank" rel="noopener noreferrer">SRR33221452</a>
 
                         </td>
                     </tr>
@@ -1638,6 +1717,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

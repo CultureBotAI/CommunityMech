@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1202,6 +1217,41 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Strawberry rhizosphere microbiome-fraction 16S profiles</strong>
+
+                            <br><span class="dataset-description">The study profiles microbiome fractions after Chlorella and exogenous amendments. ENA reports 85 paired MiSeq amplicon runs in 85 experiments under one BioSample (SAMN43048576). METAGENOMIC describes the library source. Run count cannot establish biological replication. The project covers neither isolate genomes nor host disease outcomes.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1150354" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1150354</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -1223,6 +1273,304 @@
         </section>
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Keystone-taxa SynCom article</strong>
+
+                            <br><span class="dataset-description">Focal publication, including Table 1 on network origins, sequence matches and strain sources.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://doi.org/10.4014/jmb.2601.01023" class="term-link" target="_blank" rel="noopener noreferrer">doi:10.4014/jmb.2601.01023</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"A Keystone-Taxa SynCom Reveals Chlorella-Microbiome-Plant Communication"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Supplementary tables S1–S5 and figures S1–S7</strong>
+
+                            <br><span class="dataset-description">Supplementary PDF linked in the article XML. It contains tables and figures for the study.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13066648.1/jmb-36-e2601023-supple.pdf" class="term-link" target="_blank" rel="noopener noreferrer">jmb-36-e2601023-supple.pdf</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Supplementary data for this paper are available on-line only"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Earlier strawberry study (abstract)</strong>
+
+                            <br><span class="dataset-description">The earlier abstract reports genus-level correlations with CHK0059. Its Rhizomicrobium result is distinct from the focal Brevibacterium member.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://doi.org/10.1093/jambio/lxaf060" class="term-link" target="_blank" rel="noopener noreferrer">PMID:40064531</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40064531/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40064531</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Pseudomonas, Duganella, and Rhizomicrobium species appear to be correlated"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Pseudomonas clone 8C3D12 partial 16S marker</strong>
+
+                            <br><span class="dataset-description">GenBank identifies a 251 nt uncultured Pseudomonas clone from Ginseng rhizosphere. Table 1 gives a strawberry rhizosphere network origin. The discrepancy remains unresolved. This short marker establishes neither species nor a genome.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/PQ555449.1" class="term-link" target="_blank" rel="noopener noreferrer">PQ555449.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Pseudomonas sp. (Accession No. PQ555449"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Pseudomonas clone 6C7F4 partial 16S marker</strong>
+
+                            <br><span class="dataset-description">GenBank identifies a 261 nt uncultured Pseudomonas clone from Ginseng rhizosphere. Table 1 gives a Arabidopsis rhizosphere network origin. The discrepancy remains unresolved. This short marker establishes neither species nor a genome.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/PQ555450.1" class="term-link" target="_blank" rel="noopener noreferrer">PQ555450.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Pseudomonas sp. (Accession No. PQ555450"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>FT92W 16S reference sequence</strong>
+
+                            <br><span class="dataset-description">NCBI RefSeq partial 16S rRNA record for Pseudoduganella rivuli FT92W. Table 1 uses it as a sequence match. A match does not establish where the inoculated strain was isolated.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/NR_180844.1" class="term-link" target="_blank" rel="noopener noreferrer">NR_180844.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Pseudoduganella rivuli FT92W (Accession No. NR_180844.1"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>REN4 16S reference sequence</strong>
+
+                            <br><span class="dataset-description">NCBI RefSeq partial 16S rRNA record for Brevibacterium renqingii REN4. Table 1 uses it as a sequence match. A match does not establish where the inoculated strain was isolated.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/NR_181446.1" class="term-link" target="_blank" rel="noopener noreferrer">NR_181446.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Brevibacterium renqingii strain REN4 (Accession No. NR_181446"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>FT92W reference assembly</strong>
+
+                            <br><span class="dataset-description">NCBI pairs GenBank GCA_009674485.1 with RefSeq GCF_009674485.1 for BioSample SAMN13220418. This older FT92W reference is separate from PRJNA1150354.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_009674485.1/" class="term-link" target="_blank" rel="noopener noreferrer">GCA_009674485.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/41937467/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:41937467</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Pseudoduganella rivuli FT92W (KACC 21474)"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -2105,6 +2453,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>
