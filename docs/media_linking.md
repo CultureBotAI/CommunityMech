@@ -155,7 +155,7 @@ growth_media:
 
 ### CultureMech
 - Repository: https://github.com/CultureBotAI/CultureMech
-- Raw YAML: `https://raw.githubusercontent.com/CultureBotAI/CultureMech/main/kb/media/CultureMech_XXXXXX.yaml`
+- Find recipe YAML by category under `data/normalized_yaml/`. See the [example existence check](cross_repo_linking.md#cross-repo-id-validator).
 
 ## Implementation Notes
 

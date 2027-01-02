@@ -221,14 +221,8 @@ class IngredientMappingTracker:
                 f.write("=" * 80 + "\n\n")
                 for ingredient_name in sorted(mapped_ingredients.keys()):
                     records = mapped_ingredients[ingredient_name]
-                    mapped = [r for r in records if r[2]]
-                    if mapped:
-                        mapped_id = mapped[0][2]
-                        score = mapped[0][3]
-                        f.write(f"• {ingredient_name} → {mapped_id}")
-                        if score:
-                            f.write(f" (score: {score:.3f})")
-                        f.write("\n")
+                    ids = sorted({r[2] for r in records if r[2]})
+                    f.write(f"• {ingredient_name} → {', '.join(ids)}\n")
 
             if unmapped_media:
                 f.write("\n" + "=" * 80 + "\n")

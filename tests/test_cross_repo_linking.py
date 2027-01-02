@@ -333,3 +333,34 @@ def test_growth_media_does_not_create_or_report_retired_links(
             rows = {row["ingredient_name"]: row for row in csv.DictReader(stream)}
         assert rows["Old"]["status"] == "unmapped"
         assert rows["New"]["mapped_id"] == "CHEBI:123"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_summary_lists_each_stored_chebi_id_once(tmp_path, reverse):
+    import runpy
+
+    tool = runpy.run_path(str(Path(__file__).parent.parent / "scripts/link_growth_media.py"))
+    tracker = tool["IngredientMappingTracker"]()
+    ids = ["CHEBI:4167", "CHEBI:17234", None, "CHEBI:17634", "CHEBI:17234"]
+    for i, term in enumerate(reversed(ids) if reverse else ids):
+        tracker.record_ingredient("glucose", str(i), "medium", term)
+    report = tmp_path / "summary.txt"
+    tracker.export_summary_report(report)
+    lines = [line for line in report.read_text().splitlines() if "glucose" in line]
+    assert lines == ["• glucose → CHEBI:17234, CHEBI:17634, CHEBI:4167"]
+
+
+def test_guide_existence_check_exercises_a_real_media_link(tmp_path):
+    from communitymech.validators.cross_repo_ids import validate_cross_repo_ids
+
+    root = Path(__file__).parent.parent
+    guide = (root / "docs/cross_repo_linking.md").read_text()
+    record = "kb/communities/SF356_Cellulose_Degrader.yaml"
+    assert "../CultureMech/data/normalized_yaml/bacterial" in guide
+    assert f"just validate-cross-repo-ids {record}" in guide
+    siblings = {"CultureMech": tmp_path}
+    issues = validate_cross_repo_ids(root / record, sibling_repos=siblings)
+    assert len(issues) == 1 and issues[0].severity == "error"
+    assert "CultureMech:015439" in issues[0].message
+    (tmp_path / "medium.yaml").write_text("id: CultureMech:015439\n")
+    assert not validate_cross_repo_ids(root / record, sibling_repos=siblings)

@@ -316,16 +316,16 @@ Test data files are in `tests/data/test_cross_repo_linking/`:
 ### Cross-repo ID validator
 
 `just validate-cross-repo-ids FILE` checks the format of `related_media[].culturemech_id`.
-It checks existence when you supply a CultureMech directory. The command
-skips ingredients. The ID and label validator checks ChEBI terms separately.
+To check existence, supply a flat directory of `*.yaml` files with top-level
+`id` fields. The validator does not descend into category folders. The example
+below checks `CultureMech:015439` with a sibling CultureMech checkout. For
+other records, choose a directory containing all the referenced media.
+The ID and label validator checks ingredient ChEBI terms separately.
 
 ```bash
-# Pattern check only (no sibling-repo paths)
-just validate-cross-repo-ids kb/communities/SPRUCE_Peatland_Methane_Cycling_Community.yaml
-
-# Pattern + existence check
-COMMUNITYMECH_SIBLING_REPOS="CultureMech=../CultureMech/kb/media" \
-    just validate-cross-repo-ids-all
+media=../CultureMech/data/normalized_yaml/bacterial
+test -d "$media" && COMMUNITYMECH_SIBLING_REPOS="CultureMech=$media" \
+    just validate-cross-repo-ids kb/communities/SF356_Cellulose_Degrader.yaml
 ```
 
 The validator reports `error` for malformed identifiers or missing entries
