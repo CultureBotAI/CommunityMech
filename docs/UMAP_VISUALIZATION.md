@@ -10,4 +10,4 @@ Coverage is the fraction of **distinct** declared NCBI taxon IDs with vectors. T
 
 ## Explore and rebuild
 
-Search by record name, filter the results by category, or open a community from the linked table below the plot. The [color guide](UMAP_COLOR_GUIDE.md) explains the legend. The [quick start](UMAP_QUICK_START.md) documents the input files, the coverage threshold, both layout methods and the command to rebuild the published pair.
+Search by record name or filter by category to highlight matching points. Open **View data as table** below the plot for links to all plotted communities, including those dimmed by a filter. The [color guide](UMAP_COLOR_GUIDE.md) explains the legend. The [quick start](UMAP_QUICK_START.md) documents the input files, the coverage threshold, both layout methods and the command to rebuild the published pair.
