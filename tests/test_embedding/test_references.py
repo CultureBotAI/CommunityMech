@@ -21,6 +21,17 @@ def test_published_reference_and_selection():
     specs = json.loads(refs.REFERENCES.read_text())
     report = json.loads((DOCS / "taxonomic_coverage.json").read_text())
     spec = specs["taxonomic"]
+    refs.check_receipt(report, specs)
+    with pytest.raises(ValueError, match="receipt mismatch"):
+        refs.check_receipt(dict(report, community_count=0), specs)
+    refs.check_receipt(report, specs)
+    for name in ("text", "protein"):
+        refs.check_projection(specs[name], protein=name == "protein")
+        with pytest.raises(ValueError, match="Unreviewed projection"):
+            refs.check_projection(
+                dict(specs[name], projection_sha256="bad"), protein=name == "protein"
+            )
+        refs.check_projection(specs[name], protein=name == "protein")
     assert report["source_sha256"] == spec["sha256"]
     assert report["model"] == spec["model"]
     assert report["dimensions"] == spec["dimensions"]
@@ -54,6 +65,7 @@ def test_verified_reader_and_duplicate_pooling(tmp_path):
         record = {"taxonomy": [{"taxon_term": {"term": {"id": key}}} for key in declared]}
         (tmp_path / f"{name}.yaml").write_text(yaml.safe_dump(record))
 
+    (tmp_path / "absent.yaml").write_text("name: No declarations\n")
     records = refs.load_taxonomy(tmp_path)
     vectors = refs.taxon_vectors(path, set(ids), spec)
     matrix, metadata, coverage = refs.reference_matrix(tmp_path, records, vectors)
@@ -61,6 +73,7 @@ def test_verified_reader_and_duplicate_pooling(tmp_path):
     np.testing.assert_equal(matrix["half"], [2, 3])
     assert metadata["half"]["coverage_pct"] == 50
     assert coverage["below"]["selected"] is False
+    assert coverage["absent"] == {"declared": [], "matched": [], "selected": False}
     with pytest.raises(ValueError, match="Wrong source"):
         refs.taxon_vectors(path, set(ids), dict(spec, sha256=hashlib.sha256(b"bad").hexdigest()))
     with pytest.raises(ValueError, match="invalid vector"):

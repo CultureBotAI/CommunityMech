@@ -605,25 +605,9 @@ Interactive Community Browser ({num_communities} communities)</a></li>
         yaml_files: list[Path],
         output_dir: Path,
     ) -> None:
-        """Render text_map.html, sequence_map.html, and community_umap.html."""
+        """Render text and sequence pages. The paired taxonomic maps have their own gate."""
         repo_root = Path(__file__).resolve().parents[2]
         valid_stems = {p.stem for p in yaml_files}
-
-        umap_path = output_dir.parent / "community_umap.html"
-        if umap_path.exists():
-            existing_umap = umap_path.read_text(encoding="utf-8")
-            m = re.search(r"const communityData = (\[.*?\]);", existing_umap, re.DOTALL)
-            if m:
-                umap_rows = [row for row in json.loads(m.group(1)) if row.get("id") in valid_stems]
-                umap_template = self.env.get_template("community_umap.html")
-                umap_html = umap_template.render(
-                    num_communities=len(umap_rows),
-                    community_data_json=json.dumps(umap_rows, indent=2, ensure_ascii=False).replace(
-                        "</", "<\\/"
-                    ),
-                )
-                umap_path.write_text(_strip_trailing_whitespace(umap_html) + "\n", encoding="utf-8")
-                print(f"  ✓ Generated taxonomic UMAP at {umap_path}")
 
         corpus_json_path = repo_root / "data" / "embeddings" / "corpus_map.json"
         if corpus_json_path.exists():

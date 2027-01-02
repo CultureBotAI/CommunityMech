@@ -38,25 +38,36 @@ def check_source(path, spec, sha):
         raise ValueError(f"Wrong source bytes for {path.name}")
 
 
+def check_projection(spec, *, protein):
+    """Check tracked artifacts even in CI, where private inputs are unavailable."""
+    projection = REPO_ROOT / "data/embeddings" / spec["projection"]
+    raw = projection.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != spec["projection_sha256"]:
+        raise ValueError(f"Unreviewed projection {projection.name}")
+    payload = json.loads(raw)
+    points = payload["records" if protein else "points"]
+    if (
+        payload["model"] != spec["model"]
+        or payload["count"] != len(points)
+        or len(points) != spec["rows"]
+        or payload["dim"] != spec["dimensions"]
+    ):
+        raise ValueError(f"Projection metadata mismatch for {projection.name}")
+    return points
+
+
 def check_npz(path, spec, *, protein):
     """Bind row order and nearest-neighbor similarities to the retained projection."""
-    projection = REPO_ROOT / "data/embeddings" / spec["projection"]
-    if digest(projection) != spec["projection_sha256"]:
-        raise ValueError(f"Unreviewed projection {projection.name}")
-    payload = json.loads(projection.read_text(encoding="utf-8"))
-    points = payload["records" if protein else "points"]
+    points = check_projection(spec, protein=protein)
     key = "accession" if protein else "id"
     names = [point[key] for point in points]
     source = path.read_bytes()
     check_source(path, spec, hashlib.sha256(source).hexdigest())
     with np.load(io.BytesIO(source), allow_pickle=False) as bundle:
         matrix = bundle["embeddings"]
-        if not (bundle["model"].item() == spec["model"] == payload["model"]):
+        if bundle["model"].item() != spec["model"]:
             raise ValueError("Model mismatch")
-        if matrix.shape != (spec["rows"], spec["dimensions"]) or matrix.shape != (
-            payload["count"],
-            payload["dim"],
-        ):
+        if matrix.shape != (spec["rows"], spec["dimensions"]):
             raise ValueError("Embedding shape mismatch")
         if (
             names != bundle["accessions" if protein else "ids"].tolist()
@@ -129,7 +140,9 @@ def load_taxonomy(directory):
     records = {}
     for path in sorted(directory.glob("*.yaml")):
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        ids = [row.get("taxon_term", {}).get("term", {}).get("id") for row in data["taxonomy"]]
+        ids = [
+            row.get("taxon_term", {}).get("term", {}).get("id") for row in data.get("taxonomy", [])
+        ]
         records[path.stem] = [key for key in ids if key and key.startswith("NCBITaxon:")]
     if not records:
         raise ValueError("No communities")
@@ -170,6 +183,33 @@ def reference_matrix(directory, records, vectors):
     if not matrix:
         raise ValueError("No eligible communities")
     return matrix, metadata, coverage
+
+
+def check_receipt(receipt, specs):
+    """Verify a public snapshot without imposing today's KB size on earlier releases."""
+    spec = specs["taxonomic"]
+    coverage = receipt["communities"]
+    if (
+        not coverage
+        or receipt["source_sha256"] != spec["sha256"]
+        or receipt["model"] != spec["model"]
+        or receipt["dimensions"] != spec["dimensions"]
+        or receipt["min_coverage"] != MIN_COVERAGE
+        or receipt["community_count"] != len(coverage)
+        or receipt["selected_count"] != sum(row["selected"] for row in coverage.values())
+        or set(receipt["pages"]) != set(MAPS.values())
+    ):
+        raise ValueError("Taxonomic receipt mismatch")
+    for key, row in coverage.items():
+        declared, matched = row["declared"], row["matched"]
+        eligible = bool(matched) and len(matched) >= len(declared) * MIN_COVERAGE
+        if (
+            sorted(set(declared)) != declared
+            or sorted(set(matched)) != matched
+            or not set(matched) <= set(declared)
+            or row["selected"] is not eligible
+        ):
+            raise ValueError(f"Invalid coverage entry {key}")
 
 
 def check_page(page, coverage, docs):
