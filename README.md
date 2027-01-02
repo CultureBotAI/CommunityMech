@@ -63,6 +63,13 @@ just install
 just test
 ```
 
+The provenance tests in `tests/test_record_review_contract.py` need an
+unfiltered checkout with full history and tags, including the historical
+blobs referenced by saved reviews. A `--filter=blob:none` checkout can have
+the commit but lack a file. The verifier sets `GIT_NO_LAZY_FETCH=1`, so
+`git cat-file blob` will fail in that case. Fetch the missing objects before
+testing or run the tests in an unfiltered checkout.
+
 `just install` installs the `dev` extra from `pyproject.toml`. CI uses the frozen
 `uv.lock`; commit `pyproject.toml` and `uv.lock` together when dependencies
 change.

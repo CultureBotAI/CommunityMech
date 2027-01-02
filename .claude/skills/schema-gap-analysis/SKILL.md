@@ -103,14 +103,21 @@ ERRORS=$(grep -c "^\[ERROR\]" /tmp/cme_revalidate.out || true)
 echo "total errors after fixes: $ERRORS"   # target: 0
 ```
 
-## CommunityMech-specific state (as of 2026-05-17 pass)
+## Count the current records
 
-| Surface | Records | Errors |
-|---|---:|---:|
-| `kb/communities/*.yaml` | 261 | 0 (clean) |
-| `data/isolates/**/*.yaml` | 5 | 4 (`'id' is a required property`) |
+Run this at the repository root for the same two surfaces as steps 1 and 2.
 
-The community knowledge base passes cleanly under `linkml-validate -C MicrobialCommunity`. The isolate tree shares the same class but 4 of 5 files are missing the required `id` slot — likely an instance-axis gap (just add the missing `id:` to each isolate YAML and re-run step 2). If you add new classes/slots to `src/communitymech/schema/communitymech.yaml`, re-run this skill before committing.
+```bash
+for root in kb/communities data/isolates; do
+  printf '%s ' "$root"
+  find "$root" -type f -name '*.yaml' -print | wc -l
+done
+```
+
+Both surfaces use `MicrobialCommunity`. Run steps 1–3 for current validation
+errors on each. Check missing required fields against the individual records
+and investigate unexpected fields or pattern failures against the schema.
+Repeat after changing classes or slots.
 
 ## Pointers
 
