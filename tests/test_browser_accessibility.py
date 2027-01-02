@@ -79,3 +79,19 @@ def test_browser_javascript_parses(tmp_path):
         source.write_text(script)
         checked = subprocess.run([node, "--check", str(source)], capture_output=True, text=True)
         assert checked.returncode == 0, checked.stderr
+
+
+def test_schema_and_example_tables_have_named_keyboard_scroll_regions():
+    import re
+
+    for name in ("schema.html", "examples/growth_media_example.html"):
+        html = (ROOT / "docs" / name).read_text()
+        dom = Elements(html)
+        tables = [i for i, (tag, _) in enumerate(dom.items) if tag == "table"]
+        assert len(tables) == 3, name
+        for i in tables:
+            tag, attrs = dom.items[i - 1]
+            assert tag == "div" and attrs.get("class") == "table-scroll", name
+            assert attrs.get("tabindex") == "0" and attrs.get("role") == "region"
+            assert attrs.get("aria-label") or dom.find(id=attrs["aria-labelledby"])
+        assert re.search(r"\.table-scroll\s*\{[^}]*overflow-x:\s*auto", html)

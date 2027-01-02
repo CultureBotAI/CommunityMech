@@ -497,6 +497,12 @@ class CommunityRenderer:
             color: var(--accent); text-decoration: none;
             margin-right: 1rem; font-weight: 600;
         }}
+        .table-scroll {{ overflow-x: auto; }}
+        .table-scroll:focus-visible {{ outline: 2px solid currentColor; outline-offset: 2px; }}
+        @media (max-width: 600px) {{
+            .container, header, section {{ padding: 1rem; }}
+            h1 {{ font-size: 1.6rem; }}
+        }}
         table {{
             width: 100%; border-collapse: collapse;
             margin-top: 0.75rem; font-size: 0.9rem;
@@ -542,6 +548,7 @@ class CommunityRenderer:
         <main>
             <section>
                 <h2>Classes ({len(classes)})</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Classes">
                 <table>
                     <caption>LinkML classes defined in the CommunityMech schema</caption>
                     <thead>
@@ -555,9 +562,12 @@ class CommunityRenderer:
                         {"".join(class_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
             <section>
                 <h2>Slots &amp; Class Attributes ({len(slot_rows)})</h2>
+                <div class="table-scroll" tabindex="0" role="region"
+                     aria-label="Slots and class attributes">
                 <table>
                     <caption>LinkML slots and class attributes in CommunityMech</caption>
                     <thead>
@@ -571,9 +581,11 @@ class CommunityRenderer:
                         {"".join(slot_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
             <section>
                 <h2>Enumerations ({len(enums)})</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Enumerations">
                 <table>
                     <caption>Controlled vocabulary enumerations in CommunityMech</caption>
                     <thead>
@@ -587,6 +599,7 @@ class CommunityRenderer:
                         {"".join(enum_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
         </main>
         <footer>
