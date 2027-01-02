@@ -41,6 +41,16 @@ env:
 
 jobs:
   validate-strict:
+    name: Suite part ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    outputs:
+      part1: ${{ steps.suite.outputs.part1 }}
+      part2: ${{ steps.suite.outputs.part2 }}
+      part3: ${{ steps.suite.outputs.part3 }}
+      part4: ${{ steps.suite.outputs.part4 }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -110,23 +120,29 @@ jobs:
             oaklib-${{ runner.os }}-v1-
 
       - name: Run validate-strict (closed-schema LinkML validation)
+        if: matrix.part == 1
         run: just validate-strict
 
       - name: Run audit-writers
+        if: matrix.part == 1
         run: just audit-writers --out reports/pipeline_writers_audit.tsv
 
       - name: Validate structured record reviews
+        if: matrix.part == 1
         run: just test-record-reviews
 
       - name: Run tests
+        id: suite
         env:
           COMMUNITYMECH_ONTOLOGY_DOWNLOADS: "1"
         # Show the active test and dump its stack after five minutes (#1073).
         timeout-minutes: 60
-        run: uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300
+        run: |
+          uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300 --ci-part ${{ matrix.part }}
+          echo "part${{ matrix.part }}=${{ matrix.part }}" >> "$GITHUB_OUTPUT"
 
       - name: Upload reports
-        if: always()
+        if: always() && matrix.part == 1
         uses: actions/upload-artifact@v4
         with:
           name: validate-strict-reports-${{ github.run_id }}
@@ -134,3 +150,17 @@ jobs:
             reports/instance_validation_failures.tsv
             reports/pipeline_writers_audit.tsv
           if-no-files-found: warn
+
+  suite-result:
+    name: validate-strict
+    needs: validate-strict
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all four suite parts
+        env:
+          RESULT: ${{ needs.validate-strict.result }}
+          PARTS: ${{ needs.validate-strict.outputs.part1 }}:${{ needs.validate-strict.outputs.part2 }}:${{ needs.validate-strict.outputs.part3 }}:${{ needs.validate-strict.outputs.part4 }}
+        run: |
+          echo "Suite result $RESULT, completed parts $PARTS"
+          test "$RESULT" = success && test "$PARTS" = 1:2:3:4

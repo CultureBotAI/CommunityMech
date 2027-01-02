@@ -16,7 +16,7 @@ REQUIRED_JOBS = {
     "lint.yaml": {"lint": "lint"},
     "network-quality.yml": {"audit-network": "Audit Network Integrity"},
     "validate-strict.yaml": {
-        "validate-strict": "validate-strict",
+        "suite-result": "validate-strict",
     },
     "vendored-sync.yaml": {"vendored-sync": "vendored-sync"},
 }
@@ -34,6 +34,10 @@ def _assert_required_workflow(document, expected_jobs):
     for job_id, check_name in expected_jobs.items():
         job = document["jobs"][job_id]
         assert job.get("name", job_id) == check_name, "required check renamed"
+        if job_id == "suite-result":
+            assert job["if"] == "always()", "suite result must run even if a part failed"
+            assert not job.get("continue-on-error"), "missing suite parts must block the check"
+            job = document["jobs"][job["needs"]]
         assert "if" not in job, "required job cannot skip the candidate"
         assert not job.get("continue-on-error"), "required job must fail on errors"
         for step in job.get("steps", []):

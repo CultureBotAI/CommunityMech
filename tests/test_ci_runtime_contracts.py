@@ -98,7 +98,7 @@ def test_provider_profile_alone_triggers_its_test_workflow():
 
 def test_ci_runs_the_full_suite_once_on_the_fleet_python():
     document = yaml.safe_load((WORKFLOWS / "validate-strict.yaml").read_text())
-    assert set(document["jobs"]) == {"validate-strict"}
+    assert set(document["jobs"]) == {"validate-strict", "suite-result"}
     job = document["jobs"]["validate-strict"]
     setup = next(
         step
@@ -109,7 +109,39 @@ def test_ci_runs_the_full_suite_once_on_the_fleet_python():
     assert document["env"]["UV_PYTHON"] == "3.13"
     suites = [step for step in job["steps"] if step.get("name") == "Run tests"]
     assert len(suites) == 1
-    assert suites[0]["run"] == "uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300"
+    assert job["strategy"] == {"fail-fast": False, "matrix": {"part": [1, 2, 3, 4]}}
+    assert job["name"] == "Suite part ${{ matrix.part }}"
+    assert suites[0]["id"] == "suite"
+    assert suites[0]["env"]["COMMUNITYMECH_ONTOLOGY_DOWNLOADS"] == "1"
+    assert suites[0]["run"].splitlines() == [
+        "uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300 --ci-part ${{ matrix.part }}",
+        'echo "part${{ matrix.part }}=${{ matrix.part }}" >> "$GITHUB_OUTPUT"',
+    ]
+    for part in range(1, 5):
+        assert job["outputs"][f"part{part}"] == "${{ steps.suite.outputs.part" + str(part) + " }}"
+    gate = document["jobs"]["suite-result"]
+    assert gate["needs"] == "validate-strict"
+    (check,) = gate["steps"]
+    assert check["env"]["RESULT"] == "${{ needs.validate-strict.result }}"
+    assert check["env"]["PARTS"].split(":") == [
+        "${{ needs.validate-strict.outputs.part" + str(part) + " }}" for part in range(1, 5)
+    ]
+    for result, parts in [
+        ("success", "1:2:3:4"),
+        ("success", ":2:3:4"),
+        ("success", "1::3:4"),
+        ("success", "1:2::4"),
+        ("success", "1:2:3:"),
+        ("failure", "1:2:3:4"),
+        ("cancelled", "1:2:3:4"),
+        ("skipped", "1:2:3:4"),
+    ]:
+        actual = subprocess.run(
+            ["bash", "-eu", "-c", check["run"]],
+            env={"RESULT": result, "PARTS": parts},
+            capture_output=True,
+        )
+        assert (actual.returncode == 0) == (result == "success" and parts == "1:2:3:4")
     assert 0 < suites[0]["timeout-minutes"] < job["timeout-minutes"] <= 90
     assert any(step.get("uses") == "extractions/setup-just@v3" for step in job["steps"])
 
