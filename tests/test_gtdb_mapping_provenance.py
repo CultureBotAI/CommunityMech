@@ -146,3 +146,49 @@ def test_the_schema_documents_the_format_it_gets(ground, crosswalk):
     assert not any(
         "release latest" in e for e in examples
     ), f"the schema still holds up the old string as its example (#624): {examples}"
+
+
+def test_nested_kg_hub_checkout_is_a_fallback(ground, tmp_path, monkeypatch):
+    monkeypatch.delenv("KG_MICROBE_DIR", raising=False)
+    monkeypatch.setattr(ground, "REPO_ROOT", tmp_path / "Mechs" / "CommunityMech")
+    nested = tmp_path / "KG-Hub" / "KG-Microbe" / "kg-microbe"
+    (nested / ground.MAPPING_REL).parent.mkdir(parents=True)
+    (nested / ground.MAPPING_REL).touch()
+    assert ground.resolve_kg_microbe_dir(None) == nested
+
+
+def test_bare_ids_match_community_counts_without_pooling_strains(ground, tmp_path, capsys):
+    mapping = tmp_path / ground.MAPPING_REL
+    mapping.parent.mkdir(parents=True)
+    with gzip.open(mapping, "wt") as stream:
+        stream.write("header\n")
+        for taxid, count, fraction, strain, target in [
+            ("101", 38, 0.92, "", "Example species"),
+            ("102", 2, 1.0, "A", "Example species"),
+            ("103", 7, 1.0, "B", ""),
+        ]:
+            row = [""] * 20
+            row[0], row[2], row[3] = taxid, str(count), str(fraction)
+            row[10], row[11], row[18] = "Example species", strain, target
+            stream.write("\t".join(row) + "\n")
+
+    args = ["--kg-microbe-dir", str(tmp_path), "--emit-yaml"]
+    record = tmp_path / "sample.yaml"
+    record.write_text(
+        "taxonomy:\n"
+        "- taxon_term: {term: {id: 'NCBITaxon:101', label: Example species}}\n"
+        "- taxon_term: {term: {id: 'NCBITaxon:102', label: Example species A}}\n"
+    )
+    assert ground.main([*args, "--community", str(record)]) == 0
+    control = capsys.readouterr().out
+    assert ground.main([*args, "--ncbi-id", "NCBITaxon:101", "--ncbi-id", "102"]) == 0
+    result = capsys.readouterr().out
+    for output in (control, result):
+        assert re.findall(r"total_genomes: (\d+)", output) == ["38", "2"]
+        assert re.findall(r"majority_fraction: ([\d.]+)", output) == ["0.92", "1.0"]
+        assert re.findall(r"ncbi_source_id: NCBITaxon:(\d+)", output) == ["101", "102"]
+        assert output.count(ground.describe_mapping(mapping)) == 2
+
+    # An exact row with no GTDB species must not produce a null classification.
+    assert ground.main([*args, "--ncbi-id", "103", "--ncbi-id", "999"]) == 1
+    assert "gtdb_id:" not in capsys.readouterr().out
