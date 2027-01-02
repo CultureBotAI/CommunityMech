@@ -157,6 +157,29 @@ def test_nested_kg_hub_checkout_is_a_fallback(ground, tmp_path, monkeypatch):
     assert ground.resolve_kg_microbe_dir(None) == nested
 
 
+@pytest.mark.parametrize("override", ["flag", "environment"])
+@pytest.mark.parametrize("is_directory", [False, True])
+def test_missing_configured_mapping_never_uses_another_checkout(
+    ground, tmp_path, monkeypatch, override, is_directory
+):
+    monkeypatch.setattr(ground, "REPO_ROOT", tmp_path / "CommunityMech")
+    sibling = tmp_path / "kg-microbe"
+    (sibling / ground.MAPPING_REL).parent.mkdir(parents=True)
+    (sibling / ground.MAPPING_REL).touch()
+    chosen = tmp_path / "chosen"
+    # A directory at the file path also needs the missing-file diagnostic.
+    if is_directory:
+        (chosen / ground.MAPPING_REL).mkdir(parents=True)
+    monkeypatch.setenv("KG_MICROBE_DIR", str(sibling if override == "flag" else chosen))
+    args = ["--kg-microbe-dir", str(chosen)] if override == "flag" else []
+    with pytest.raises(SystemExit) as stopped:
+        ground.main([*args, "--ncbi-id", "101"])
+    message = str(stopped.value)
+    assert "NCBI2GTDB mapping not found" in message
+    assert str(chosen / ground.MAPPING_REL) in message
+    assert str(sibling) not in message
+
+
 def test_bare_ids_match_community_counts_without_pooling_strains(ground, tmp_path, capsys):
     mapping = tmp_path / ground.MAPPING_REL
     mapping.parent.mkdir(parents=True)

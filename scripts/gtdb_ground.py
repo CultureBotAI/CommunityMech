@@ -37,8 +37,8 @@ supplies a placeholder epithet (Dyadobacter sp. -> Dyadobacter sp017744695).
 schema, and #480 for narrowing it.
 
 Data source (local kg-microbe checkout): ``<kg-microbe>/data/raw/NCBI2GTDB.tsv.gz``.
-Resolution order for <kg-microbe>: --kg-microbe-dir, $KG_MICROBE_DIR, then
-kg-microbe under the nearest three ancestors, then their KG-Hub/KG-Microbe layouts.
+Use --kg-microbe-dir or $KG_MICROBE_DIR to select a checkout. Without either,
+look for kg-microbe under the nearest three ancestors, then their KG-Hub/KG-Microbe layouts.
 
 GTDB CURIE scheme (kg-microbe / Bioregistry): rank prefix + name with spaces as
 underscores, e.g. "s__Bacillus velezensis" -> "GTDB:s__Bacillus_velezensis";
@@ -189,17 +189,18 @@ def describe_mapping(mapping_path: Path) -> str:
 
 
 def resolve_kg_microbe_dir(explicit: str | None) -> Path:
-    candidates = []
-    if explicit:
-        candidates.append(Path(explicit))
-    if os.environ.get("KG_MICROBE_DIR"):
-        candidates.append(Path(os.environ["KG_MICROBE_DIR"]))
-    ancestors = REPO_ROOT.parents[:3]
-    candidates.extend(up / "kg-microbe" for up in ancestors)
-    candidates.extend(up / "KG-Hub/KG-Microbe/kg-microbe" for up in ancestors)
-    for c in candidates:
-        if (c / MAPPING_REL).exists():
-            return c
+    configured = explicit or os.environ.get("KG_MICROBE_DIR")
+    if configured:
+        candidates = [Path(configured).expanduser()]
+    else:
+        candidates = [
+            parent / relative
+            for relative in ("kg-microbe", "KG-Hub/KG-Microbe/kg-microbe")
+            for parent in REPO_ROOT.parents[:3]
+        ]
+    for checkout in candidates:
+        if (checkout / MAPPING_REL).is_file():
+            return checkout
     tried = "\n  ".join(str(c / MAPPING_REL) for c in candidates)
     sys.exit(
         f"[gtdb] NCBI2GTDB mapping not found. Tried:\n  {tried}\n"
