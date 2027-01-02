@@ -94,3 +94,19 @@ def test_documented_sections_match_detail_cards_and_counts(tmp_path, monkeypatch
         "content_vector" not in row
         for row in json.loads((tmp_path / "docs/communities.json").read_text())
     )
+
+
+def test_browser_counts_taxonomic_map_coverage(tmp_path, monkeypatch):
+    renderer = CommunityRenderer()
+    monkeypatch.setattr(renderer, "_generate_schema_and_404", lambda *_: None)
+    paths = [tmp_path / f"{name}.yaml" for name in ("one", "two")]
+    for path in paths:
+        path.write_text(yaml.safe_dump({"name": path.stem, "id": path.stem}))
+    page = tmp_path / "community_umap.html"
+    for count in (1, 2):
+        points = [{"id": path.stem} for path in paths[:count]] + [{"id": "retired"}]
+        page.write_text(f"const communityData = {json.dumps(points)};")
+        renderer._generate_index(paths, tmp_path / "communities")
+        browser = (tmp_path / "browser.html").read_text()
+        assert f"The taxonomic map covers {count} of 2 communities" in browser
+        assert "retired" not in page.read_text()

@@ -237,8 +237,10 @@ class CommunityRenderer:
         )
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
+        taxonomic_count = self._generate_embedding_maps(yaml_files, output_dir)
         browser_template = self.env.get_template("index.html")
         browser_html = browser_template.render(
+            taxonomic_count=taxonomic_count,
             communities=communities,
             content_counts=FACETS.counts(row["content_vector"] for row in communities),
         )
@@ -272,7 +274,6 @@ class CommunityRenderer:
             output_dir.parent,
         )
         self._generate_schema_and_404(len(communities), output_dir.parent)
-        self._generate_embedding_maps(yaml_files, output_dir)
 
     def _generate_downloads(
         self,
@@ -604,20 +605,22 @@ Interactive Community Browser ({num_communities} communities)</a></li>
         self,
         yaml_files: list[Path],
         output_dir: Path,
-    ) -> None:
-        """Render text_map.html, sequence_map.html, and community_umap.html."""
+    ) -> int | None:
+        """Render the maps and return the taxonomic coverage when the map is available."""
         repo_root = Path(__file__).resolve().parents[2]
         valid_stems = {p.stem for p in yaml_files}
 
+        taxonomic_count = None
         umap_path = output_dir.parent / "community_umap.html"
         if umap_path.exists():
             existing_umap = umap_path.read_text(encoding="utf-8")
             m = re.search(r"const communityData = (\[.*?\]);", existing_umap, re.DOTALL)
             if m:
                 umap_rows = [row for row in json.loads(m.group(1)) if row.get("id") in valid_stems]
+                taxonomic_count = len(umap_rows)
                 umap_template = self.env.get_template("community_umap.html")
                 umap_html = umap_template.render(
-                    num_communities=len(umap_rows),
+                    num_communities=taxonomic_count,
                     community_data_json=json.dumps(umap_rows, indent=2, ensure_ascii=False).replace(
                         "</", "<\\/"
                     ),
@@ -680,6 +683,7 @@ Interactive Community Browser ({num_communities} communities)</a></li>
             seq_map_path = output_dir.parent / "sequence_map.html"
             seq_map_path.write_text(_strip_trailing_whitespace(seq_map_html), encoding="utf-8")
             print(f"  ✓ Generated sequence embedding map at {seq_map_path}")
+        return taxonomic_count
 
 
 def main():
