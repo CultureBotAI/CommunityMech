@@ -33,6 +33,7 @@ have no ``(3+)`` term in ChEBI and are grounded to the atom (CHEBI:33377 / :3337
 / :33380).
 """
 
+import os
 from pathlib import Path
 
 import pytest
@@ -90,7 +91,7 @@ EXPECTED = {
 # must literally contain the value name (a stronger check than mere resolution).
 ELEMENT_ENUMS = frozenset({"MetalElementEnum", "RareEarthElementEnum"})
 
-# ontology prefix -> local OAK sqlite filename under ~/.data/oaklib/
+# Ontology prefix to local OAK SQLite filename.
 _OAK_DB = {"CHEBI": "chebi.db", "OBI": "obi.db"}
 
 
@@ -116,6 +117,7 @@ def test_all_meanings_match_expected():
     grounding fails here until EXPECTED is updated and re-verified.
     """
     assert _discover_meanings() == EXPECTED
+    assert {m.split(":")[0] for pvs in EXPECTED.values() for m in pvs.values()} <= _OAK_DB.keys()
 
 
 def test_no_shared_meaning_within_enum():
@@ -130,7 +132,8 @@ def test_no_shared_meaning_within_enum():
     assert not problems, "Duplicate enum groundings:\n" + "\n".join(problems)
 
 
-def test_meanings_resolve_canonically():
+@pytest.mark.parametrize("prefix", _OAK_DB)
+def test_meanings_resolve_canonically(prefix):
     """Each meaning resolves to a non-obsolete term whose label fits the value.
 
     Runs per ontology prefix only when that prefix's OAK sqlite is already cached
@@ -140,21 +143,17 @@ def test_meanings_resolve_canonically():
     """
     from oaklib import get_adapter
 
-    adapters = {}
-    checked_prefixes = set()
+    root = Path(os.environ.get("PYSTOW_HOME") or Path.home() / ".data")
+    db_path = root / "oaklib" / _OAK_DB[prefix]
+    if not db_path.is_file() or not db_path.stat().st_size:
+        pytest.skip(f"{prefix} is not cached locally, skipping its canonical-label check")
+
+    adapter = get_adapter(f"sqlite:{db_path}")
     problems = []
     for enum_name, pvs in _discover_meanings().items():
         for pv, meaning in pvs.items():
-            prefix = meaning.split(":")[0]
-            db = _OAK_DB.get(prefix)
-            if db is None:
-                problems.append(f"{enum_name}.{pv}: no OAK db registered for prefix {prefix}")
+            if not meaning.startswith(f"{prefix}:"):
                 continue
-            db_path = Path.home() / ".data" / "oaklib" / db
-            if not db_path.exists():
-                continue  # ontology not cached locally; skip this prefix's checks
-            checked_prefixes.add(prefix)
-            adapter = adapters.setdefault(prefix, get_adapter(f"sqlite:{db_path}"))
             label = adapter.label(meaning)
             if label is None:
                 problems.append(f"{enum_name}.{pv} {meaning}: id absent from {prefix}")
@@ -163,6 +162,4 @@ def test_meanings_resolve_canonically():
             elif enum_name in ELEMENT_ENUMS and pv.lower() not in label.lower():
                 problems.append(f"{enum_name}.{pv} {meaning}: label '{label}' does not name '{pv}'")
 
-    if not checked_prefixes:
-        pytest.skip("no ontology sqlite cached locally; skipping canonical-label check")
     assert not problems, "Enum groundings disagree with the ontology:\n" + "\n".join(problems)
