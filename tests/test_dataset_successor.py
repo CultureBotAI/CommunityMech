@@ -1,6 +1,7 @@
 """Keep each dataset edit bound to its prior graph decision and its edit log."""
 
 import hashlib
+from pathlib import Path
 
 import yaml
 from dataset_successor import ROOT, dataset_digest, dataset_reviews
@@ -35,6 +36,24 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
             (edit,) = receipt["events"]
             assert edit["type"] == "EDIT"
             assert edit["summary"] == event["changes"]
+
+
+def test_publication_successors_separate_papers_from_data():
+    for row in dataset_reviews().values():
+        if not Path(row["review_file"]).name.startswith("20270102-publication-"):
+            continue
+        doc = yaml.safe_load((ROOT / row["path"]).read_bytes())
+        papers = [
+            item
+            for item in doc["external_resources"]
+            if item["resource_id"].startswith(("PMID:", "doi:"))
+        ]
+        assert papers
+        assert len({p["resource_id"] for p in papers}) == len(papers)
+        for paper in papers:
+            assert paper["resource_id"] in {e["reference"] for e in paper["evidence"]}
+        for data in doc.get("associated_datasets", []):
+            assert not data["accession"].startswith(("PMID:", "PMID-", "doi:"))
 
 
 def test_cembio_deposit_and_papers_are_distinct_from_model_evidence():

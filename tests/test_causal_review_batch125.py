@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 STEM = "Cable_Bacteria_Photosynthetic_Biofilm_Sediment"
@@ -81,7 +82,7 @@ def test_review_supersession_preserves_historical_gap_and_topology():
         == row["supersedes_review"]["record_sha256"]
         == parent["record_sha256"]
     )
-    assert row["record_sha256"] == hashlib.sha256(PATH.read_bytes()).hexdigest()
+    assert dataset_digest(row) == hashlib.sha256(PATH.read_bytes()).hexdigest()
     doc = record()
     edges = [
         dict(source=n["name"], **e)
@@ -94,7 +95,9 @@ def test_review_supersession_preserves_historical_gap_and_topology():
     assert not ledger["independent_approval"]
     assert len(row["history_files"]) == 1
     assert (ROOT / row["history_files"][0]).is_file()
-    assert len(doc["curation_history"]) == 2
+    assert len(doc["curation_history"]) == 3
+    assert doc["curation_history"][-2]["llm_assisted"]
+    assert doc["curation_history"][-1]["action"] == "CURATE_DATASET_LINKS"
     assert doc["curation_history"][-1]["llm_assisted"]
 
 

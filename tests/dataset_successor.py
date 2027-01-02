@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def dataset_reviews():
     reviews = {}
     folder = ROOT / "reports/causal_graph_review/decisions"
-    for path in sorted(folder.glob("20270101-dataset-links-*.yaml")):
+    ledgers = sorted(folder.glob("20270101-dataset-links-*.yaml"))
+    ledgers.extend(sorted(folder.glob("20270102-publication-*.yaml")))
+    for path in ledgers:
         ledger = yaml.safe_load(path.read_text())
         assert ledger["independent_approval"] is False
         for row in ledger["records"]:
@@ -33,6 +35,6 @@ def dataset_digest(previous):
         "record_sha256": previous["record_sha256"],
     }
     assert current["original_sha256"] == previous["record_sha256"]
-    for key in ("status", "node_decisions", "edges_after"):
+    for key in ("status", "node_decisions", "edges_after", "references"):
         assert current.get(key) == previous.get(key)
     return current["record_sha256"]
