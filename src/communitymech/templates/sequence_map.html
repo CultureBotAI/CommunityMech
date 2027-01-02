@@ -4,19 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CommunityMech — Protein Sequence Embedding Map (ESM-2)</title>
+    <script src="theme-toggle.js"></script>
     <style>
-        :root {
-            --primary: #1e40af;
-            --primary-dark: #1e3a8a;
-            --primary-light: #dbeafe;
-            --accent: #0ea5e9;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --border: #e2e8f0;
-            --text: #0f172a;
-            --text-light: #475569;
-            --text-muted: #64748b;
-        }
+{% include "map_theme.css" %}
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -25,7 +15,7 @@
             line-height: 1.5;
         }
         .site-header {
-            background: #ffffff;
+            background: var(--card);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -76,7 +66,7 @@
             transition: background 0.15s, color 0.15s;
         }
         .site-nav a:hover {
-            background: #f1f5f9;
+            background: var(--surface);
             color: var(--primary);
         }
         .site-nav a[aria-current="page"] {
@@ -179,7 +169,7 @@
             border-radius: 6px;
             font-size: 0.875rem;
             color: var(--text);
-            background: #fff;
+            background: var(--card);
         }
         .search-input:focus, .select-input:focus {
             outline: 2px solid var(--primary);
@@ -206,7 +196,7 @@
             margin-bottom: 0.65rem;
             border: 1px solid var(--border);
             border-radius: 8px;
-            background: #f8fafc;
+            background: var(--bg);
             overflow: hidden;
         }
         details.facet summary {
@@ -218,7 +208,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f1f5f9;
+            background: var(--surface);
         }
         .facet-options {
             padding: 0.45rem 0.65rem;
@@ -278,7 +268,7 @@
             align-items: center;
             gap: 0.5rem;
             flex-wrap: wrap;
-            background: #f8fafc;
+            background: var(--bg);
             font-size: 0.8rem;
             color: var(--text-light);
         }
@@ -289,20 +279,20 @@
         .toolbar-btn {
             padding: 0.3rem 0.6rem;
             border: 1px solid var(--border);
-            background: #fff;
+            background: var(--card);
             border-radius: 5px;
             font-size: 0.78rem;
             cursor: pointer;
             color: var(--text);
         }
         .toolbar-btn:hover {
-            background: #f1f5f9;
+            background: var(--surface);
         }
         .canvas-wrap {
             position: relative;
             flex: 1;
             min-height: 580px;
-            background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+            background: radial-gradient(circle at center, var(--card) 0%, var(--bg) 100%);
         }
         #map-canvas {
             width: 100%;
@@ -375,8 +365,8 @@
             font-weight: 600;
             padding: 0.15rem 0.5rem;
             border-radius: 999px;
-            background: #e2e8f0;
-            color: #1e293b;
+            background: var(--surface);
+            color: var(--text);
         }
         .badge-kb {
             background: #dcfce7;
@@ -393,7 +383,7 @@
             width: 100%;
             text-align: center;
             background: var(--primary);
-            color: #fff;
+            color: var(--card);
             text-decoration: none;
             padding: 0.45rem 0.75rem;
             border-radius: 6px;
@@ -421,7 +411,7 @@
             border-radius: 6px;
             font-size: 0.78rem;
             cursor: pointer;
-            background: #f8fafc;
+            background: var(--bg);
             text-decoration: none;
             color: var(--text);
         }
@@ -544,7 +534,7 @@
 
         const PALETTE = [
             "#2563eb", "#dc2626", "#16a34a", "#d97706", "#9333ea",
-            "#0891b2", "#db2777", "#4f46e5", "#65a30d", "#0d9488",
+            "#0891b2", "#db2777", "#6055ed", "#609909", "#0d9488",
             "#ea580c", "#64748b"
         ];
 
@@ -677,6 +667,8 @@
         }
 
         function draw() {
+            const style = getComputedStyle(canvas);
+            const outline = style.getPropertyValue("--card").trim();
             const w = canvas.clientWidth || 800;
             const h = canvas.clientHeight || 580;
             ctx.clearRect(0, 0, w, h);
@@ -695,7 +687,7 @@
             if (state.selectedAcc && RECORD_BY_ACC.has(state.selectedAcc)) {
                 const sel = RECORD_BY_ACC.get(state.selectedAcc);
                 ctx.save();
-                ctx.strokeStyle = "rgba(79, 70, 229, 0.38)";
+                ctx.strokeStyle = style.getPropertyValue("--text-muted").trim();
                 ctx.lineWidth = 1.6;
                 for (const nn of sel.neighbors || []) {
                     const target = RECORD_BY_ACC.get(nn.accession);
@@ -716,17 +708,17 @@
                     const isHovered = r.accession === state.hoveredAcc;
                     const radius = isSelected ? 10 : (isHovered ? 8.5 : (r.curated_in_taxa_kb ? 7.2 : 6.2));
                     ctx.save();
-                    ctx.globalAlpha = pass ? 0.94 : 0.14;
+                    ctx.globalAlpha = pass ? 1 : 0.14;
                     ctx.beginPath();
                     ctx.arc(r._cx, r._cy, radius, 0, Math.PI * 2);
                     ctx.fillStyle = color;
                     ctx.fill();
                     ctx.lineWidth = (isSelected || isHovered) ? 2.4 : 1.2;
-                    ctx.strokeStyle = (isSelected || isHovered) ? "#0f172a" : "#ffffff";
+                    ctx.strokeStyle = (isSelected || isHovered) ? style.color : outline;
                     ctx.stroke();
 
                     if (pass) {
-                        ctx.fillStyle = "#0f172a";
+                        ctx.fillStyle = style.color;
                         ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
                         ctx.fillText(r.gene_symbol, r._cx + radius + 4, r._cy + 4);
                     }
@@ -985,6 +977,8 @@
         });
 
         buildFacets();
+        new MutationObserver(draw).observe(document.documentElement, {attributeFilter: ["data-theme"]});
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
         updateAll();

@@ -114,6 +114,11 @@ def _resolve_element(name: str) -> tuple[str, str]:
 # ---------- evidence formatting (dismech pattern) ----------
 
 
+def _tsv_text(value: object) -> str:
+    """Keep text in one cell even for readers that split on tabs and line breaks."""
+    return str(value).replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("\t", " ")
+
+
 def _format_evidence(evidence_items: list[dict] | None) -> tuple[str, str]:
     """Returns (publications, supporting_text). Both '|'-separated."""
     if not evidence_items:
@@ -129,7 +134,7 @@ def _format_evidence(evidence_items: list[dict] | None) -> tuple[str, str]:
                 pubs.append(f"{prefix.upper()}:{rest}")
             else:
                 pubs.append(ref)
-        snippet = (ev.get("snippet") or "").replace("\t", " ").replace("\n", " ").strip()
+        snippet = _tsv_text(ev.get("snippet") or "").strip()
         if snippet:
             snippets.append(snippet)
     return "|".join(pubs), "|".join(snippets)
@@ -319,7 +324,9 @@ def export_kgx(kb_dir: Path, output_dir: Path) -> tuple[int, int]:
         w = csv.writer(f, delimiter="\t")
         w.writerow(node_cols)
         for n in sorted(nodes.values(), key=lambda x: x.id):
-            w.writerow([n.id, n.category, n.name, n.description, n.provided_by])
+            w.writerow(
+                [n.id, n.category, _tsv_text(n.name), _tsv_text(n.description), n.provided_by]
+            )
 
     # Write edges.tsv
     edge_cols = [
