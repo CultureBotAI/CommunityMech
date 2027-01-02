@@ -16,17 +16,16 @@ or a virus can carry no GTDB block at all.
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
 
 import communitymech.validators.prokaryotic_lineage as module
-from communitymech.paths import taxon_descriptor_roots
+from communitymech.paths import REPO_ROOT, taxon_descriptor_roots
 from communitymech.validators.ncbi_domain import domain_of
 from communitymech.validators.prokaryotic_lineage import check_record, lineage_domain
 
-REPO = Path(__file__).parent.parent
+REPO = REPO_ROOT
 RECORD_DIRS = tuple(str(p.relative_to(REPO)) for p in taxon_descriptor_roots())
 BACTERIAL = "d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhizobiales"
 ARCHAEAL = "d__Archaea;p__Methanobacteriota;c__Methanobacteria"

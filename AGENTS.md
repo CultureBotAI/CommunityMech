@@ -64,6 +64,9 @@ delete them.
   CI runs each test tier on that one version (`.python-version` locally; workflows
   pin 3.13); the `requires-python` floor is not a promise of a CI matrix. Add
   another CI version only for a documented dependency or consumer requirement.
+- On an empty cache, `just test` can download about 24 GB of ontology files
+  under `~/.data/oaklib`, including a 14 GB NCBITaxon database. Check free space
+  first or point `PYSTOW_HOME` at a volume with room for the cache and extraction.
 - Use `uv` (do not add `requirements.txt`) and `just`; install development
   dependencies with `just install`. Black and Ruff, line length 100; mypy over `src/`.
 - `just gen-qc-dashboard`, `just knowledge-gap-scan`, `just gen-discussions-data`,
