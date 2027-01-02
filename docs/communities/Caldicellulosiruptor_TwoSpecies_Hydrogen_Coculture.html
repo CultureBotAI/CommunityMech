@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=thermophilic%20anaerobic%20continuous-flow%20laboratory%20bioreactor"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=thermophilic%20anaerobic%20continuous-flow%20laboratory%20bioreactor"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -493,8 +508,7 @@
                                 NCBITaxon:351627
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_351627.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Caldicellulosiruptor%20saccharolyticus%20DSM%208903" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A351627" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -541,8 +555,7 @@
                                 NCBITaxon:632335
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_632335.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Caldicellulosiruptor%20kristjanssonii%20DSM%2012137" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A632335" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -633,18 +646,18 @@
                     glucose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17234"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17234</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     xylose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18222"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18222</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=xylose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=xylose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=xylose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=xylose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -657,8 +670,8 @@
                         interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -724,8 +737,8 @@
                         interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -801,34 +814,34 @@
                     hydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     acetate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30089"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30089</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     glucose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17234"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17234</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     xylose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18222"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18222</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=xylose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=xylose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=xylose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=xylose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -841,8 +854,8 @@
                         fermentation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006113"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006113</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=fermentation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=fermentation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1200,8 +1213,8 @@
                         <tr>
                             <td>
                                 <strong>glucose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glucose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glucose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1218,8 +1231,8 @@
                         <tr>
                             <td>
                                 <strong>xylose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=xylose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=xylose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1288,29 +1301,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=thermophilic%20anaerobic%20continuous-flow%20laboratory%20bioreactor"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=thermophilic%20anaerobic%20continuous-flow%20laboratory%20bioreactor"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: thermophilic anaerobic continuous-flow laboratory bioreactor ↗
+                    Search HabitatMech (thermophilic anaerobic continuous-flow laboratory bioreactor) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_351627.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A351627"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Caldicellulosiruptor saccharolyticus DSM 8903 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Caldicellulosiruptor%20saccharolyticus%20DSM%208903"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Caldicellulosiruptor saccharolyticus DSM 8903 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_632335.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A632335"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Caldicellulosiruptor kristjanssonii DSM 12137 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Caldicellulosiruptor%20kristjanssonii%20DSM%2012137"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Caldicellulosiruptor kristjanssonii DSM 12137 ↗
                 </a>
 
 
@@ -1782,6 +1787,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

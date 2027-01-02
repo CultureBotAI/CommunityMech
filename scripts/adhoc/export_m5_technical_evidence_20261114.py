@@ -3,7 +3,7 @@
 Inputs: retained native logs, exact exit files, and JSON checkpoints in .temp/.
 Outputs: immutable public log/exit/receipt files under reports/.../technical-evidence/.
 Preserves original hashes; removes home paths, addresses and credential-shaped
-values from public derivatives. Raw evidence remains untouched in both clones.
+values from public derivatives. This export does not verify replication.
 """
 
 from __future__ import annotations
@@ -18,6 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".temp/m5-completion-20261114"
 OUT = ROOT / "reports/m5-completion-20261114/technical-evidence"
+LOCATION_NOTE = "The exporter verifies each raw log in the exporting checkout only."
+LEGACY_NOTE = (
+    "Only path/privacy/credential-shaped text is replaced; "
+    "raw logs remain in .temp in both checkouts."
+)
 PATTERNS = {
     "email_address": r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+",
     "github_token": r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b",
@@ -99,12 +104,19 @@ def main():
             "original_log_bytes": len(raw),
             "public_log_bytes": len(public_log),
             "redactions": {key: value for key, value in sorted(counts.items()) if value},
-            "note": "Only path/privacy/credential-shaped text is replaced; raw logs remain in .temp in both checkouts.",
+            "note": "Only path/privacy/credential-shaped text is replaced. " + LOCATION_NOTE,
         }
+        receipt_path = OUT / f"{name}.receipt.json"
+        # Replay the original wording only for an already published receipt.
+        # immutable() still verifies every byte, including the hashes and exit.
+        if receipt_path.exists():
+            previous = json.loads(receipt_path.read_bytes())
+            if previous["public_evidence"]["note"] == LEGACY_NOTE:
+                public_result["public_evidence"]["note"] = LEGACY_NOTE
         immutable(OUT / f"{name}.log.txt", public_log)
         immutable(OUT / f"{name}.exit.txt", raw_exit)
         immutable(
-            OUT / f"{name}.receipt.json",
+            receipt_path,
             (json.dumps(public_result, indent=2) + "\n").encode("utf-8"),
         )
     controls = {
@@ -145,7 +157,9 @@ def main():
         "",
         "Each receipt preserves the original native-log SHA-256 and the published derivative SHA-256.",
         "Absolute home paths, email addresses and credential-shaped values are replaced where present.",
-        "Raw logs remain in both review checkouts. Failed/interrupted attempts are retained.",
+        LOCATION_NOTE,
+        "For later replication checks, see the [dated correction](../persistence-20261114/README.md#dated-correction-for-issue-2789).",
+        "Failed/interrupted attempts are retained.",
         "Separate diagnostics do not change an aggregate failure or its NOT RUN stages.",
         "",
         "| Run | Status | Exit | Log | Receipt |",

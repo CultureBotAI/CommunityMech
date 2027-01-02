@@ -37,8 +37,8 @@ files in the same dir: `GTDB2NCBI.tsv.gz`, `gtdb/bac120_taxonomy.tsv`,
 
 `<kg-microbe>` is resolved as: `--kg-microbe-dir`, else `$KG_MICROBE_DIR`, else
 `../../kg-microbe` (walking up from the repo to tolerate the nested
-`CommunityMech/CommunityMech` layout). Default local checkout:
-`/Users/marcin/Documents/VIMSS/ontology/KG-Hub/KG-Microbe/kg-microbe`.
+`CommunityMech/CommunityMech` layout). Set `KG_MICROBE_DIR` if your checkout is
+elsewhere.
 
 ## GTDB CURIE scheme
 
@@ -128,64 +128,37 @@ Grounding happens at the **rank of the input**:
 ## Grounding status (#294)
 
 Every `taxonomy[].taxon_term` carries `gtdb_grounding_status`, written by
-`gtdb_ground.py --community <file> --apply-status`. Absence of a
-`gtdb_classification` cannot say *why* it is absent, and the reasons are not
-comparable: a missing block implies 301 open items, none of which is now
-unambiguously outstanding work — #401 closed the last nine, grounding five and
-withholding four with a reason apiece (#276).
+`gtdb_ground.py --community <file> --apply-status`. A missing classification
+alone does not tell you whether there is work to do.
 
-| status | count | meaning |
-|---|---|---|
-| `GROUNDED` | 801 | a `gtdb_classification` is present |
-| `UNRESOLVED` | 168 | the tool produced no grounding; **why is not established** |
-| `AMBIGUOUS` | 95 | GTDB splits the NCBI taxon with no majority; `gtdb_candidates` carries every contender, as ranked `GTDB:` CURIEs (#415) |
-| `NOT_ATTEMPTED` | 0 | the tool *would* ground it and the KB does not — unambiguously outstanding work |
-| `WITHHELD` | 6 | the tool can ground it and a curator decided it must not (#292) |
-| `NO_GTDB_EQUIVALENT` | 110 | **curator-assigned only** — the tool cannot establish it (#393) |
+| Status | Meaning |
+|---|---|
+| `GROUNDED` | A `gtdb_classification` is present. |
+| `UNRESOLVED` | The tool produced no grounding. The reason is unknown. |
+| `AMBIGUOUS` | No GTDB taxon has a majority. See the ranked CURIEs in `gtdb_candidates` (#415). |
+| `NOT_ATTEMPTED` | The tool can ground this taxon and the KB lacks the grounding. |
+| `WITHHELD` | A curator decided to withhold a grounding the tool can make (#292). |
+| `NO_GTDB_EQUIVALENT` | Only a curator can establish this (#393). |
 
-`UNRESOLVED` deliberately does not claim finality. Some of it is final (viruses,
-eukaryotes — GTDB is bacteria/archaea only) and some is this tool's limits, e.g.
-the named-species filter having removed its rows. Reading it as "no GTDB equivalent" is the substitution #294 exists
-to stop; what remains unseparated is #393.
+For current counts by status and rank, run this from the checkout root (#459).
 
-Rank support runs **domain through genus**. Domain was added in #393, which
-moved 72 entries out of `UNRESOLVED`: *Bacteria* and *Archaea* had recorded "no
-grounding produced" for the two roots of GTDB. Domain is tried last so a
-shallower rank can never pre-empt a deeper one — defensive rather than load
-bearing, since no name occupies two rank columns in this crosswalk today.
-
-Those 72 are **10% of all grounded blocks and carry no information beyond the
-NCBITaxon id** — *Bacteria* → `d__Bacteria` is a tautology.
-
-**Filter them out before quoting a coverage figure.** The rank is the letter
-before `__` in `gtdb_id`, so this is a query rather than a substring search of
-prose:
-
-```python
-informative = [b for b in blocks if not b["gtdb_id"].startswith("GTDB:d__")]
+```bash
+PYTHONPATH=src uv run python scripts/gtdb_coverage.py
 ```
 
-By rank, the 801 grounded blocks are 360 `s__`, 276 `g__`, 75 `d__`, 52 `p__`,
-13 `c__`, 15 `o__`, 10 `f__` (#403). Against the 1180 `taxon_term`s in
-`kb/communities` and `data/isolates`, that is 67.9% grounded, or **61.5% once
-`d__` is excluded — a 6.4 pp difference.**
+The denominator is every `taxonomy[].taxon_term` occurrence across
+`kb/communities` and `data/isolates`. The command reads the rank from the
+`gtdb_id` prefix (#403). State which coverage figure you quote.
 
-`d__` is not the whole tautological population, though. A higher-rank grounding
-whose GTDB name equals the NCBI name at the same rank says exactly as little:
-*Actinomycetota* → `p__Actinomycetota`. There are **68** of those (45 `p__`,
-8 `c__`, 7 `o__`, 8 `f__`), and they are `is_reclassified: false` by
-construction, so the stricter filter is:
+- **Grounded** counts all stored classification blocks.
+- **Excluding domain** drops `d__` blocks. For example, *Bacteria* →
+  `d__Bacteria` adds no information beyond the NCBITaxon ID.
+- **Species, genus or renamed higher rank** also drops higher ranks with an
+  unchanged name, such as *Actinomycetota* → `p__Actinomycetota`. It keeps
+  higher ranks flagged `is_reclassified` because their names differ.
 
-```python
-informative = [
-    b for b in blocks
-    if b["gtdb_id"].startswith(("GTDB:s__", "GTDB:g__")) or b.get("is_reclassified")
-]
-```
-
-which puts coverage at **55.8%, 12.1 pp below the headline figure.** Which of the
-two filters is right depends on the question — a `p__` grounding that *renames*
-is informative — but quoting 69.6% is wrong under either.
+`UNRESOLVED` can reflect a limitation of the tool, such as the named-species
+filter removing a taxon's rows. Do not infer `NO_GTDB_EQUIVALENT` from it.
 
 `GROUNDED` is redundant with the block's presence on purpose: a consumer should
 read a state, not infer one from whether a field exists. The two must agree, and
@@ -204,19 +177,14 @@ taxonomy entries and their id anchors do not line up.
 
   Below **0.55** the CLI says so outright, printing `⚠ NEAR-TIE` beside the
   fraction (#396). A strict `> 0.5` threshold (#394) stopped a *tie-break* from
-  deciding a grounding; it did not make the survivors well-supported. Four blocks
-  sit at **0.50098** — 226306 against 225423, a margin of 883 genomes in 451729.
+  deciding a grounding; it did not make the survivors well-supported. For example,
+  226306 against 225423 gives **0.50098**, a margin of 883 genomes in 451729.
 
   Take the marker seriously rather than as a formality. NCBI *Nitrospiraceae*
   grounds to `f__Leptospirillaceae` at 0.534, and *Leptospirillum* is an **iron**
   oxidizer — in #416 that was about to be attached to a record's **nitrite**
   oxidizer. A near-tie is not "slightly less certain"; it is often two different
   organisms with a number in between.
-
-  The distribution is heavily bimodal, so the marker is rare: of 715 groundings,
-  **649 are ≥ 0.90** and only **5 fall below 0.55**. One of those five is
-  `g__Syntrophotalea` at exactly 0.5, which is in the KB only because a curator
-  pinned it against the vote — it carries `curated: true` and a note (#384).
 
   The marker is advisory: nothing is stored and nothing is withheld. There is no
   natural cut point, and raising the threshold would withdraw blocks on a policy
@@ -225,9 +193,8 @@ taxonomy entries and their id anchors do not line up.
 - **`total_genomes`** — how many genomes the majority was computed over, i.e.
   what the fraction is a fraction *of* (#383). Read it *before* trusting a
   fraction: `1.0` on `7/7` and `1.0` on `7000/7000` are the same number and very
-  different claims. **197 of the KB's groundings rest on fewer than 10 genomes
-  and 25 on a single genome**, almost all reading `1.0`. `majority_fraction` is
-  rounded, so this cannot be recovered from it. The CLI prints it inline and
+  different claims. The rounded `majority_fraction` cannot tell you how many
+  genomes were counted. The CLI prints the total inline and
   marks a total under 10 `⚠ THIN`.
 
   For genus-and-higher it counts only what was *counted* — rows dropped by the

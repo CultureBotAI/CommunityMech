@@ -421,6 +421,28 @@ cultivation_setup:
     snippet: Cultures were grown in 160 ml anaerobic bottles with 20 ml modified VM medium plus 10 g/L cellulose
     explanation: Supports the batch serum-bottle configuration and 20 mL
       culture volume.
+associated_datasets:
+- accession: PXD056517
+  title: Anaerobic synthetic microbial communities
+  dataset_type: METAPROTEOMICS
+  repository: PRIDE
+  url: https://www.ebi.ac.uk/pride/archive/projects/PXD056517
+  publication: PMID:40937471
+  description: PRIDE lists 107 unique files as of 2027-01-02, comprising 56 raw files, 50 search outputs and one
+    experimental design file. File counts do not measure biological replication. PARTIAL is the submission type.
+  platform: The paper and PRIDE protocol name an Orbitrap Eclipse Tribrid. The PRIDE instrument field says Orbitrap
+    Fusion Lumos. The discrepancy remains unresolved.
+  evidence:
+  - reference: PMID:40937471
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: partner repository with the dataset identifier PXD056517
+    explanation: The article identifies the proteomics deposit in Data availability.
+  - reference: https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD056517
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Orbitrap Fusion Lumos
+    explanation: PRIDE structured instrument field. The same entry’s protocol names the Eclipse.
 external_resources:
 - name: Primary publication - cellulose-to-methane combinatorial SynCom panel
   repository: OTHER
@@ -435,6 +457,18 @@ external_resources:
     evidence_source: IN_VITRO
     snippet: Higher-order microbial interactions revealed by comparative metabolic modeling
     explanation: Identifies the primary exact-system panel publication.
+- name: ProStoichiometric models and analysis code
+  repository: GITHUB
+  resource_id: thepanlab/ProStoichiometric
+  url: https://github.com/thepanlab/ProStoichiometric/tree/5002b2e10ae86a562fc3fc742a067c5ef020f512
+  description: The public revision contains four GSM model XML files, GSM/medium.tsv, three Python scripts and StoichiometricModel/Co-cultures.m.
+    The inventory and documentation establish availability. The model and analysis files were not executed.
+  evidence:
+  - reference: PMID:40937471
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: 'Code and data are available at: https://github.com/thepanlab/ProStoichiometric'
+    explanation: The model section names the authors’ repository. The link pins the inspected main revision.
 curation_history:
 - timestamp: '2026-09-20T14:03:43Z'
   curator: codex
@@ -470,6 +504,12 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: Bound cellulose-panel proxy scores, assembly-specific acetate transfer and proposed hydrogen syntrophy;
     reports/causal_graph_review/decisions/20261005-ten-records-batch10.yaml; https://github.com/CultureBotAI/CommunityMech/issues/1272
+  llm_assisted: true
+- timestamp: '2027-01-02T00:54:28Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Link PRIDE PXD056517 and the ProStoichiometric models, preserving the instrument discrepancy and file-count
+    scope. (#2485)
   llm_assisted: true
 discussions:
 - discussion_id: cellulose_panel_flux_identifiability

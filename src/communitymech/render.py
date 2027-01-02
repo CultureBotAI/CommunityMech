@@ -7,6 +7,7 @@ taxonomy, ecological interactions, and evidence.
 
 import json
 import re
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
@@ -16,7 +17,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
-from communitymech.paths import DOCS, record_files
+from communitymech.paths import DOCS, KB_COMMUNITIES, REPO_ROOT
 from communitymech.record_content import (
     FACETS,
     configure_browser,
@@ -64,13 +65,14 @@ class CommunityRenderer:
     """Render community YAML files to HTML pages."""
 
     def __init__(self, template_dir: Path | None = None):
-        self._record_stems: dict[str, str] | None = None
         """
         Initialize renderer with Jinja2 environment.
 
         Args:
             template_dir: Path to templates directory (default: src/communitymech/templates)
         """
+        self._page_files: Iterable[Path] = KB_COMMUNITIES.glob("*.yaml")
+        self._record_stems: dict[str, str] | None = None
         if template_dir is None:
             # Default to templates directory relative to this file
             template_dir = Path(__file__).parent / "templates"
@@ -81,7 +83,22 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
+        published = REPO_ROOT / "conf/taxonmech_published_ids.txt"
+        viewer = "https://culturebotai.github.io/TaxonMech/pages/taxon.html?id="
+        self.env.globals["taxonmech_links"] = {
+            key: viewer + quote(key, safe="")
+            for key in published.read_text(encoding="utf-8").splitlines()
+            if re.fullmatch(r"NCBITaxon:[0-9]+", key)
+        }
         configure_browser(self.env)
+        self._tree_dir = template_dir / "mech_tree"
+
+    def _tree_asset(self, name: str, terminator: str) -> str:
+        """Read a shared asset literally, without evaluating it as Jinja."""
+        text = (self._tree_dir / name).read_text(encoding="utf-8")
+        if terminator in text.lower() or (terminator == "-->" and "--!>" in text):
+            raise ValueError(f"Cannot embed {name}: would close the surrounding HTML")
+        return text
 
     def render_community(
         self,
@@ -130,7 +147,7 @@ class CommunityRenderer:
             return {}
         if self._record_stems is None:
             self._record_stems = {}
-            for path in record_files():
+            for path in self._page_files:
                 with open(path) as f:
                     doc = yaml.safe_load(f) or {}
                 if doc.get("id"):
@@ -158,6 +175,9 @@ class CommunityRenderer:
         """
         output_dir = output_dir if output_dir is not None else DOCS / "communities"
         yaml_files = sorted(communities_dir.glob("*.yaml"))
+        # Only these records receive pages. The validation corpus also includes isolates.
+        self._page_files = yaml_files
+        self._record_stems = None
 
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
@@ -187,10 +207,11 @@ class CommunityRenderer:
 
     def _generate_index(
         self,
-        yaml_files: list[Path],
+        yaml_files: Iterable[Path],
         output_dir: Path,
     ) -> None:
         """Generate index.html listing all communities."""
+        yaml_files = list(yaml_files)  # The embedding maps also consume the input.
         communities = []
         tree_rows = []
         for yaml_file in yaml_files:
@@ -210,7 +231,7 @@ class CommunityRenderer:
                         "label": data["name"],
                         "group": "Communities",
                         "categories": [data.get("community_category") or "Unassigned category"],
-                        "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
+                        "url": quote((Path(output_dir.name) / f"{yaml_file.stem}.html").as_posix()),
                     }
                 )
 
@@ -230,8 +251,15 @@ class CommunityRenderer:
                 )
 
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
+        tree_rows.sort(key=lambda row: (row["label"].casefold(), row["id"]))
         output_dir.parent.mkdir(parents=True, exist_ok=True)
-        tree = self.env.get_template("tree.html").render(tree_rows=tree_rows)
+        tree = self.env.get_template("tree.html").render(
+            tree_rows=tree_rows,
+            license_text=self._tree_asset("LICENSE-CODE", "-->"),
+            tree_css=self._tree_asset("mech-tree.css", "</style"),
+            tree_js=self._tree_asset("mech-tree.js", "</script"),
+            adapter_js=self._tree_asset("portable-adapter.js", "</script"),
+        )
         (output_dir.parent / "tree.html").write_text(
             _strip_trailing_whitespace(tree), encoding="utf-8"
         )

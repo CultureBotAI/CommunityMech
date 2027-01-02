@@ -33,9 +33,13 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import runpy
+import shlex
 import subprocess
+import sys
 
 import pytest
+import yaml
 
 REPO = pathlib.Path(__file__).parent.parent
 
@@ -82,11 +86,6 @@ _EXEMPT = {
         ".temp/m5-completion-20261114; refuses an existing inspection and invokes "
         "native inspect only, never editing records or history (#2788)"
     ),
-    "scripts/adhoc/recover_m5_completion_scope.py": (
-        "writes public scope JSON/Markdown under reports/m5-completion-20261114 "
-        "and an exclusive private .temp capture; session/Git/GitHub operations "
-        "read evidence and never write canonical records or history (#2788)"
-    ),
     "scripts/adhoc/review_dopamine_syncom_20261114.py": (
         "writes .temp source captures/extracts/renders, target/inspection files "
         "and issue drafts and collects pinned native-check receipts; guarded "
@@ -127,12 +126,6 @@ _EXEMPT = {
     "scripts/record_review.py": (
         "writes immutable YAML/Markdown review bundles under reviews/structured, "
         "not kb/communities records; review observations are not curation events"
-    ),
-    "scripts/cache_supplements.py": (
-        "writes references_cache/<stem>.supplement.md, not kb records — it "
-        "retrieves a paper's supplementary text and never edits a record. It is "
-        "deliberately kept out of the article cache too, so it cannot alter what "
-        "validate-references matches against (#653)"
     ),
     "scripts/enrich_edison_response.py": "writes research/communities, not kb records",
     "scripts/research_community_edison.py": "writes research/communities, not kb records",
@@ -190,6 +183,31 @@ def audit() -> list[dict[str, str]]:
     )
     assert result.returncode == 0, result.stderr[-500:]
     return list(csv.DictReader(result.stdout.splitlines(), delimiter="\t"))
+
+
+def test_writer_audit_ignores_non_record_outputs(audit):
+    writers = {row["path"] for row in audit}
+    assert writers.isdisjoint(
+        {
+            "scripts/adhoc/recover_m5_completion_scope.py",
+            "scripts/cache_supplements.py",
+            "scripts/adhoc/pr2043_009_correction.py",
+        }
+    )
+    assert "scripts/adhoc/withdraw_cs4_gtdb_2715.py" in writers
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("def read(path): return path.read_text()\ndef save(path): path.write_text(text)", False),
+        ("def save(path):\n    path.write_text(json.dumps(path.read_text()) + '\\n')", False),
+        ("def save(path):\n    path.write_text(path.read_text().strip())", True),
+    ],
+)
+def test_in_place_edit_requires_the_same_scope_and_non_json_output(body, expected):
+    detect = runpy.run_path(str(REPO / "scripts/audit_writers.py"))["looks_like_yaml_writer"]
+    assert detect("ROOT = 'kb/communities'\n" + body) is expected
 
 
 def test_the_audit_sees_the_writers(audit):
@@ -283,3 +301,38 @@ def test_the_two_records_that_do_have_history_are_event_logs_not_stubs():
                 f"{name}: a curation event whose `changes` says almost nothing — "
                 f"an event log of stubs is the coverage metric #325 mistook this for"
             )
+
+
+def test_ci_refreshes_the_uploaded_writer_report(tmp_path):
+    workflow = yaml.safe_load((REPO / ".github/workflows/validate-strict.yaml").read_text())
+    steps = workflow["jobs"]["validate-strict"]["steps"]
+    upload = next(
+        step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@")
+    )
+    report = "reports/pipeline_writers_audit.tsv"
+    assert report in upload["with"]["path"].splitlines()
+    command = next(
+        shlex.split(step["run"])
+        for step in steps[: steps.index(upload)]
+        if step.get("run", "").startswith("just audit-writers")
+    )
+    assert command == ["just", "audit-writers", "--out", report]
+
+    # Run the same recipe against a stale temporary artifact, never the checkout.
+    artifact = tmp_path / report
+    artifact.parent.mkdir()
+    artifact.write_text("stale report\n")
+    fresh = tmp_path / "fresh.tsv"
+    subprocess.run(["just", "--no-dotenv", *command[1:-1], artifact], cwd=REPO, check=True)
+    subprocess.run(
+        [sys.executable, "scripts/audit_writers.py", "--out", fresh], cwd=REPO, check=True
+    )
+    assert fresh.read_bytes().startswith(b"path\twrites_yaml\t")
+    assert artifact.read_bytes() == fresh.read_bytes()
+
+
+def test_a_skipped_audit_cannot_upload_a_committed_writer_report():
+    # The upload runs even when a preceding step fails.
+    report = "reports/pipeline_writers_audit.tsv"
+    assert not subprocess.check_output(["git", "ls-files", "--", report], cwd=REPO)
+    subprocess.run(["git", "check-ignore", "-q", "--", report], cwd=REPO, check=True)

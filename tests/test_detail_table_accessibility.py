@@ -1,5 +1,6 @@
 """The maintained static detail shell keeps every table keyboard-accessible."""
 
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -63,3 +64,41 @@ def test_all_record_table_families_have_named_keyboard_scroll_regions():
         assert value in html
     assert 'href="https://example.org/study"' in html
     assert 'href="https://example.org/source"' in html
+
+
+def render_phone_record():
+    root = Path(__file__).resolve().parents[1]
+    path = root / "kb/communities/Pelotomaculum_Methanothermobacter_Syntrophy.yaml"
+    community = yaml.safe_load(path.read_text())
+    community["external_resources"] = [
+        {
+            "name": "Article",
+            "resource_id": "PMID:12345678",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+        }
+    ]
+    return (
+        CommunityRenderer()
+        .env.get_template("community.html")
+        .render(community=community, source_file=path.name)
+    )
+
+
+def test_phone_titles_keep_whole_words_and_only_links_can_break_inside_words():
+    html = render_phone_record()
+    assert "<h1>Pelotomaculum-Methanothermobacter Syntrophic Consortium</h1>" in html
+    css = html.split("<style>", 1)[1].split("</style>", 1)[0]
+    assert "overflow-wrap: anywhere" not in css
+    assert re.search(r'\ba\[href\^="http"\]\s*\{[^}]*overflow-wrap: break-word', css)
+    assert re.search(
+        r"@media\s*\(max-width: 40rem\)\s*\{\s*h1\s*\{[^}]*font-size: clamp\([^)]*1\.5rem\)", css
+    )
+
+
+def test_table_link_focus_reveals_the_whole_publication_identifier():
+    html = render_phone_record()
+    assert 'aria-label="External Resources"' in html
+    assert ">PMID:12345678</a>" in html
+    assert "addEventListener('focusin'" in html
+    assert "event.target.matches('.table-scroll a')" in html
+    assert "event.target.scrollIntoView({block: 'nearest', inline: 'nearest'})" in html

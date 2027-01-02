@@ -33,7 +33,7 @@ taxonomy:
       support_genomes: 16
       total_genomes: 16
       is_reclassified: true
-      mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [grounded at g__ rank; 1 GTDB taxa under the NCBI taxon]
+      mapping_source: kg-microbe NCBI2GTDB.tsv.gz sha256:761d5537a7edb4b0 (file mtime 2026-07-25) [grounded at g__ rank; 1 GTDB taxa under the NCBI taxon]
     notes: Grounded at genus rank; the source reports the genus Cetobacterium (no species/strain
       given). Enriched in mild-symptom fish and part of the disease-resistance SynCom.
   abundance_value: Enriched genus in mild-symptom crucian carp gut (p = 0.013).
@@ -58,7 +58,7 @@ taxonomy:
       support_genomes: 204
       total_genomes: 205
       is_reclassified: false
-      mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [grounded at g__ rank; 2 GTDB taxa under the NCBI taxon]
+      mapping_source: kg-microbe NCBI2GTDB.tsv.gz sha256:761d5537a7edb4b0 (file mtime 2026-07-25) [grounded at g__ rank; 2 GTDB taxa under the NCBI taxon]
     notes: Grounded at genus rank; the source reports the genus Paraclostridium (no species/strain
       given). Part of the disease-resistance SynCom.
   abundance_value: Genus enriched in mild-symptom crucian carp gut.
@@ -83,7 +83,7 @@ taxonomy:
       support_genomes: 17956
       total_genomes: 25706
       is_reclassified: false
-      mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [grounded at g__ rank; 11 GTDB taxa under the NCBI taxon]
+      mapping_source: kg-microbe NCBI2GTDB.tsv.gz sha256:761d5537a7edb4b0 (file mtime 2026-07-25) [grounded at g__ rank; 11 GTDB taxa under the NCBI taxon]
     notes: Grounded at genus rank; the source reports the genus Pseudomonas (no species/strain
       given). Part of the disease-resistance SynCom.
   abundance_value: Genus enriched in mild-symptom crucian carp gut.
@@ -266,6 +266,21 @@ discussions:
     canonical genus participants are preserved here.'
   posed_by: codex
   posed_date: '2026-10-05'
+associated_datasets:
+- accession: PRJNA1284047
+  title: Baseline crucian carp gut profiles
+  description: SRP595982 has 21 paired MiSeq libraries (AMPLICON, METAGENOMIC, PCR) labelled CON1–7, TRE_M1–7
+    and TRE_S1–7. The paper names Carassius auratus (NCBI Taxonomy 7957). The archive names Carassius
+    carassius (NCBI Taxonomy 217509). These rows do not establish FMT, SynCom or RNA library assignments.
+  dataset_type: AMPLICON_16S
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1284047
+  publication: PMID:41280275
+  evidence:
+  - reference: PMID:41280275
+    supports: SUPPORT
+    evidence_source: full_text
+    snippet: under the accession number PRJNA1284047
 curation_history:
 - timestamp: '2026-10-06T02:28:28Z'
   curator: codex
@@ -274,4 +289,19 @@ curation_history:
     measurement or microbial fitness.; Retain transcript/pathway and DAO observations without promoting them to
     protein, permeability or selective mediation evidence.; Preserve SynCom survival and calibrated qPCR endpoints,
     separate from FMT and from reciprocal microbial competition. Issue #1352; reports/causal_graph_review/decisions/20261005-three-records-batch24.yaml'
+  llm_assisted: true
+- timestamp: '2027-01-01T15:11:16Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Link the baseline carp gut 16S study and distinguish the two host labels. (#2588)
+  llm_assisted: true
+- timestamp: '2027-01-01T21:58:58Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Distinguish the study and archive host names in the carp dataset description. (#2588)
+  llm_assisted: true
+- timestamp: '2027-01-01T22:28:50Z'
+  curator: codex
+  action: CORRECT_GTDB_PROVENANCE
+  changes: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2587)
   llm_assisted: true

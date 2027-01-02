@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-kefir-dairy-batch59.yaml"
@@ -134,7 +135,7 @@ def test_batch59_records_have_complete_decisions_and_exact_open_anchors():
     assert rows[KEFIR]["status"] == "reviewed"
     for name, row in rows.items():
         doc = docs[name]
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == dataset_digest(row)
         assert doc["curation_history"][-1]["llm_assisted"] is True
         assert len(row["history_files"]) == 1
         assert row["source_review"]["cache_provenance_certified"] is False

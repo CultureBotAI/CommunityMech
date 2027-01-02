@@ -5,6 +5,8 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-four-records-batch28.yaml"
@@ -127,7 +129,8 @@ def test_batch28_accounts_for_every_node_arrow_history_and_source_limit():
     assert sum(len(r["renamed_nodes"]) for r in rows) == 6
     assert sum(len(r["history_files"]) for r in rows) == 3
     for row, doc in zip(rows, docs, strict=True):
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(row)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(names)
         arrows = [

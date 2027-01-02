@@ -1,4 +1,4 @@
-"""A local `just report-label-drift` run must not leave the checkout dirty (#1089).
+"""Local report writers must leave the checkout clean (#1089, #1096).
 
 The recipe writes its drift report into reports/. The label-correspondence CI
 workflow regenerates that file and uploads it as an artifact; it is never
@@ -6,14 +6,10 @@ committed, so .gitignore names it. Unignored, one local run leaves an untracked
 file, and claw's fleet pull skips any checkout whose `git status --porcelain` is
 not empty (`skipped_dirty`), which is how the gap was found.
 
-The rule is deliberately narrow. Five reports/*.tsv files are tracked (#391
+The rule is deliberately narrow. Other reports/*.tsv files are tracked (#391
 weighed ignoring instance_validation_failures.tsv; #406 kept it tracked), so the
-second test pins that no tracked report is ignored: widening the rule to
-reports/*.tsv goes red instead of silently hiding the next TSV deliverable.
-
-Both tests read what decides the answer -- the recipe's own --report argument
-and git's index -- rather than restating the .gitignore line, and neither can
-pass by finding nothing to check.
+tests check both the actual matching rule and Git's tracked files. Widening
+the rule to reports/*.tsv would silently hide the next TSV deliverable.
 """
 
 from __future__ import annotations
@@ -22,6 +18,8 @@ import os
 import shlex
 import subprocess
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -59,6 +57,28 @@ def _drift_report_path() -> str:
 def test_the_drift_report_the_recipe_writes_is_ignored():
     path = _drift_report_path()
     assert path.startswith("reports/"), path
+    _assert_ignored(path)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "reports/kgm_corrections.tsv",
+        "reports/gtdb_ncbi_comparison.tsv",
+        "reports/network_repair_suggestions.yaml",
+        "reports/knowledge_gap_scan.md",
+        "reports/env_coverage.tsv",
+        "reports/ncbitaxon_corrections.tsv",
+        "reports/strain_resolution_summary.tsv",
+        "reports/gtdb_classifications.tsv",
+    ],
+)
+def test_scratch_reports_have_file_specific_ignore_rules(path):
+    """Check the actual winning Git rule for each output documented in #1096."""
+    _assert_ignored(path)
+
+
+def _assert_ignored(path: str):
     # -z needs --stdin. With -v, git also reports a matching negated ("!") rule,
     # so both the rule's file and its pattern are checked.
     result = subprocess.run(
@@ -69,10 +89,9 @@ def test_the_drift_report_the_recipe_writes_is_ignored():
         text=True,
     )
     source, _line, pattern, _path = (result.stdout.split("\0") + ["", "", "", ""])[:4]
-    assert Path(source).name == ".gitignore" and not pattern.startswith("!"), (
-        f"`just report-label-drift` writes {path}, which no committed .gitignore rule "
-        f"ignores (matched: {source or 'nothing'} {pattern!r}): a local run leaves an "
-        "untracked file and claw's fleet pull skips the checkout"
+    assert source == ".gitignore" and pattern.lstrip("/") == path, (
+        f"{path} needs its own rule in the root .gitignore, "
+        f"matched {source or 'nothing'} {pattern!r}"
     )
 
 

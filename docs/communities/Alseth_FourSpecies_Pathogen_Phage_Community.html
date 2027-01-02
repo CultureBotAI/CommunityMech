@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20batch%20culture"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20batch%20culture"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -493,8 +508,7 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                                 NCBITaxon:287
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_287.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20aeruginosa%20PA14" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A287" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -544,8 +558,7 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                                 NCBITaxon:470
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_470.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acinetobacter%20baumannii%20FZ21" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A470" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -595,8 +608,7 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                                 NCBITaxon:1280
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1280.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Staphylococcus%20aureus%2013%20S44%20S9" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1280" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -635,8 +647,7 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                                 NCBITaxon:95486
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_95486.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Burkholderia%20cenocepacia%20J2315" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A95486" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -685,10 +696,6 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:389469
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_389469.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20phage%20DMS3vir" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -788,8 +795,8 @@ This is a one-phage-on-many-bacteria (1-N) system in the sense of doi:10.1146/an
                         viral process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0016032"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0016032</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=viral%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=viral%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1440,56 +1447,31 @@ What would resolve it is a decision about whether CommunityMech represents time-
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20batch%20culture"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20batch%20culture"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory batch culture ↗
+                    Search HabitatMech (laboratory batch culture) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_287.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A287"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Pseudomonas aeruginosa PA14 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20aeruginosa%20PA14"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas aeruginosa PA14 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_470.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A470"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Acinetobacter baumannii FZ21 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acinetobacter%20baumannii%20FZ21"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Acinetobacter baumannii FZ21 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1280.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1280"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Staphylococcus aureus 13 S44 S9 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Staphylococcus%20aureus%2013%20S44%20S9"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Staphylococcus aureus 13 S44 S9 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_95486.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A95486"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Burkholderia cenocepacia J2315 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Burkholderia%20cenocepacia%20J2315"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Burkholderia cenocepacia J2315 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_389469.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Pseudomonas phage DMS3vir ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20phage%20DMS3vir"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas phage DMS3vir ↗
                 </a>
 
 
@@ -2006,6 +1988,13 @@ What would resolve it is a decision about whether CommunityMech represents time-
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

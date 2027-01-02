@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=chlorinated-ethene%20laboratory%20coculture"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=chlorinated-ethene%20laboratory%20coculture"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -493,8 +508,7 @@
                                 NCBITaxon:216389
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_216389.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Dehalococcoides%20mccartyi%20BAV1" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A216389" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -550,8 +564,7 @@
                                 NCBITaxon:269797
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_269797.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Methanosarcina%20barkeri%20strain%20Fusaro" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A269797" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -653,18 +666,18 @@
                     cobalamin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30411"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30411</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     5,6-dimethylbenzimidazole
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=15890"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:15890</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=5%2C6-dimethylbenzimidazole"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=5%2C6-dimethylbenzimidazole"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=5%2C6-dimethylbenzimidazole"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=5%2C6-dimethylbenzimidazole"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -677,16 +690,8 @@
                         cobalamin biosynthetic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009236"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009236</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=cobalamin%20biosynthetic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
-                    </li>
-
-                    <li>
-                        organohalide respiration
-                        (<a href="http://amigo.geneontology.org/amigo/term/GO:0070812"
-                            class="term-link" target="_blank" rel="noopener noreferrer">GO:0070812</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=organohalide%20respiration"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=cobalamin%20biosynthetic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -755,19 +760,6 @@
 
 
 
-                <p><strong>Biological Processes:</strong></p>
-                <ul>
-
-                    <li>
-                        organohalide respiration
-                        (<a href="http://amigo.geneontology.org/amigo/term/GO:0070812"
-                            class="term-link" target="_blank" rel="noopener noreferrer">GO:0070812</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=organohalide%20respiration"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
-                    </li>
-
-                </ul>
-
 
 
                 <div class="interaction-flow">
@@ -833,43 +825,30 @@
                     chloroethene
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=28509"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:28509</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=chloroethene"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=chloroethene"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=chloroethene"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=chloroethene"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     ethene
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18153"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18153</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ethene"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=ethene"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ethene"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=ethene"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     cobalamin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30411"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30411</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
 
-
-                <p><strong>Biological Processes:</strong></p>
-                <ul>
-
-                    <li>
-                        organohalide respiration
-                        (<a href="http://amigo.geneontology.org/amigo/term/GO:0070812"
-                            class="term-link" target="_blank" rel="noopener noreferrer">GO:0070812</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=organohalide%20respiration"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
-                    </li>
-
-                </ul>
 
 
 
@@ -1200,8 +1179,8 @@
                         <tr>
                             <td>
                                 <strong>5,6-dimethylbenzimidazole</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=5%2C6-dimethylbenzimidazole"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=5%2C6-dimethylbenzimidazole"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>10</td>
                             <td>microM</td>
@@ -1218,8 +1197,8 @@
                         <tr>
                             <td>
                                 <strong>cobalamin</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalamin"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalamin"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1236,8 +1215,8 @@
                         <tr>
                             <td>
                                 <strong>chloroethene</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=chloroethene"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=chloroethene"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1306,29 +1285,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=chlorinated-ethene%20laboratory%20coculture"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=chlorinated-ethene%20laboratory%20coculture"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: chlorinated-ethene laboratory coculture ↗
+                    Search HabitatMech (chlorinated-ethene laboratory coculture) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_216389.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A216389"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Dehalococcoides mccartyi BAV1 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Dehalococcoides%20mccartyi%20BAV1"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Dehalococcoides mccartyi BAV1 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_269797.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A269797"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Methanosarcina barkeri strain Fusaro ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Methanosarcina%20barkeri%20strain%20Fusaro"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Methanosarcina barkeri strain Fusaro ↗
                 </a>
 
 
@@ -1450,8 +1421,6 @@
 
             processes.push("cobalamin biosynthetic process");
 
-            processes.push("organohalide respiration");
-
 
             var evidenceCount = 2;
 
@@ -1486,10 +1455,6 @@
             var metabolites = [];
 
             var processes = [];
-
-
-            processes.push("organohalide respiration");
-
 
             var evidenceCount = 2;
 
@@ -1532,10 +1497,6 @@
 
 
             var processes = [];
-
-
-            processes.push("organohalide respiration");
-
 
             var evidenceCount = 2;
 
@@ -1789,6 +1750,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

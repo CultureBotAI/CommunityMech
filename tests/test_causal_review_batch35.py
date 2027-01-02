@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch35.yaml"
@@ -118,8 +119,9 @@ def test_batch35_canonical_participants_anchors_history_and_record_hashes():
         assert gap["kind"] == "KNOWLEDGE_GAP" and gap["status"] == "OPEN"
         assert set(gap["attaches_to"]) == {"ecological_interactions#" + n for n in names}
         assert row["curation_events_added"] == 1 and len(row["history_files"]) == 1
-        assert doc["curation_history"][-1]["llm_assisted"] is True
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert yaml.safe_load(raw)["curation_history"][-1]["llm_assisted"] is True
+        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
 
 
 def test_batch35_complete_original_arrow_accounting():

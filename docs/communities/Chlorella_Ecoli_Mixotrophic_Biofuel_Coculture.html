@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=mixotrophic%20algal-bacterial%20airlift%20reactor%20coculture"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=mixotrophic%20algal-bacterial%20airlift%20reactor%20coculture"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,10 +507,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:3071
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3071.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Chlorella%20minutissima" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -550,8 +561,7 @@
                                 NCBITaxon:562
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_562.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Escherichia%20coli" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A562" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -653,26 +663,26 @@
                     D-glucose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=4167"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:4167</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=D-glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=D-glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     glycerol
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17754"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17754</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glycerol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=glycerol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glycerol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=glycerol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     acetate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30089"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30089</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -762,26 +772,26 @@
                     D-glucose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=4167"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:4167</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=D-glucose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=D-glucose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     glycerol
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17754"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17754</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glycerol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=glycerol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glycerol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=glycerol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     acetate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30089"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30089</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -794,8 +804,8 @@
                         carbohydrate metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0005975"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0005975</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=carbohydrate%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=carbohydrate%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -863,18 +873,18 @@
                     lipid
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18059"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18059</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=lipid"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=lipid"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=lipid"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=lipid"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     starch
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=28017"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:28017</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=starch"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=starch"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=starch"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=starch"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -887,16 +897,16 @@
                         lipid metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006629"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006629</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=lipid%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=lipid%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         starch metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0005982"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0005982</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=starch%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=starch%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -956,42 +966,6 @@
 
         <!-- Associated Datasets -->
 
-        <section>
-            <h2>Associated Datasets</h2>
-            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Dataset</th>
-                        <th>Type</th>
-                        <th>Repository</th>
-                        <th>Accession</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                    <tr>
-                        <td>
-                            <strong>Chlorella-Ecoli mixotrophic biofuel precursor publication</strong>
-
-                            <br><span class="dataset-description">PubMed and PMC-indexed PLOS ONE study reporting algal biomass, substrate consumption, lipid, starch, biofouling, and acid-formation phenotypes for Chlorella minutissima and E. coli cocultures.
-</span>
-
-                        </td>
-                        <td><span class="role-badge">PHENOTYPE</span></td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/24805253/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:24805253</a>
-
-                        </td>
-                    </tr>
-
-                </tbody>
-            </table>
-            </div>
-        </section>
-
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -1013,6 +987,59 @@
         </section>
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Effects of Escherichia coli on mixotrophic growth of Chlorella minutissima and production of biofuel precursors</strong>
+
+                            <br><span class="dataset-description">Primary study of algal growth and biofuel precursors in the Chlorella minutissima and Escherichia coli coculture. DOI 10.1371/journal.pone.0096807 (PMC4013066).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/24805253/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:24805253</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/24805253/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:24805253</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Effects of Escherichia coli on mixotrophic growth of Chlorella minutissima and production of biofuel precursors"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -1156,8 +1183,8 @@
                         <tr>
                             <td>
                                 <strong>D-glucose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-glucose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-glucose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1174,8 +1201,8 @@
                         <tr>
                             <td>
                                 <strong>glycerol</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glycerol"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glycerol"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1192,8 +1219,8 @@
                         <tr>
                             <td>
                                 <strong>acetate</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=acetate"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=acetate"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1262,29 +1289,16 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=mixotrophic%20algal-bacterial%20airlift%20reactor%20coculture"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=mixotrophic%20algal-bacterial%20airlift%20reactor%20coculture"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: mixotrophic algal-bacterial airlift reactor coculture ↗
+                    Search HabitatMech (mixotrophic algal-bacterial airlift reactor coculture) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3071.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Chlorella minutissima ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Chlorella%20minutissima"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Chlorella minutissima ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_562.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A562"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Escherichia coli ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Escherichia%20coli"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Escherichia coli ↗
                 </a>
 
 
@@ -1747,6 +1761,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

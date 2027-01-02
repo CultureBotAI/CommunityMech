@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20marine%20algal-bacterial%20SynCom"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20marine%20algal-bacterial%20SynCom"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -466,8 +481,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01000320
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=marine%20environment"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=marine%20environment"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
 
 
                     </span>
@@ -510,8 +525,7 @@
                                 NCBITaxon:97485
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_97485.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Prymnesium%20parvum%20CCAP%20646/6" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A97485" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -557,10 +571,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:68288
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_68288.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Cyclobacterium%20sp.%2009-022" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -605,10 +615,6 @@ Cyclobacterium sp.
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:252356
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_252356.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Maribacter%20sp.%2009-009" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -653,10 +659,6 @@ Maribacter sp.
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:111500
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_111500.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Muricauda%20sp.%2010-244" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -702,8 +704,7 @@ Muricauda sp.
                                 NCBITaxon:42444
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_42444.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Marinovum%20algicola%2019-037" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A42444" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -751,8 +752,7 @@ B12 producer
                                 NCBITaxon:505252
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_505252.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Marivita%20cryptomonadis%2010-255" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A505252" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -798,10 +798,6 @@ Marivita cryptomonadis
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:2433
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_2433.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Roseobacter%20sp.%2009-029" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -847,10 +843,6 @@ B12 producer
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:168934
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_168934.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Thalassospira%20sp.%2019-025" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -896,10 +888,6 @@ B12 producer
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:226
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_226.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Alteromonas%20sp.%20002%2019-002" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -944,10 +932,6 @@ Alteromonas sp. 002
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:226
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_226.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Alteromonas%20sp.%20005%2019-005" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -993,8 +977,7 @@ Alteromonas sp. 005
                                 NCBITaxon:272774
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_272774.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Halomonas%20alkaliphila%2009-027" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A272774" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -1041,10 +1024,6 @@ B12 producer
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:2745
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_2745.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Halomonas%20sp.%2019-001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -1090,10 +1069,6 @@ B12 producer
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:2742
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_2742.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Marinobacter%20sp.%2010-113" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -1139,8 +1114,7 @@ Marinobacter sp.
                                 NCBITaxon:28171
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_28171.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Vibrio%20aestuarianus%2023-001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A28171" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -1187,8 +1161,7 @@ Vibrio aestuarianus
                                 NCBITaxon:685
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_685.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Vibrio%20diazotrophicus%2023-002" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A685" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -1236,8 +1209,7 @@ Diazotroph
                                 NCBITaxon:316
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_316.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20stutzeri%2023-003" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A316" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -1321,10 +1293,10 @@ Diazotroph
                     vitamin B12
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=176843"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:176843</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=vitamin%20B12"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=vitamin%20B12"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=vitamin%20B12"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=vitamin%20B12"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1337,8 +1309,8 @@ Diazotroph
                         biological process involved in interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1406,10 +1378,10 @@ Diazotroph
                     cobalamin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30411"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30411</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1422,8 +1394,8 @@ Diazotroph
                         cobalamin biosynthetic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009236"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009236</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=cobalamin%20biosynthetic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=cobalamin%20biosynthetic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1495,10 +1467,10 @@ Diazotroph
                     cobalamin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30411"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30411</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cobalamin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cobalamin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1511,8 +1483,8 @@ Diazotroph
                         biological process involved in interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1582,16 +1554,16 @@ Diazotroph
                         photosynthesis
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0015979"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0015979</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=photosynthesis"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=photosynthesis"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         biological process involved in interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -2009,8 +1981,8 @@ Diazotroph
                         <tr>
                             <td>
                                 <strong>L1 medium</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=L1%20medium"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=L1%20medium"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -2024,8 +1996,8 @@ Diazotroph
                         <tr>
                             <td>
                                 <strong>vitamin B12</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=vitamin%20B12"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=vitamin%20B12"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>7.4 x 10^-6</td>
                             <td>uM in B12-limited treatment</td>
@@ -2042,8 +2014,8 @@ Diazotroph
                         <tr>
                             <td>
                                 <strong>dissolved nitrogen</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dissolved%20nitrogen"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dissolved%20nitrogen"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>62</td>
                             <td>uM N in N-limited treatment</td>
@@ -2057,8 +2029,8 @@ Diazotroph
                         <tr>
                             <td>
                                 <strong>dissolved phosphorus</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dissolved%20phosphorus"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dissolved%20phosphorus"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>2.2</td>
                             <td>uM P in P-limited treatment</td>
@@ -2126,65 +2098,26 @@ Diazotroph
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20marine%20algal-bacterial%20SynCom"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20marine%20algal-bacterial%20SynCom"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory marine algal-bacterial SynCom ↗
+                    Search HabitatMech (laboratory marine algal-bacterial SynCom) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_97485.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A97485"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Prymnesium parvum CCAP 646/6 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Prymnesium%20parvum%20CCAP%20646/6"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Prymnesium parvum CCAP 646/6 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_68288.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Cyclobacterium sp. 09-022 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Cyclobacterium%20sp.%2009-022"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Cyclobacterium sp. 09-022 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_252356.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Maribacter sp. 09-009 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Maribacter%20sp.%2009-009"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Maribacter sp. 09-009 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_111500.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Muricauda sp. 10-244 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Muricauda%20sp.%2010-244"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Muricauda sp. 10-244 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_42444.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A42444"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Marinovum algicola 19-037 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Marinovum%20algicola%2019-037"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Marinovum algicola 19-037 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_505252.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A505252"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Marivita cryptomonadis 10-255 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Marivita%20cryptomonadis%2010-255"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Marivita cryptomonadis 10-255 ↗
                 </a>
 
 
@@ -2785,6 +2718,13 @@ Diazotroph
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

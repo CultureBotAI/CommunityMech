@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00002127
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anoxic%20freshwater%20rainforest%20stream%20sediment"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anoxic%20freshwater%20rainforest%20stream%20sediment"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -494,10 +509,6 @@ The whole syntrophic network is built from gene presence and transcript expressi
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:3469242
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3469242.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Tropidoatractus%20magnetotacticus" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -564,10 +575,6 @@ The whole syntrophic network is built from gene presence and transcript expressi
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:200940
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_200940.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=magnetotactic%20sulfate-reducing%20bacterial%20endosymbiont" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -645,10 +652,6 @@ The whole syntrophic network is built from gene presence and transcript expressi
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:395331
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_395331.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=endosymbiotic%20hydrogenotrophic%20methanogen" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -762,10 +765,10 @@ The whole syntrophic network is built from gene presence and transcript expressi
                     hydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -778,8 +781,8 @@ The whole syntrophic network is built from gene presence and transcript expressi
                         hydrogenosomal fermentation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006113"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006113</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=hydrogenosomal%20fermentation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=hydrogenosomal%20fermentation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -852,18 +855,18 @@ The whole syntrophic network is built from gene presence and transcript expressi
                     hydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     methane
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16183"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16183</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=methane"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=methane"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=methane"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=methane"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -876,8 +879,8 @@ The whole syntrophic network is built from gene presence and transcript expressi
                         methanogenesis from carbon dioxide
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0019386"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0019386</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=methanogenesis%20from%20carbon%20dioxide"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=methanogenesis%20from%20carbon%20dioxide"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -949,10 +952,10 @@ The whole syntrophic network is built from gene presence and transcript expressi
                     magnetite
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=46726"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:46726</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=magnetite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=magnetite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=magnetite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=magnetite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -965,8 +968,8 @@ The whole syntrophic network is built from gene presence and transcript expressi
                         magnetosome assembly
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0140923"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0140923</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=magnetosome%20assembly"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=magnetosome%20assembly"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1047,10 +1050,10 @@ The whole syntrophic network is built from gene presence and transcript expressi
                     hydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=hydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=hydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1332,45 +1335,18 @@ The whole syntrophic network is built from gene presence and transcript expressi
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anoxic%20freshwater%20rainforest%20stream%20sediment"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anoxic%20freshwater%20rainforest%20stream%20sediment"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: anoxic freshwater rainforest stream sediment ↗
+                    Search HabitatMech (anoxic freshwater rainforest stream sediment) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3469242.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Tropidoatractus magnetotacticus ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Tropidoatractus%20magnetotacticus"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Tropidoatractus magnetotacticus ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_200940.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: magnetotactic sulfate-reducing bacterial endosymbiont ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=magnetotactic%20sulfate-reducing%20bacterial%20endosymbiont"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: magnetotactic sulfate-reducing bacterial endosymbiont ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_395331.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: endosymbiotic hydrogenotrophic methanogen ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=endosymbiotic%20hydrogenotrophic%20methanogen"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: endosymbiotic hydrogenotrophic methanogen ↗
-                </a>
 
 
-
-                <a href="https://culturebotai.github.io/CMMMech/browse.html?q=IRON"
+                <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=IRON"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    CMMMech (Critical Minerals &amp; REE) ↗
+                    Search CMMMech (Critical Minerals &amp; REE) ↗
                 </a>
 
                 <a href="https://culturebotai.github.io/CultureMech/"
@@ -1882,6 +1858,13 @@ The whole syntrophic network is built from gene presence and transcript expressi
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

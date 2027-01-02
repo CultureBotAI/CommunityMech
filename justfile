@@ -77,6 +77,14 @@ validate-taxa:
     done
     exit $rc
 
+# The shared label workflow groups and logs each recipe separately (#1073).
+# Bound each whole command on Ubuntu, including preflight and subprocesses.
+ci-validate-terms-taxa:
+    timeout --verbose --kill-after=1m 60m just validate-terms-taxa
+
+ci-validate-terms-all:
+    timeout --verbose --kill-after=1m 60m just validate-terms-all
+
 # id↔label gate for kb/taxa/ CommonTaxon records (enforces the GeneAnnotation.go_terms
 # binding: go_terms[].label must be the canonical GO label). Needs --target-class
 # CommonTaxon since these files are not MicrobialCommunity (the schema tree_root).
@@ -116,7 +124,7 @@ validate-strict *args:
 # Audit every YAML-writing Python module under scripts/ and
 # src/communitymech/ for safeguards (curation_history append,
 # --dry-run/--apply, validates before write, wired into justfile).
-# Writes reports/pipeline_writers_audit.tsv. Useful for tracking
+# Prints TSV to stdout. Pass --out PATH to write a file. Useful for tracking
 # adoption of write_validated_community + record_curation_event.
 audit-writers *args:
     uv run python scripts/audit_writers.py {{args}}
@@ -158,7 +166,7 @@ cache-supplements *refs:
 # Its matching is strict-substring, so it also reports faithful quotes whose
 # CACHE carries a PDF/XML extraction artefact (record "10% CO 2" vs cached
 # "10% CO2", "beta-5" vs "β-5"). `scripts/evidence_snippet_audit.py` counts that
-# class separately as RENDERING; validator errors == RENDERING + MISMATCH there.
+# class as RENDERING. SHADOWED means a Markdown file hid the matching text.
 # Do not "fix" a RENDERING hit by editing the snippet to match the cache.
 validate-references FILE:
     #!/usr/bin/env bash
@@ -172,18 +180,16 @@ validate-references FILE:
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code
 
-# Same, with the issue-count label clarified (#1469), the validator's "only
-# abstract available" note corrected (#496), and its silent stripping of
-# [bracketed] text called out (#622). Prefer this when
-# triaging: the raw note is a claim about the CACHE that the validator is not in
-# a position to make, and it has sent readers after a caching gap twice.
+# Clarify the issue count (#1469) and explain cache availability (#496).
+# The configured matcher preserves bracket contents (#622). Compare the
+# original snippet when triaging a gap. Preserve the validator's exit code.
 validate-references-explained FILE:
     #!/usr/bin/env bash
     set -o pipefail
     just validate-references {{FILE}} 2>&1 | uv run python scripts/annotate_reference_errors.py
 
 # Snippet audit across ALL records (the tool that actually reconciles with
-# validate-references). Buckets: MATCH / RENDERING / WEAK / MISMATCH / NOCONTENT.
+# validate-references). See also SHADOWED for text hidden by a Markdown file.
 audit-snippets *args:
     uv run python scripts/evidence_snippet_audit.py {{args}}
 
@@ -561,17 +567,9 @@ lint:
 qc: lint test validate-all validate-taxa validate-strict validate-gtdb-all validate-scalars validate-scalars-idiomatic validate-terms-all validate-terms-taxa
     @echo "✅ All QC checks passed!"
 
-# Separate from `qc` because it is the one check that cannot pass: it needs the
-# network, and it reports ~320 errors on a clean `main` for reasons already
-# tracked — #259 (no DOI full-text cache path, so most cited DOIs resolve to no
-# content) and #347 (snippets paraphrase rather than quote).
-#
-# Having it inside `qc` meant `just qc` stopped there and never reached `lint` or
-# `test`, so the command named "check everything" silently skipped the only two
-# checks CI runs (#417). Reference validation is also not a CI gate, so a red
-# line here says nothing about whether a PR will pass.
-#
-# qc + the literature sweep (needs network; fails on main, see #259/#347)
+# Run offline QC first, then the separate reference sweep, which may need
+# network access (#417). Use the current run for findings. Coverage is limited
+# for discussion evidence (#476) and supplementary sources (#1996).
 qc-references: qc validate-references-all
     @echo "✅ QC + reference validation complete!"
 

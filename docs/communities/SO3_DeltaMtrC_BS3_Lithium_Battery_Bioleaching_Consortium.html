@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20brewing-wastewater%20NCM%20bioleaching%20culture"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20brewing-wastewater%20NCM%20bioleaching%20culture"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:70863
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_70863.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Shewanella%20oneidensis%20MR-1%20SO3%CE%94mtrC" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A70863" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -540,8 +554,7 @@
                                 NCBITaxon:1423
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1423.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20subtilis%20168%20BS3" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1423" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -643,26 +656,26 @@
                     ethanol
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16236"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16236</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ethanol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=ethanol"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ethanol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=ethanol"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     acetate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30089"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30089</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=acetate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=acetate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     riboflavin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17015"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17015</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=riboflavin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=riboflavin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=riboflavin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=riboflavin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -752,42 +765,42 @@
                     riboflavin
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17015"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17015</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=riboflavin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=riboflavin"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=riboflavin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=riboflavin"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     lithium(1+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=49713"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:49713</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=lithium%281%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=lithium%281%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=lithium%281%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=lithium%281%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     nickel(2+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=49786"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:49786</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nickel%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nickel%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nickel%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nickel%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     cobalt(2+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=48828"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:48828</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cobalt%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cobalt%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cobalt%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cobalt%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     manganese(2+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=29035"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:29035</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=manganese%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=manganese%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=manganese%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=manganese%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -927,7 +940,7 @@
 
             <div class="metadata">
                 <p><span class="badge">MEMBER_SUPERSET_OF</span>
-                    <a href="Bacillus_Subtilis_BS3_Brewing_Wastewater_Isolate_Baseline.html">CommunityMech:000529</a>
+                    CommunityMech:000529
                     <span class="muted">(basis: SHARED_STRAIN_DESIGNATIONS)</span></p>
                 <p class="prewrap">The two-strain SO3ΔmtrC-BS3 consortium (SO3ΔmtrC, BS3) is a member superset of the single-strain Bacillus subtilis 168 BS3 isolate baseline (CommunityMech:000529).</p>
 
@@ -935,7 +948,7 @@
 
             <div class="metadata">
                 <p><span class="badge">SAME_STUDY_AS</span>
-                    <a href="Bacillus_Subtilis_BS3_Brewing_Wastewater_Isolate_Baseline.html">CommunityMech:000529</a>
+                    CommunityMech:000529
                     <span class="muted">(basis: SOURCE_STATEMENT)</span></p>
                 <p class="prewrap">The SO3ΔmtrC-BS3 consortium and the sole-strain B. subtilis BS3 monoculture baseline (CommunityMech:000529) were evaluated side-by-side in Figure 5d of PMID:42733304.</p>
 
@@ -952,7 +965,7 @@
 
             <div class="metadata">
                 <p><span class="badge">SAME_STUDY_AS</span>
-                    <a href="Bacillus_Subtilis_BS0_Brewing_Wastewater_Isolate_Baseline.html">CommunityMech:000530</a>
+                    CommunityMech:000530
                     <span class="muted">(basis: SOURCE_STATEMENT)</span></p>
                 <p class="prewrap">The SO3ΔmtrC-BS3 consortium and the wild-type B. subtilis 168 BS0 isolate baseline (CommunityMech:000530) were characterized in the same Moutai brewing-wastewater NCM bioleaching study (PMID:42733304).</p>
 
@@ -1101,8 +1114,8 @@
                         <tr>
                             <td>
                                 <strong>sodium chloride</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=sodium%20chloride"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=sodium%20chloride"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>10</td>
                             <td>g/L</td>
@@ -1116,8 +1129,8 @@
                         <tr>
                             <td>
                                 <strong>yeast extract</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=yeast%20extract"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=yeast%20extract"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>5</td>
                             <td>g/L</td>
@@ -1131,8 +1144,8 @@
                         <tr>
                             <td>
                                 <strong>peptone</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=peptone"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=peptone"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>10</td>
                             <td>g/L</td>
@@ -1146,8 +1159,8 @@
                         <tr>
                             <td>
                                 <strong>chloramphenicol</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=chloramphenicol"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=chloramphenicol"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>0.2</td>
                             <td>g/L</td>
@@ -1246,8 +1259,8 @@
                         <tr>
                             <td>
                                 <strong>brewing wastewater</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=brewing%20wastewater"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=brewing%20wastewater"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1261,8 +1274,8 @@
                         <tr>
                             <td>
                                 <strong>LiNixCoyMn1-x-yO2 black mass</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=LiNixCoyMn1-x-yO2%20black%20mass"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=LiNixCoyMn1-x-yO2%20black%20mass"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>0.2</td>
                             <td>g/L</td>
@@ -1276,8 +1289,8 @@
                         <tr>
                             <td>
                                 <strong>isopropyl beta-D-thiogalactopyranoside</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=isopropyl%20beta-D-thiogalactopyranoside"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=isopropyl%20beta-D-thiogalactopyranoside"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>0.5</td>
                             <td>mM</td>
@@ -1342,36 +1355,28 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20brewing-wastewater%20NCM%20bioleaching%20culture"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20brewing-wastewater%20NCM%20bioleaching%20culture"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: anaerobic brewing-wastewater NCM bioleaching culture ↗
+                    Search HabitatMech (anaerobic brewing-wastewater NCM bioleaching culture) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_70863.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A70863"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Shewanella oneidensis MR-1 SO3ΔmtrC ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Shewanella%20oneidensis%20MR-1%20SO3%CE%94mtrC"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Shewanella oneidensis MR-1 SO3ΔmtrC ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1423.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1423"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Bacillus subtilis 168 BS3 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20subtilis%20168%20BS3"
+
+
+
+                <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=LITHIUM"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Bacillus subtilis 168 BS3 ↗
-                </a>
-
-
-
-                <a href="https://culturebotai.github.io/CMMMech/browse.html?q=LITHIUM"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    CMMMech (Critical Minerals &amp; REE) ↗
+                    Search CMMMech (Critical Minerals &amp; REE) ↗
                 </a>
 
                 <a href="https://culturebotai.github.io/CultureMech/"
@@ -1799,6 +1804,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

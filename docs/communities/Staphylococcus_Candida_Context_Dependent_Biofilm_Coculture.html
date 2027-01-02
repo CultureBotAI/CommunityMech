@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=interkingdom%20laboratory%20biofilm"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=interkingdom%20laboratory%20biofilm"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -493,8 +508,7 @@
                                 NCBITaxon:1280
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1280.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Staphylococcus%20aureus" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1280" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -550,8 +564,7 @@
                                 NCBITaxon:5476
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_5476.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Candida%20albicans" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A5476" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -657,8 +670,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -724,8 +737,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -784,10 +797,10 @@
                     copper(2+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=29036"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:29036</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=copper%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=copper%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=copper%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=copper%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -800,8 +813,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -868,8 +881,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -944,8 +957,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1011,8 +1024,8 @@
                         gene expression
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0010467"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0010467</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=gene%20expression"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=gene%20expression"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1501,36 +1514,28 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=interkingdom%20laboratory%20biofilm"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=interkingdom%20laboratory%20biofilm"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: interkingdom laboratory biofilm ↗
+                    Search HabitatMech (interkingdom laboratory biofilm) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1280.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1280"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Staphylococcus aureus ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Staphylococcus%20aureus"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Staphylococcus aureus ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_5476.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A5476"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Candida albicans ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Candida%20albicans"
+
+
+
+                <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=COPPER"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Candida albicans ↗
-                </a>
-
-
-
-                <a href="https://culturebotai.github.io/CMMMech/browse.html?q=COPPER"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    CMMMech (Critical Minerals &amp; REE) ↗
+                    Search CMMMech (Critical Minerals &amp; REE) ↗
                 </a>
 
                 <a href="https://culturebotai.github.io/CultureMech/"
@@ -2066,6 +2071,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

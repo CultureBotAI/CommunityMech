@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml"
@@ -129,8 +130,22 @@ def test_batch30_preserves_topology_and_records_all_decisions_history_and_limits
         assert row["status"] == "reviewed" and row["outcome"] == "changed"
         assert not row["removed_node_decisions"] and not row["removed_edge_decisions"]
         assert row["curation_events_added"] == 1 and len(row["history_files"]) == 1
-        assert doc["curation_history"][-1]["llm_assisted"] is True
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert yaml.safe_load(raw)["curation_history"][-1]["llm_assisted"] is True
+        expected = row["record_sha256"]
+        if row["id"] == "CommunityMech:000209":
+            ledger_path = LEDGER.with_name("20270101-cobalamin-process-2654.yaml")
+            (successor,) = yaml.safe_load(ledger_path.read_text())["records"]
+            assert successor["id"] == row["id"] and successor["path"] == row["path"]
+            assert successor["review_file"] == str(ledger_path.relative_to(ROOT))
+            assert successor["supersedes_review"] == {
+                "review_file": str(LEDGER.relative_to(ROOT)),
+                "record_sha256": expected,
+            }
+            assert successor["original_sha256"] == expected
+            assert successor["edges_after"] == row["edges_after"]
+            expected = successor["record_sha256"]
+        assert hashlib.sha256(raw).hexdigest() == expected
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(
             n["name"] for n in doc["ecological_interactions"]
         )
@@ -147,3 +162,14 @@ def test_batch30_preserves_topology_and_records_all_decisions_history_and_limits
     )
     for path, digest in ledger["reference_cache_original_hashes"].items():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+
+
+def test_fusaro_respiration_stays_in_prose_without_a_transporter_link():
+    _, docs = records()
+    support, insufficient, output = docs[2]["ecological_interactions"]
+    assert "organohalide respiration" in output["description"]
+    assert [p["term"] for p in support["biological_processes"]] == [
+        {"id": "GO:0009236", "label": "cobalamin biosynthetic process"}
+    ]
+    assert "biological_processes" not in insufficient
+    assert "biological_processes" not in output

@@ -5,13 +5,15 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-three-records-batch18.yaml"
 
 
 def load(stem):
-    return yaml.safe_load((ROOT / "kb/communities" / (stem + ".yaml")).read_text())
+    return yaml.safe_load(reviewed_bytes(ROOT / "kb/communities" / (stem + ".yaml")))
 
 
 def test_ethanol_feedback_is_not_reverse_donation_or_exclusive_mechanism():
@@ -78,8 +80,8 @@ def test_batch18_ledger_accounts_for_every_node_and_arrow():
     assert len(ledger["records"]) == 3
     removed_count = 0
     for row in ledger["records"]:
-        raw = (ROOT / row["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(row)
         doc = yaml.safe_load(raw)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert len(names) == 3

@@ -5,6 +5,8 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-two-records-batch25.yaml"
@@ -135,7 +137,21 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
     assert not any(r["removed_edge_decisions"] for r in rows)
     assert sum(len(r["history_files"]) for r in rows) == 2
     for row, doc in zip(rows, docs, strict=True):
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        parent = row
+        if row["id"] == "CommunityMech:000020":
+            ledger_path = LEDGER.with_name("20270101-coscinodiscus-ncbi-2715.yaml")
+            (successor,) = yaml.safe_load(ledger_path.read_text())["records"]
+            assert successor["id"] == row["id"] and successor["path"] == row["path"]
+            assert successor["review_file"] == str(ledger_path.relative_to(ROOT))
+            assert successor["supersedes_review"] == {
+                "review_file": str(LEDGER.relative_to(ROOT)),
+                "record_sha256": row["record_sha256"],
+            }
+            assert successor["original_sha256"] == row["record_sha256"]
+            assert successor["edges_after"] == row["edges_after"]
+            parent = successor
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(parent)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(names)
         edges = [
@@ -158,3 +174,22 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
     assert len(ledger["reference_cache_original_hashes"]) == 8
     for path, expected in ledger["reference_cache_original_hashes"].items():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+
+
+def test_coscinodiscus_cs4_keeps_four_ncbi_terms_without_a_gtdb_mapping():
+    _, docs = records()
+    community = docs[1]
+    diatom, cs4, *_ = [member["taxon_term"] for member in community["taxonomy"]]
+    assert diatom["term"]["id"] == "NCBITaxon:33642"
+    assert cs4["preferred_term"] == "Mameliella CS4"
+    partners = [
+        taxon
+        for node in community["ecological_interactions"]
+        for taxon in node.get("participating_taxa", [])
+        if taxon["preferred_term"] == cs4["preferred_term"]
+    ]
+    assert len(partners) == 3
+    for taxon in [cs4, *partners]:
+        assert taxon["term"] == {"id": "NCBITaxon:74032", "label": "Antarctobacter"}
+        assert "gtdb_classification" not in taxon
+    assert cs4["gtdb_grounding_status"] == "UNRESOLVED"

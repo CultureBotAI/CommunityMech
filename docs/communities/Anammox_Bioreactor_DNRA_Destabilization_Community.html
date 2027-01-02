@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20anammox%20bioreactor"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20anammox%20bioreactor"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -466,8 +481,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00002123
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=bioreactor"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=bioreactor"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
 
 
                     </span>
@@ -509,10 +524,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:203682
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_203682.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=anammox%20bacterium" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -549,10 +560,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:2
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_2.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=dissimilatory%20nitrate%20reducing%20%28DNRA%29%20bacteria" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -630,8 +637,8 @@
                         biological process involved in interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -683,18 +690,18 @@
                     ammonium
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=28938"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:28938</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     nitrite
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16301"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16301</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -707,8 +714,8 @@
                         nitrogen cycle metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0071941"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0071941</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nitrogen%20cycle%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nitrogen%20cycle%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -770,18 +777,18 @@
                     nitrite
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16301"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16301</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     ammonium
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=28938"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:28938</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -794,8 +801,8 @@
                         nitrogen cycle metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0071941"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0071941</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nitrogen%20cycle%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nitrogen%20cycle%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -859,8 +866,8 @@
                         growth
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0040007"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0040007</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=growth"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=growth"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -934,26 +941,26 @@
                     nitrate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17632"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17632</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     nitrite
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16301"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16301</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrite"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrite"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     ammonium
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=28938"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:28938</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=ammonium"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=ammonium"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -966,8 +973,8 @@
                         nitrogen cycle metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0071941"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0071941</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nitrogen%20cycle%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nitrogen%20cycle%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1015,6 +1022,57 @@
         </section>
 
         <!-- Associated Datasets -->
+
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Anammox bioreactor metagenomes</strong>
+
+                            <br><span class="dataset-description">Shotgun metagenomic data from the laboratory reactor across startup, destabilization and recovery.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA511011" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA511011</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Anammox Bioreactor on Figshare</strong>
+
+                            <br><span class="dataset-description">Project with 16S rRNA gene data, representative OTUs and R analysis resources for the same reactor study.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>FIGSHARE</td>
+                        <td>
+
+                            <a href="https://figshare.com/projects/Anammox_Bioreactor/59324" class="term-link" target="_blank" rel="noopener noreferrer">59324</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
@@ -1202,8 +1260,8 @@
                         <tr>
                             <td>
                                 <strong>ammonium</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=ammonium"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=ammonium"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1220,8 +1278,8 @@
                         <tr>
                             <td>
                                 <strong>nitrite</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrite"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrite"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1238,8 +1296,8 @@
                         <tr>
                             <td>
                                 <strong>bicarbonate</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=bicarbonate"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=bicarbonate"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1333,30 +1391,12 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20anammox%20bioreactor"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20anammox%20bioreactor"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory anammox bioreactor ↗
+                    Search HabitatMech (laboratory anammox bioreactor) ↗
                 </a>
 
 
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_203682.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: anammox bacterium ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=anammox%20bacterium"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: anammox bacterium ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_2.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: dissimilatory nitrate reducing (DNRA) bacteria ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=dissimilatory%20nitrate%20reducing%20%28DNRA%29%20bacteria"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: dissimilatory nitrate reducing (DNRA) bacteria ↗
-                </a>
 
 
 
@@ -1893,6 +1933,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

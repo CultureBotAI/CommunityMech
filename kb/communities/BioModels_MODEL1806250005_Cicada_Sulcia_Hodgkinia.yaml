@@ -11,15 +11,21 @@ environment_term:
     id: ENVO:01001002
     label: animal-associated environment
   notes: Multi-compartment metabolic model of the obligate intracellular bacteriome symbiosis in the dog-day cicada Neotibicen canicularis (PMID:30254121).
+host:
+  preferred_term: Neotibicen canicularis
+  term:
+    id: NCBITaxon:1699721
+    label: Neotibicen canicularis
+  microbial_status: NOT_REPORTED
+  description: The cicada host compartment exchanges nutrients with both bacterial symbionts in the computational model.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: 'We studied three xylem-feeding insects: the spittlebug Philaenus spumarius, the sharpshooter Graphocephala coccinea,
+      and the cicada Neotibicen canicularis.'
+    explanation: The cicada model represents Neotibicen canicularis as the insect host.
 taxonomy:
-- taxon_term:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
-    gtdb_grounding_status: NO_GTDB_EQUIVALENT
-  functional_role:
-  - CROSS_FEEDER
 - taxon_term:
     preferred_term: Sulcia
     term:
@@ -49,16 +55,32 @@ taxonomy:
 associated_datasets:
 - title: BioModels model file
   dataset_type: OTHER
-  repository: OTHER
+  repository: BIOMODELS
   accession: Neotibicen_iNA533.xml
   url: https://www.ebi.ac.uk/biomodels/MODEL1806250005
-  description: Multi-compartment SBML model for cicada symbiosis.
-- title: Primary publication
-  dataset_type: OTHER
-  repository: OTHER
-  accession: PMID:30254121
-  url: https://pubmed.ncbi.nlm.nih.gov/30254121/
-  description: Study on the cost of metabolic interactions in insect-bacterial symbioses.
+  description: Multi-compartment SBML model for cicada symbiosis. BioModels lists MODEL1806250005 as NON_CURATED.
+    The archived file (781,250 bytes) differs in size from the author file (774,012 bytes). File identities alone
+    establish neither strain resolution nor reproducibility. The model was not run.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: 'submitted to the BioModels database ( 70 ) with the following identifiers: MODEL1806250003, MODEL1806250004,
+      and MODEL1806250005'
+    explanation: The paper supplies the submission identifier. The BioModels file list identifies the focal file.
+- title: Neotibicen canicularis study project
+  dataset_type: MULTI_OMICS
+  repository: NCBI_BIOPROJECT
+  accession: PRJNA343314
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA343314
+  description: The cicada project covers host transcriptome and symbiont genome work. Its archive links
+    nine RNA-seq runs and one distinct Sulcia assembly. Raw data were not inspected.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: PRJNA341855 , PRJNA342845 , and PRJNA343314 for the insect transcriptomes
+    explanation: The paper lists all three projects. NCBI assigns PRJNA343314 to Neotibicen canicularis.
 ecological_interactions:
 - name: Sulcia Essential Amino Acid Provisioning
   description: COMPUTATIONAL - the cicada model predicts Sulcia export of 8 essential amino acids and reciprocal
@@ -67,17 +89,13 @@ ecological_interactions:
     or a host-specific measured percentage. MUTUALISM denotes modeled reciprocal nutrition, not experimentally traced
     transfer.
   interaction_type: MUTUALISM
-  scope: PAIRWISE
-  source_taxon:
-    preferred_term: Sulcia
+  scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Sulcia
     term:
       id: NCBITaxon:336809
       label: Candidatus Karelsulcia
-  target_taxon:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
+  host_participation: RECIPROCAL
   metabolites:
   - preferred_term: L-leucine
     term:
@@ -114,17 +132,13 @@ ecological_interactions:
     Near metabolic segregation is not a universal absence of exchange; direct host regulatory control remains a
     PARTIAL interpretation.
   interaction_type: MUTUALISM
-  scope: PAIRWISE
-  source_taxon:
-    preferred_term: Hodgkinia
+  scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Hodgkinia
     term:
       id: NCBITaxon:573657
       label: Candidatus Hodgkinia
-  target_taxon:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
+  host_participation: RECIPROCAL
   evidence:
   - reference: PMID:30254121
     supports: SUPPORT
@@ -153,6 +167,16 @@ ecological_interactions:
     events.
   interaction_type: MUTUALISM
   scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Sulcia
+    term:
+      id: NCBITaxon:336809
+      label: Candidatus Karelsulcia
+  - preferred_term: Hodgkinia
+    term:
+      id: NCBITaxon:573657
+      label: Candidatus Hodgkinia
+  host_participation: RECIPROCAL
   biological_processes:
   - preferred_term: biological process involved in interspecies interaction between organisms
     term:
@@ -184,9 +208,32 @@ external_resources:
   - reference: PMID:30254121
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
-    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced
-      Genomes.
+    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced Genomes.
     explanation: Supports that this model is one of the insect-bacterial symbiosis metabolic reconstructions.
+- name: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced Genomes
+  repository: OTHER
+  resource_id: PMID:30254121
+  url: https://pubmed.ncbi.nlm.nih.gov/30254121/
+  description: Comparative computational study of three insect symbioses. Only the focal host project and model
+    file are linked here. DOI 10.1128/mBio.01433-18 (PMC6156193).
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced
+    explanation: Identifies the cited publication by title.
+- name: Author model for the cicada symbiosis
+  repository: GITHUB
+  resource_id: Bessem06/Hemipteran/Models/Neotibicen_iNA533.xml
+  url: https://github.com/Bessem06/Hemipteran/blob/bb20c83c112331442b19a7b5f16f6cd6389221b4/Models/Neotibicen_iNA533.xml
+  description: Author SBML file for Neotibicen canicularis at the linked revision. Its size differs from the BioModels
+    copy. No simulation was performed.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: deposited in GitHub ( https://github.com/Bessem06/Hemipteran )
+    explanation: The article identifies the authors’ repository.
 discussions:
 - discussion_id: insect_model_nitrogen_and_host_control
   prompt: Do measured partner fluxes and host regulatory perturbations confirm the modeled nutritional organization?
@@ -213,4 +260,19 @@ curation_history:
   curator: antigravity
   action: CURATE_ENVIRONMENT
   changes: 'Populate missing environment_term (ENVO:01001002 animal-associated environment) for the Neotibicen canicularis bacteriome symbiosis model; resolves c2s4-biomodels-missing-environment-term; https://github.com/CultureBotAI/CommunityMech/issues/2072'
+  llm_assisted: true
+- timestamp: '2027-01-01T11:08:25Z'
+  curator: codex
+  action: CURATE_HOST_MEMBERSHIP
+  changes: Count the two symbionts and record the cicada as their host. https://github.com/CultureBotAI/CommunityMech/issues/2419
+  llm_assisted: true
+- timestamp: '2027-01-02T00:24:35Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate the cicada paper, focal BioProject and model files (#2422).
+  llm_assisted: true
+- timestamp: '2027-01-02T01:01:47Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Clarify that PRJNA343314 links nine RNA-seq runs and one distinct Sulcia assembly (#2422).
   llm_assisted: true

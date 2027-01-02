@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:03000033
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=marine%20sediment"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=marine%20sediment"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -491,10 +506,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:588814
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_588814.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-1%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%201%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -539,10 +550,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:1902583
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1902583.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Desulfofervidus%20%28sulfate-reducing%20bacterial%20partner%20of%20ANME-1%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -587,10 +594,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:588816
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_588816.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-2a%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%202a%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -635,10 +638,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:3386252
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3386252.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-2c%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%202c%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -683,10 +682,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:213119
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_213119.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Seep-SRB1%20%28sulfate-reducing%20bacterial%20partner%20of%20ANME-2a%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -731,10 +726,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:213118
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_213118.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Seep-SRB2%20%28additional%20sulfate-reducing%20bacterial%20partner%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -828,10 +819,10 @@
                     methane
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16183"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16183</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=methane"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=methane"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=methane"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=methane"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -844,8 +835,8 @@
                         methane metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0015947"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0015947</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=methane%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=methane%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -937,8 +928,8 @@
                         electron transport chain
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0022900"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0022900</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=electron%20transport%20chain"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=electron%20transport%20chain"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1034,10 +1025,10 @@
                     sulfate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16189"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16189</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=sulfate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=sulfate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=sulfate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=sulfate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1050,8 +1041,8 @@
                         dissimilatory sulfate reduction
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0019420"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0019420</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=dissimilatory%20sulfate%20reduction"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=dissimilatory%20sulfate%20reduction"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1100,8 +1091,201 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Sediment-free methane seep enrichment 16S profiles</strong>
+
+                            <br><span class="dataset-description">The paper cites V4–V5 amplicons. The broader public project contains 20 amplicon runs, including source sediment, and five shotgun runs. Three Guaymas and two Caldera samples explicitly name their consortia. The Santa Monica series uses numbered cultures. Those numbers alone cannot establish a specific assay or partner pairing.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA758896" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA758896</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Redox conduction facilitates direct interspecies electron transport in anaerobic methanotrophic consortia.</strong>
+
+                            <br><span class="dataset-description">The article distinguishes three sediment-free enrichment types.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Redox conduction facilitates direct interspecies electron transport in anaerobic methanotrophic consortia."</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Guaymas ANME-1/Desulfofervidus I</strong>
+
+                            <br><span class="dataset-description">Guaymas Basin, 50°C. The three amplicon samples I, II and III are SAMN48696123, SAMN48696124 and SAMN48696125 respectively (3 May 2017).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN48696123" class="term-link" target="_blank" rel="noopener noreferrer">SAMN48696123</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"The ANME-1/Desulfofervidus (HotSeep-1) enrichment cultures originated from methane-rich, hydrothermally heated sediments of the Guaymas Basin, Gulf of California, and were cultivated at 50°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Santa Monica Basin culture 2, April 2016</strong>
+
+                            <br><span class="dataset-description">Example from the numbered Santa Monica series. The study describes ANME-2a/Seep-SRB1 at 10°C. The sample identifies Basin and culture number without a partner-specific assignment.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN21109098" class="term-link" target="_blank" rel="noopener noreferrer">SAMN21109098</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"ANME-2a/Seep-SRB1 enrichment cultures originated from cold seep sediments of Santa Monica Basin, CA, USA and were cultivated at 10°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Caldera ANME-2a+2c/Seep-SRB1+2 I</strong>
+
+                            <br><span class="dataset-description">Caldera Mud Volcano, 20°C. Amplicon samples I and II are SAMN48696126 and SAMN48696127 respectively (18 March 2021).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN48696126" class="term-link" target="_blank" rel="noopener noreferrer">SAMN48696126</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"The ANME-2a+2c/Seep-SRB1+2 enrichment cultures originated from clastic sediments of Caldera Mud Volcano in the Mediterranean sea and were cultivated at 20°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -1188,66 +1372,12 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=marine%20sediment"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=marine%20sediment"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: marine sediment ↗
+                    Search HabitatMech (marine sediment) ↗
                 </a>
 
 
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_588814.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: ANME-1 (anaerobic methanotrophic archaea, clade 1) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-1%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%201%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: ANME-1 (anaerobic methanotrophic archaea, clade 1) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1902583.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Desulfofervidus (sulfate-reducing bacterial partner of ANME-1) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Desulfofervidus%20%28sulfate-reducing%20bacterial%20partner%20of%20ANME-1%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Desulfofervidus (sulfate-reducing bacterial partner of ANME-1) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_588816.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: ANME-2a (anaerobic methanotrophic archaea, clade 2a) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-2a%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%202a%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: ANME-2a (anaerobic methanotrophic archaea, clade 2a) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3386252.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: ANME-2c (anaerobic methanotrophic archaea, clade 2c) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=ANME-2c%20%28anaerobic%20methanotrophic%20archaea%2C%20clade%202c%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: ANME-2c (anaerobic methanotrophic archaea, clade 2c) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_213119.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Seep-SRB1 (sulfate-reducing bacterial partner of ANME-2a) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Seep-SRB1%20%28sulfate-reducing%20bacterial%20partner%20of%20ANME-2a%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Seep-SRB1 (sulfate-reducing bacterial partner of ANME-2a) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_213118.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Seep-SRB2 (additional sulfate-reducing bacterial partner) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Seep-SRB2%20%28additional%20sulfate-reducing%20bacterial%20partner%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Seep-SRB2 (additional sulfate-reducing bacterial partner) ↗
-                </a>
 
 
 
@@ -1753,6 +1883,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-four-records-batch11.yaml"
@@ -122,7 +123,7 @@ def test_batch11_hash_bound_decisions_cover_every_node_and_arrow():
     assert sum(len(r["retained_edge_decisions"]) for r in rows) == 4
     for row in rows:
         raw = (ROOT / row["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(row)
         doc = yaml.safe_load(raw)
         nodes = doc["ecological_interactions"]
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(

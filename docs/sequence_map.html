@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CommunityMech — Protein Sequence Embedding Map (ESM-2)</title>
+    <script src="theme-toggle.js"></script>
     <style>
         :root {
             --primary: #1e40af;
@@ -12,11 +13,42 @@
             --accent: #0ea5e9;
             --bg: #f8fafc;
             --card: #ffffff;
+            --surface: #f1f5f9;
             --border: #e2e8f0;
             --text: #0f172a;
             --text-light: #475569;
-            --text-muted: #64748b;
+            --text-muted: #52647a;
         }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --primary: #93c5fd;
+            --primary-dark: #bfdbfe;
+            --primary-light: #1e3a5f;
+            --bg: #0b1220;
+            --card: #101827;
+            --surface: #1e293b;
+            --border: #42526b;
+            --text: #f1f5f9;
+            --text-light: #cbd5e1;
+            --text-muted: #a6b5ca;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+            color-scheme: dark;
+            --primary: #93c5fd;
+            --primary-dark: #bfdbfe;
+            --primary-light: #1e3a5f;
+            --bg: #0b1220;
+            --card: #101827;
+            --surface: #1e293b;
+            --border: #42526b;
+            --text: #f1f5f9;
+            --text-light: #cbd5e1;
+            --text-muted: #a6b5ca;
+        }
+        }
+        footer a { color: var(--primary); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -25,7 +57,7 @@
             line-height: 1.5;
         }
         .site-header {
-            background: #ffffff;
+            background: var(--card);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -76,7 +108,7 @@
             transition: background 0.15s, color 0.15s;
         }
         .site-nav a:hover {
-            background: #f1f5f9;
+            background: var(--surface);
             color: var(--primary);
         }
         .site-nav a[aria-current="page"] {
@@ -179,7 +211,7 @@
             border-radius: 6px;
             font-size: 0.875rem;
             color: var(--text);
-            background: #fff;
+            background: var(--card);
         }
         .search-input:focus, .select-input:focus {
             outline: 2px solid var(--primary);
@@ -206,7 +238,7 @@
             margin-bottom: 0.65rem;
             border: 1px solid var(--border);
             border-radius: 8px;
-            background: #f8fafc;
+            background: var(--bg);
             overflow: hidden;
         }
         details.facet summary {
@@ -218,7 +250,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f1f5f9;
+            background: var(--surface);
         }
         .facet-options {
             padding: 0.45rem 0.65rem;
@@ -278,7 +310,7 @@
             align-items: center;
             gap: 0.5rem;
             flex-wrap: wrap;
-            background: #f8fafc;
+            background: var(--bg);
             font-size: 0.8rem;
             color: var(--text-light);
         }
@@ -289,20 +321,20 @@
         .toolbar-btn {
             padding: 0.3rem 0.6rem;
             border: 1px solid var(--border);
-            background: #fff;
+            background: var(--card);
             border-radius: 5px;
             font-size: 0.78rem;
             cursor: pointer;
             color: var(--text);
         }
         .toolbar-btn:hover {
-            background: #f1f5f9;
+            background: var(--surface);
         }
         .canvas-wrap {
             position: relative;
             flex: 1;
             min-height: 580px;
-            background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+            background: radial-gradient(circle at center, var(--card) 0%, var(--bg) 100%);
         }
         #map-canvas {
             width: 100%;
@@ -321,7 +353,8 @@
             padding: 0.55rem 0.75rem;
             border-radius: 8px;
             font-size: 0.78rem;
-            max-width: 300px;
+            width: max-content;
+            max-width: min(300px, 100%);
             z-index: 20;
             display: none;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -375,8 +408,8 @@
             font-weight: 600;
             padding: 0.15rem 0.5rem;
             border-radius: 999px;
-            background: #e2e8f0;
-            color: #1e293b;
+            background: var(--surface);
+            color: var(--text);
         }
         .badge-kb {
             background: #dcfce7;
@@ -393,7 +426,7 @@
             width: 100%;
             text-align: center;
             background: var(--primary);
-            color: #fff;
+            color: var(--card);
             text-decoration: none;
             padding: 0.45rem 0.75rem;
             border-radius: 6px;
@@ -421,7 +454,7 @@
             border-radius: 6px;
             font-size: 0.78rem;
             cursor: pointer;
-            background: #f8fafc;
+            background: var(--bg);
             text-decoration: none;
             color: var(--text);
         }
@@ -544,7 +577,7 @@
 
         const PALETTE = [
             "#2563eb", "#dc2626", "#16a34a", "#d97706", "#9333ea",
-            "#0891b2", "#db2777", "#4f46e5", "#65a30d", "#0d9488",
+            "#0891b2", "#db2777", "#6055ed", "#609909", "#0d9488",
             "#ea580c", "#64748b"
         ];
 
@@ -677,6 +710,8 @@
         }
 
         function draw() {
+            const style = getComputedStyle(canvas);
+            const outline = style.getPropertyValue("--card").trim();
             const w = canvas.clientWidth || 800;
             const h = canvas.clientHeight || 580;
             ctx.clearRect(0, 0, w, h);
@@ -695,7 +730,7 @@
             if (state.selectedAcc && RECORD_BY_ACC.has(state.selectedAcc)) {
                 const sel = RECORD_BY_ACC.get(state.selectedAcc);
                 ctx.save();
-                ctx.strokeStyle = "rgba(79, 70, 229, 0.38)";
+                ctx.strokeStyle = style.getPropertyValue("--text-muted").trim();
                 ctx.lineWidth = 1.6;
                 for (const nn of sel.neighbors || []) {
                     const target = RECORD_BY_ACC.get(nn.accession);
@@ -708,6 +743,8 @@
                 ctx.restore();
             }
 
+            const occupied = [];
+            const labels = [];
             for (const pass of [false, true]) {
                 for (const r of RECORDS) {
                     if (r._visible !== pass) continue;
@@ -716,23 +753,57 @@
                     const isHovered = r.accession === state.hoveredAcc;
                     const radius = isSelected ? 10 : (isHovered ? 8.5 : (r.curated_in_taxa_kb ? 7.2 : 6.2));
                     ctx.save();
-                    ctx.globalAlpha = pass ? 0.94 : 0.14;
+                    ctx.globalAlpha = pass ? 1 : 0.14;
                     ctx.beginPath();
                     ctx.arc(r._cx, r._cy, radius, 0, Math.PI * 2);
                     ctx.fillStyle = color;
                     ctx.fill();
                     ctx.lineWidth = (isSelected || isHovered) ? 2.4 : 1.2;
-                    ctx.strokeStyle = (isSelected || isHovered) ? "#0f172a" : "#ffffff";
+                    ctx.strokeStyle = (isSelected || isHovered) ? style.color : outline;
                     ctx.stroke();
 
-                    if (pass) {
-                        ctx.fillStyle = "#0f172a";
-                        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-                        ctx.fillText(r.gene_symbol, r._cx + radius + 4, r._cy + 4);
-                    }
+                    occupied.push({
+                        left: r._cx - radius, right: r._cx + radius,
+                        top: r._cy - radius, bottom: r._cy + radius
+                    });
+                    if (pass) labels.push({r, radius, priority: isHovered ? 2 : isSelected ? 1 : 0});
                     ctx.restore();
                 }
             }
+
+            // Place labels in screen coordinates after the dots, starting with the active genes.
+            ctx.save();
+            ctx.fillStyle = style.color;
+            ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.textBaseline = "middle";
+            labels.sort((a, b) => b.priority - a.priority);
+            for (const {r, radius, priority} of labels) {
+                const x = r._cx, y = r._cy;
+                if (x < 0 || x > w || y < 0 || y > h) continue;
+                const width = ctx.measureText(r.gene_symbol).width;
+                const gap = radius + 4;
+                const center = Math.max(2, Math.min(x - width / 2, w - width - 2));
+                const choices = [
+                    [x + gap, y], [x - gap - width, y],
+                    [center, y - gap - 7], [center, y + gap + 7]
+                ];
+                // A dense cluster can occupy all four positions next to an active point.
+                if (priority) {
+                    for (let dy = gap + 23; dy < h; dy += 16) {
+                        choices.push([center, y - dy], [center, y + dy]);
+                    }
+                }
+                for (const [left, mid] of choices) {
+                    const right = left + width;
+                    if (left < 2 || right > w - 2 || mid < 8 || mid > h - 8) continue;
+                    if (occupied.some(box => left - 2 < box.right && right + 2 > box.left &&
+                            mid - 8 < box.bottom && mid + 8 > box.top)) continue;
+                    ctx.fillText(r.gene_symbol, left, mid);
+                    occupied.push({left: left - 2, right: right + 2, top: mid - 8, bottom: mid + 8});
+                    break;
+                }
+            }
+            ctx.restore();
 
             document.getElementById("status-count").textContent =
                 `Showing ${visibleCount} of ${RECORDS.length}`;
@@ -884,10 +955,12 @@
             }
             if (best) {
                 tooltip.style.display = "block";
-                tooltip.style.left = Math.min(mx + 14, rect.width - 280) + "px";
-                tooltip.style.top = Math.max(my - 10, 10) + "px";
                 tooltip.innerHTML = `<div class="tooltip-title">${esc(best.gene_symbol)} (${esc(best.organism)})</div>
                     <div class="tooltip-sub">${esc(best.protein_name)} &middot; ${esc(best.guild)}</div>`;
+                // Keep the tooltip clear of the hovered point and its label.
+                tooltip.style.left = Math.max(0, Math.min(mx + 14, rect.width - tooltip.offsetWidth)) + "px";
+                const above = my - tooltip.offsetHeight - 60;
+                tooltip.style.top = (above >= 0 ? above : my + 60) + "px";
             } else {
                 tooltip.style.display = "none";
             }
@@ -985,6 +1058,8 @@
         });
 
         buildFacets();
+        new MutationObserver(draw).observe(document.documentElement, {attributeFilter: ["data-theme"]});
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
         updateAll();

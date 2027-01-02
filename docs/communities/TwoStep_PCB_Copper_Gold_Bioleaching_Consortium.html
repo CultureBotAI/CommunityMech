@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20environment"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20environment"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:160808
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_160808.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acidithiobacillus%20ferrivorans" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A160808" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -538,8 +552,7 @@
                                 NCBITaxon:930
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_930.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acidithiobacillus%20thiooxidans" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A930" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -586,8 +599,7 @@
                                 NCBITaxon:303
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_303.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20putida" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A303" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -632,8 +644,7 @@
                                 NCBITaxon:294
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_294.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20fluorescens" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A294" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -730,10 +741,10 @@
                     copper(2+)
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=29036"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:29036</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=copper%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=copper%282%2B%29"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=copper%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=copper%282%2B%29"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -746,8 +757,8 @@
                         electron transport chain
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0022900"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0022900</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=electron%20transport%20chain"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=electron%20transport%20chain"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -839,18 +850,18 @@
                     glycine
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=15428"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:15428</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=glycine"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=glycine"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=glycine"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=glycine"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     cyanide
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17514"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17514</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cyanide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cyanide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cyanide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cyanide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -863,8 +874,8 @@
                         glycine metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006544"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006544</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=glycine%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=glycine%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -943,18 +954,18 @@
                     cyanide
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17514"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17514</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cyanide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cyanide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cyanide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cyanide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     gold atom
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=29287"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:29287</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=gold%20atom"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=gold%20atom"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=gold%20atom"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=gold%20atom"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -967,8 +978,8 @@
                         glycine metabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006544"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006544</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=glycine%20metabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=glycine%20metabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1100,47 +1111,31 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20environment"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20environment"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory environment ↗
+                    Search HabitatMech (laboratory environment) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_160808.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A160808"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Acidithiobacillus ferrivorans ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acidithiobacillus%20ferrivorans"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Acidithiobacillus ferrivorans ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_930.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A930"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Acidithiobacillus thiooxidans ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acidithiobacillus%20thiooxidans"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Acidithiobacillus thiooxidans ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_303.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A303"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Pseudomonas putida ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20putida"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas putida ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_294.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A294"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Pseudomonas fluorescens ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20fluorescens"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas fluorescens ↗
                 </a>
 
 
@@ -1605,6 +1600,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

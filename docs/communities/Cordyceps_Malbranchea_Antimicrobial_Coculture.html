@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20fungal%20natural-product%20coculture"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20fungal%20natural-product%20coculture"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:73501
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_73501.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Cordyceps%20militaris%20ZYb8" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A73501" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -531,10 +545,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:1220168
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1220168.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Malbranchea%20ostraviensis%20SS1" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -687,6 +697,57 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Cordyceps militaris ZYb8 ITS marker</strong>
+
+                            <br><span class="dataset-description">ZYb8, NCBITaxon:73501, 450 bp. ENA gives Zixi Mountain, Chuxiong Prefecture. The indexed Fungal material preview associates the accession with the paper and places both isolates in Xishan Park. The direct submission has no article DOI or PMID cross-reference. The abstract names the strain but gives no ITS accession or collection site.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_ITS</span></td>
+                        <td>ENA</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/ena/browser/view/PV745687.1" class="term-link" target="_blank" rel="noopener noreferrer">PV745687.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Malbranchea ostraviensis SS1 ITS marker</strong>
+
+                            <br><span class="dataset-description">SS1, NCBITaxon:1220168, 490 bp. ENA gives Xishan Park, Kunming. The indexed Fungal material preview associates the accession with the paper and places both isolates in Xishan Park. The direct submission has no article DOI or PMID cross-reference. The abstract names the strain but gives no ITS accession or collection site.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_ITS</span></td>
+                        <td>ENA</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/ena/browser/view/PV739499.1" class="term-link" target="_blank" rel="noopener noreferrer">PV739499.1</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -774,29 +835,16 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20fungal%20natural-product%20coculture"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20fungal%20natural-product%20coculture"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory fungal natural-product coculture ↗
+                    Search HabitatMech (laboratory fungal natural-product coculture) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_73501.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A73501"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Cordyceps militaris ZYb8 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Cordyceps%20militaris%20ZYb8"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Cordyceps militaris ZYb8 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1220168.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Malbranchea ostraviensis SS1 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Malbranchea%20ostraviensis%20SS1"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Malbranchea ostraviensis SS1 ↗
                 </a>
 
 
@@ -1206,6 +1254,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

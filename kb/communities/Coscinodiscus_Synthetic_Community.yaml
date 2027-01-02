@@ -69,20 +69,13 @@ taxonomy:
 - taxon_term:
     preferred_term: Mameliella CS4
     term:
-      id: NCBITaxon:1434019
-      label: Mameliella
-    gtdb_grounding_status: GROUNDED
-    gtdb_classification:
-      gtdb_id: GTDB:g__Mameliella
-      gtdb_taxon: Mameliella
-      gtdb_lineage: d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Rhodobacterales;f__Rhodobacteraceae;g__Mameliella
-      ncbi_source_id: NCBITaxon:1434019
-      majority_fraction: 1.0
-      support_genomes: 3
-      total_genomes: 3
-      is_reclassified: false
-      mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [grounded at g__ rank; 1 GTDB taxa under the NCBI taxon]
-    notes: 'Roseobacteraceae member that extended the diatom''s stationary phase and reduced dead algal
+      id: NCBITaxon:74032
+      label: Antarctobacter
+    gtdb_grounding_status: UNRESOLVED
+    notes: 'The study calls this isolate Mameliella CS4. NCBI lists Mameliella as a synonym of Antarctobacter.
+      The NCBI ID identifies the genus only. The pinned NCBI2GTDB crosswalk has no match for Antarctobacter.
+
+      Roseobacteraceae member that extended the diatom''s stationary phase and reduced dead algal
       cells in later culture stages. CS4 possessed complete genes for DMSP metabolism via both demethylation
       and cleavage pathways, indicating capacity for processing diatom-derived organic sulfur compounds.
 
@@ -265,8 +258,8 @@ ecological_interactions:
   participating_taxa:
   - preferred_term: Mameliella CS4
     term:
-      id: NCBITaxon:1434019
-      label: Mameliella
+      id: NCBITaxon:74032
+      label: Antarctobacter
   - preferred_term: Roseovarius Rose1
     term:
       id: NCBITaxon:74030
@@ -318,8 +311,8 @@ ecological_interactions:
       label: Coscinodiscus radiatus
   - preferred_term: Mameliella CS4
     term:
-      id: NCBITaxon:1434019
-      label: Mameliella
+      id: NCBITaxon:74032
+      label: Antarctobacter
   - preferred_term: Roseovarius Rose1
     term:
       id: NCBITaxon:74030
@@ -420,8 +413,8 @@ ecological_interactions:
       label: Coscinodiscus radiatus
   - preferred_term: Mameliella CS4
     term:
-      id: NCBITaxon:1434019
-      label: Mameliella
+      id: NCBITaxon:74032
+      label: Antarctobacter
   - preferred_term: Roseovarius Rose1
     term:
       id: NCBITaxon:74030
@@ -714,6 +707,46 @@ discussions:
     remain in #1359.'
   posed_by: codex
   posed_date: '2026-10-05'
+associated_datasets:
+- accession: PRJNA748384
+  title: Bacterial genomes from the synthetic phytoplankton study
+  description: The study combined Coscinodiscus radiatus with four bacterial isolates. The abstract names
+    their genera but gives no project, strain or BioSample identifiers. NCBI lists six assemblies for
+    the project. CS4, Rose1, Crocei1 and CS1 correspond to this community. CR1 and CW3 are additional
+    project entries. The assembly list does not establish run counts.
+  dataset_type: GENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA748384
+  publication: PMID:36300970
+  evidence:
+  - reference: PMID:36300970
+    supports: PARTIAL
+    evidence_source: abstract
+    snippet: Coscinodiscus radiatus, and 4 phylogenetically distinctive bacterial isolates, Mameliella
+      sp., Roseovarius sp., Croceibacter sp., and Marinobacter sp.
+    explanation: The abstract supports the four genera in the study community. The individual isolate
+      and BioSample assignments come from NCBI.
+external_resources:
+- name: BioSample for CS4
+  repository: OTHER
+  resource_id: SAMN20327606
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN20327606
+  description: CS4 in the bacterial genome project PRJNA748384 of the Coscinodiscus study.
+- name: BioSample for Rose1
+  repository: OTHER
+  resource_id: SAMN20327607
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN20327607
+  description: Rose1 in the bacterial genome project PRJNA748384 of the Coscinodiscus study.
+- name: BioSample for Crocei1
+  repository: OTHER
+  resource_id: SAMN20327608
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN20327608
+  description: Crocei1 in the bacterial genome project PRJNA748384 of the Coscinodiscus study.
+- name: BioSample for CS1
+  repository: OTHER
+  resource_id: SAMN20327609
+  url: https://www.ncbi.nlm.nih.gov/biosample/SAMN20327609
+  description: CS1 in the bacterial genome project PRJNA748384 of the Coscinodiscus study.
 curation_history:
 - timestamp: '2026-10-06T02:52:27Z'
   curator: codex
@@ -724,4 +757,25 @@ curation_history:
     algal recovery rather than global mutualism.; Preserve real pooled nutrient responses and the CS4 negative control
     without individual-vitamin rescue or exact B12-form claims.; Retain empirical community inhibition and phase-specific
     model success without reciprocal harm or universal exclusion of higher-order interactions. Issue #1357; reports/causal_graph_review/decisions/20261005-two-records-batch25.yaml'
+  llm_assisted: true
+- timestamp: '2027-01-01T12:15:09Z'
+  curator: codex
+  action: CORRECT_TAXON_ID
+  changes: Updated the NCBI genus for Mameliella CS4 in all five slots (#2715).
+  llm_assisted: true
+- timestamp: '2027-01-01T14:47:31Z'
+  curator: codex
+  action: WITHDRAW_GTDB_MAPPING
+  changes: Withdrew the old Mameliella GTDB match (3/3 genomes) for CS4. Its current mapping is unresolved
+    (#2715).
+  llm_assisted: true
+- timestamp: '2027-01-01T15:11:16Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Identify the four focal bacterial samples in the larger phytoplankton genome project. (#2576)
+  llm_assisted: true
+- timestamp: '2027-01-01T22:00:04Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate the four published genera from the archive isolate mappings. (#2576)
   llm_assisted: true

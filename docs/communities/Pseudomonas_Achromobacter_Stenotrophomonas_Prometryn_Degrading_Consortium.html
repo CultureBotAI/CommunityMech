@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00002116
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=contaminated%20soil"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=contaminated%20soil"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -491,10 +506,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:286
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_286.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20sp.%20ZM-1" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -539,10 +550,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:222
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_222.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Achromobacter%20sp.%20ZM-2" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -587,10 +594,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:40323
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_40323.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20sp.%20ZM-3" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -686,8 +689,8 @@
                         xenobiotic catabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042178"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042178</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=xenobiotic%20catabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=xenobiotic%20catabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -764,8 +767,8 @@
                         xenobiotic catabolic process
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042178"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042178</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=xenobiotic%20catabolic%20process"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=xenobiotic%20catabolic%20process"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -842,16 +845,16 @@
                         response to xenobiotic stimulus
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009410"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009410</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=response%20to%20xenobiotic%20stimulus"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=response%20to%20xenobiotic%20stimulus"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         growth
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0040007"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0040007</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=growth"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=growth"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -900,39 +903,12 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=contaminated%20soil"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=contaminated%20soil"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: contaminated soil ↗
+                    Search HabitatMech (contaminated soil) ↗
                 </a>
 
 
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_286.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Pseudomonas sp. ZM-1 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20sp.%20ZM-1"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas sp. ZM-1 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_222.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Achromobacter sp. ZM-2 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Achromobacter%20sp.%20ZM-2"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Achromobacter sp. ZM-2 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_40323.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Stenotrophomonas sp. ZM-3 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20sp.%20ZM-3"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Stenotrophomonas sp. ZM-3 ↗
-                </a>
 
 
 
@@ -1390,6 +1366,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

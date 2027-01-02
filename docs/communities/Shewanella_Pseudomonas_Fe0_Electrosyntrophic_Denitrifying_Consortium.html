@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00002124
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20Fe0-fed%20denitrification%20system%20%28water/wastewater%20treatment%29"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20Fe0-fed%20denitrification%20system%20%28water/wastewater%20treatment%29"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:70863
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_70863.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Shewanella%20oneidensis" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A70863" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -553,8 +567,7 @@
                                 NCBITaxon:287
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_287.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20aeruginosa" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A287" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -660,8 +673,8 @@
                         electron transport chain
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0022900"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0022900</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=electron%20transport%20chain"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=electron%20transport%20chain"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -720,10 +733,10 @@
                     nitrate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17632"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17632</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -736,8 +749,8 @@
                         denitrification
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0019333"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0019333</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=denitrification"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=denitrification"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -811,10 +824,10 @@
                     nitrate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17632"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17632</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=nitrate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=nitrate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -827,8 +840,8 @@
                         denitrification
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0019333"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0019333</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=denitrification"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=denitrification"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -950,8 +963,8 @@
                         <tr>
                             <td>
                                 <strong>metallic iron (Fe0)</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=metallic%20iron%20%28Fe0%29"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=metallic%20iron%20%28Fe0%29"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -965,8 +978,8 @@
                         <tr>
                             <td>
                                 <strong>nitrate</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=nitrate"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=nitrate"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1044,29 +1057,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20Fe0-fed%20denitrification%20system%20%28water/wastewater%20treatment%29"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20Fe0-fed%20denitrification%20system%20%28water/wastewater%20treatment%29"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: anaerobic Fe0-fed denitrification system (water/wastewater treatment) ↗
+                    Search HabitatMech (anaerobic Fe0-fed denitrification system (water/wastewater treatment)) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_70863.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A70863"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Shewanella oneidensis ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Shewanella%20oneidensis"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Shewanella oneidensis ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_287.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A287"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Pseudomonas aeruginosa ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Pseudomonas%20aeruginosa"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Pseudomonas aeruginosa ↗
                 </a>
 
 
@@ -1526,6 +1531,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

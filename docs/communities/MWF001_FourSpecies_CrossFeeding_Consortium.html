@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20synthetic%20bacterial%20community"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20synthetic%20bacterial%20community"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:358
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_358.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Agrobacterium%20tumefaciens%20MWF001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A358" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -532,8 +546,7 @@
                                 NCBITaxon:285
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_285.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Comamonas%20testosteroni%20MWF001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A285" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -572,8 +585,7 @@
                                 NCBITaxon:33918
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_33918.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Microbacterium%20liquefaciens%20MWF001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A33918" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -612,8 +624,7 @@
                                 NCBITaxon:529
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_529.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Ochrobactrum%20anthropi%20MWF001" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A529" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -1106,8 +1117,8 @@
                         <tr>
                             <td>
                                 <strong>M9 salts</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=M9%20salts"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=M9%20salts"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1121,8 +1132,8 @@
                         <tr>
                             <td>
                                 <strong>HMB</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=HMB"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=HMB"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1136,8 +1147,8 @@
                         <tr>
                             <td>
                                 <strong>defined single or paired carbon source</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=defined%20single%20or%20paired%20carbon%20source"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=defined%20single%20or%20paired%20carbon%20source"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>90</td>
                             <td>mM carbon atoms</td>
@@ -1202,47 +1213,31 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=laboratory%20synthetic%20bacterial%20community"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=laboratory%20synthetic%20bacterial%20community"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: laboratory synthetic bacterial community ↗
+                    Search HabitatMech (laboratory synthetic bacterial community) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_358.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A358"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Agrobacterium tumefaciens MWF001 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Agrobacterium%20tumefaciens%20MWF001"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Agrobacterium tumefaciens MWF001 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_285.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A285"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Comamonas testosteroni MWF001 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Comamonas%20testosteroni%20MWF001"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Comamonas testosteroni MWF001 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_33918.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A33918"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Microbacterium liquefaciens MWF001 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Microbacterium%20liquefaciens%20MWF001"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Microbacterium liquefaciens MWF001 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_529.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A529"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Ochrobactrum anthropi MWF001 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Ochrobactrum%20anthropi%20MWF001"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Ochrobactrum anthropi MWF001 ↗
                 </a>
 
 
@@ -1674,6 +1669,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -109,11 +109,29 @@ Both commands should print nothing.
 |---|---|
 | `METPO:1000000` | METPO root (use as `SC %` parent only when no closer parent exists) |
 | `METPO:1000525` | "microbe" — use as `DOMAIN` for predicates whose subject is a microbial taxon |
-| `METPO:1007NNN` | **Placeholder** range for new class proposals from KG-Microbe / CommunityMech (reserved per the SKILL.md placeholder policy). Real METPO IDs are minted upstream after sign-off. |
-| `METPO:2007NNN` | **Placeholder** range for new predicate proposals from this pipeline. |
 
-Within `METPO:1007NNN` and `METPO:2007NNN`, allocate contiguous numeric blocks
-per enum so the file scans easily. The v1 proposal uses:
+Allocate class and property placeholders separately, above the maximum for
+that kind across **all cohorts**, even when extending an older cohort. Run
+this from the repository root to print the next free ID for each kind.
+
+```bash
+for kind in classes properties; do
+  awk -F '\t' -v kind="$kind" '
+    FNR > 2 && $1 ~ /^METPO:[0-9]+$/ {
+      id = substr($1, 7) + 0
+      if (id > max) max = id
+    }
+    END {
+      if (!max) exit 1
+      printf "%s METPO:%d\n", kind, max + 1
+    }
+  ' proposals/*/metpo_proposal_"$kind"_robot.tsv
+done
+```
+
+Use contiguous blocks per enum and document them in `proposal.md`.
+Run `uv run pytest tests/test_proposal_ids_are_unique.py` before submitting.
+Real IDs are minted upstream. The v1 proposal used these blocks:
 
 - `1007100`–`1007102` — top-level domain classes
 - `1007103`–`1007110` — `FunctionalRoleEnum`
@@ -125,9 +143,6 @@ per enum so the file scans easily. The v1 proposal uses:
 - `1007180`–`1007184` — `EcologicalStateEnum`
 - `1007190`–`1007193` — `CommunityOriginEnum`
 - `1007200`–`1007220` — `CommunityCategoryEnum`
-
-Future cohorts should pick a fresh block starting at `1007300+` or higher to
-avoid collision; document the new block in `proposal.md`.
 
 ---
 
@@ -158,7 +173,7 @@ Skip enums that are pure machine identifiers (e.g., `DatasetTypeEnum`,
 
 For each enum:
 
-- **Pick a parent class** (will be `METPO:1007NNN` enum-parent — invent one if
+- **Pick a parent class** (use an enum parent — invent one if
   none exists). Definition source: schema enum's own `description:` field.
   Cite as `CommunityMech:communitymech.yaml#<EnumName>`.
 - **Decide on intermediate parents**:
@@ -315,9 +330,8 @@ Add new rows to the **same** `metpo_proposal_*.tsv` files in the
 **same** cohort directory. Append-only — never reorder or
 renumber existing rows. Conventions:
 
-- New rows use a **contiguous fresh block** within the same
-  `METPO:1007NNN` / `METPO:2007NNN` range. Pick a block at least
-  10 above the highest existing ID to leave room for v1 patches.
+- New rows use a **contiguous fresh block** at least 10 above the maximum
+  for that kind across all cohorts (see ID-space conventions) to leave room for v1 patches.
   Document the new block in `proposal.md` under the ID space
   section.
 - Same `subset` tag as the rest of the cohort. The tag identifies
@@ -342,8 +356,7 @@ with:
 
 - Fresh `subset` tag: bump the month-year suffix
   (`metpo_communitymech_2026_05` → `metpo_communitymech_2026_07`).
-- Fresh **ID block** in the `1007NNN` / `2007NNN` placeholder
-  range, **not overlapping with v1**. Document the new block in
+- Fresh **ID block** above all cohorts (see ID-space conventions). Document the new block in
   v2's `proposal.md`.
 - v2 `proposal.md` must include a `## Relationship to v1` section
   that names every v1 ID retired or redefined, with the reason.

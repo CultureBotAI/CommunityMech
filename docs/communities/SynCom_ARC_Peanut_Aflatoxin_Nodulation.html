@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00005801
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=peanut%20rhizosphere"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=peanut%20rhizosphere"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,10 +507,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:1386
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1386.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20%28ARC%20strains%20Bl13-2C11%2C%20Ba13-20E05%2C%20Bm14-5G09%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -532,10 +543,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:547
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_547.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Enterobacter%20%28ARC%20strain%20El17-4B09%29" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -572,10 +579,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:374
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_374.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bradyrhizobium%20PHNZY-24-6" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -619,8 +622,7 @@
                                 NCBITaxon:5059
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_5059.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Aspergillus%20flavus" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A5059" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -658,10 +660,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:3818
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3818.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=peanut" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -756,8 +754,8 @@
                         biological process involved in interspecies interaction between organisms
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0044419"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0044419</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biological%20process%20involved%20in%20interspecies%20interaction%20between%20organisms"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -842,16 +840,16 @@
                         nodulation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009877"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009877</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nodulation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nodulation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         nitrogen fixation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009399"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009399</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nitrogen%20fixation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nitrogen%20fixation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -923,24 +921,24 @@
                         nodulation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009877"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009877</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nodulation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nodulation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         nitrogen fixation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0009399"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0009399</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=nitrogen%20fixation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=nitrogen%20fixation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         photosynthesis
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0015979"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0015979</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=photosynthesis"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=photosynthesis"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -1124,8 +1122,8 @@
                         <tr>
                             <td>
                                 <strong>potato infusion</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=potato%20infusion"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=potato%20infusion"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>200</td>
                             <td>g/L</td>
@@ -1139,8 +1137,8 @@
                         <tr>
                             <td>
                                 <strong>dextrose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dextrose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dextrose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>20</td>
                             <td>g/L</td>
@@ -1157,8 +1155,8 @@
                         <tr>
                             <td>
                                 <strong>peanut flour</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=peanut%20flour"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=peanut%20flour"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1.5</td>
                             <td>g/L</td>
@@ -1343,8 +1341,8 @@
                         <tr>
                             <td>
                                 <strong>tryptone</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=tryptone"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=tryptone"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>5</td>
                             <td>g/L</td>
@@ -1358,8 +1356,8 @@
                         <tr>
                             <td>
                                 <strong>yeast extract</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=yeast%20extract"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=yeast%20extract"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>3</td>
                             <td>g/L</td>
@@ -1373,8 +1371,8 @@
                         <tr>
                             <td>
                                 <strong>calcium chloride</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=calcium%20chloride"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=calcium%20chloride"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>10</td>
                             <td>mM</td>
@@ -1429,56 +1427,16 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=peanut%20rhizosphere"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=peanut%20rhizosphere"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: peanut rhizosphere ↗
+                    Search HabitatMech (peanut rhizosphere) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1386.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Bacillus (ARC strains Bl13-2C11, Ba13-20E05, Bm14-5G09) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20%28ARC%20strains%20Bl13-2C11%2C%20Ba13-20E05%2C%20Bm14-5G09%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Bacillus (ARC strains Bl13-2C11, Ba13-20E05, Bm14-5G09) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_547.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Enterobacter (ARC strain El17-4B09) ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Enterobacter%20%28ARC%20strain%20El17-4B09%29"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Enterobacter (ARC strain El17-4B09) ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_374.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Bradyrhizobium PHNZY-24-6 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bradyrhizobium%20PHNZY-24-6"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Bradyrhizobium PHNZY-24-6 ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_5059.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A5059"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Aspergillus flavus ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Aspergillus%20flavus"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Aspergillus flavus ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3818.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: peanut ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=peanut"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: peanut ↗
                 </a>
 
 
@@ -1959,6 +1917,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

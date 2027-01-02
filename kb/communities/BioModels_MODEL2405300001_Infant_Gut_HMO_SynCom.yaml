@@ -497,16 +497,45 @@ related_ingredients:
 associated_datasets:
 - title: BioModels model archive
   dataset_type: OTHER
-  repository: OTHER
+  repository: BIOMODELS
   accession: Gap-filled_Curated_HMO_GEMs.zip
   url: https://www.ebi.ac.uk/biomodels/MODEL2405300001
-  description: Zipped genome-scale model files submitted with MODEL2405300001.
-- title: Primary publication
-  dataset_type: OTHER
-  repository: OTHER
-  accession: doi:10.1093/ismejo/wrae209
-  url: https://doi.org/10.1093/ismejo/wrae209
-  description: Publication associated with the submitted synthetic infant gut community GEMs.
+  description: BioModels MODEL2405300001 lists this NON_CURATED archive of 13 strain-specific genome-scale models.
+    Archive metadata does not establish experimental validation or successful execution.
+  evidence:
+  - reference: doi:10.1093/ismejo/wrae209
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: metabolic models are stored at the BioModels database (EMBL-EBI) under the accession number MODEL2405300001
+    explanation: The paper supplies the submission identifier. The BioModels file list identifies the focal file.
+- title: BIG-Syc 16S rRNA gene amplicon reads
+  dataset_type: AMPLICON_16S
+  repository: ENA
+  accession: PRJEB72539
+  url: https://www.ebi.ac.uk/ena/browser/view/PRJEB72539
+  description: The ENA run list covers the four- and five-oligosaccharide mixtures and the staggered five-oligosaccharide
+    treatment. The 106 runs include inoculum, mock and control libraries.
+  evidence:
+  - reference: doi:10.1093/ismejo/wrae209
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Raw reads from 16S rRNA gene amplicon sequencing are stored at ENA (EMBL-EBI) as study accession number
+      PRJEB72539
+    explanation: Identifies the amplicon deposit. Run scope follows ENA sample metadata.
+- title: BIG-Syc metaproteomics
+  dataset_type: METAPROTEOMICS
+  repository: PRIDE
+  accession: PXD047785
+  url: https://www.ebi.ac.uk/pride/archive/projects/PXD047785
+  description: PRIDE reports the last three time points per condition for the four- and five-oligosaccharide mixtures
+    and the staggered five-oligosaccharide treatment. Only archive metadata was checked.
+  evidence:
+  - reference: doi:10.1093/ismejo/wrae209
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Raw files from metaproteomics are stored at the PRIDE database (EMBL-EBI) under the accession number
+      PXD047785
+    explanation: Identifies the metaproteomics deposit. The project description specifies the sampling window.
 external_resources:
 - name: BioModels entry
   repository: BIOMODELS
@@ -517,9 +546,33 @@ external_resources:
   - reference: doi:10.1093/ismejo/wrae209
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
-    snippet: Here, we designed BIG-Syc, a synthetic community of 13 strains from the gut of vaginally
-      born, breastfed infants.
+    snippet: Here, we designed BIG-Syc, a synthetic community of 13 strains from the gut of vaginally born, breastfed
+      infants.
     explanation: Supports the synthetic infant gut community context represented by this BioModels entry.
+- name: Resource sharing of an infant gut microbiota synthetic community in combinations of human milk oligosaccharides
+  repository: OTHER
+  resource_id: doi:10.1093/ismejo/wrae209
+  url: https://doi.org/10.1093/ismejo/wrae209
+  description: The BIG-Syc study reporting the 13-strain community, its model collection and experimental datasets.
+    PMID 39423288 (PMC11542058).
+  evidence:
+  - reference: doi:10.1093/ismejo/wrae209
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Resource sharing of an infant gut microbiota synthetic community in combinations of human
+    explanation: Identifies the cited publication by title.
+- name: BIG-Syc analysis and model code
+  repository: OTHER
+  resource_id: WUR GitLab / big-syc-continuous-fermentations-in-hmos
+  url: https://git.wur.nl/afsg-microbiology/publication-supplementary-materials/big-syc/big-syc-continuous-fermentations-in-hmos
+  description: The paper links this Wageningen project for data analysis, visualization and modeling. Anonymous
+    access led to sign-in on 2027-01-02. No revision, source contents or execution were verified.
+  evidence:
+  - reference: doi:10.1093/ismejo/wrae209
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: https://git.wur.nl/afsg-microbiology/publication-supplementary-materials/big-syc/big-syc-continuous-fermentations-in-hmos.git
+    explanation: The article identifies the authors’ repository.
 growth_media:
 - name: anoxic minimal medium with human milk oligosaccharides as sole carbon source
   temperature: '37'
@@ -598,4 +651,9 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Distinguish infant HMO community measurements from reconstructed carbon and gas exchange; decisions:
     reports/causal_graph_review/decisions/20261005-twelve-records-batch7.yaml; https://github.com/CultureBotAI/CommunityMech/issues/1259'
+  llm_assisted: true
+- timestamp: '2027-01-02T00:24:35Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Distinguish the BIG-Syc paper, code, model archive and measured datasets (#2401).
   llm_assisted: true

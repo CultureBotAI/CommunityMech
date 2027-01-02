@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = (
@@ -37,15 +38,19 @@ def test_batch133_covers_all_fifteen_stage1_records_with_verified_hashes_and_his
     for row, doc in zip(rows, docs, strict=True):
         assert row["status"] == "reviewed"
         assert row["original_sha256"] != row["record_sha256"]
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == dataset_digest(row)
         assert set(row["allowed_changed_fields"]) == {
             "ecological_interactions",
             "curation_history",
         }
         assert row["curation_events_added"] == len(row["history_files"]) == 1
         assert (ROOT / row["history_files"][0]).exists()
-        assert doc["curation_history"][-1]["action"] == "CURATE_CAUSAL_GRAPH"
-        assert doc["curation_history"][-1]["llm_assisted"] is True
+        history = doc["curation_history"]
+        if row["id"] in {"CommunityMech:000475", "CommunityMech:000477"}:
+            assert history[-1]["action"] == "CURATE_DATASET_LINKS"
+            history = history[:-1]
+        assert history[-1]["action"] == "CURATE_CAUSAL_GRAPH"
+        assert history[-1]["llm_assisted"] is True
 
 
 def test_batch133_each_record_has_three_nodes_two_directed_edges_and_verbatim_abstract_snippets():

@@ -106,7 +106,8 @@ taxonomy:
       mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [mapped via NCBI species name - no species-level NCBI id in table]
   strain_designation:
     isolation_source: tomato root
-    notes: Raw genome reads reported under SRA run SRR33220703.
+    notes: BioSample SAMN48048052 lists BJJ-A as the sample name. The paper reports genome reads for SRR33220703 in
+      the data availability statement. ENA lists the run under PRJNA1252363 with an AMPLICON library strategy.
   abundance_level: DOMINANT
   functional_role:
   - PATHOGEN_ANTAGONIST
@@ -143,7 +144,8 @@ taxonomy:
       TaxID 582702.
   strain_designation:
     isolation_source: tomato root
-    notes: Raw genome reads reported under SRA run SRR33220740.
+    notes: BioSample SAMN48048053 lists BJJ-B as the sample name. The paper reports genome reads for SRR33220740 in
+      the data availability statement. ENA lists the run under PRJNA1252364 with an AMPLICON library strategy.
   abundance_level: DOMINANT
   functional_role:
   - PATHOGEN_ANTAGONIST
@@ -173,7 +175,8 @@ taxonomy:
       polymyxa split across five GTDB species clusters with no majority.
   strain_designation:
     isolation_source: tomato root
-    notes: Raw genome reads reported under SRA run SRR33221449.
+    notes: BioSample SAMN48048055 lists BJJ-C as the sample name. The paper reports genome reads for SRR33221449 in
+      the data availability statement. ENA lists the run under PRJNA1252366 with an AMPLICON library strategy.
   abundance_level: DOMINANT
   functional_role:
   - PATHOGEN_ANTAGONIST
@@ -202,7 +205,8 @@ taxonomy:
       mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25)
   strain_designation:
     isolation_source: tomato root
-    notes: Raw genome reads reported under SRA run SRR33221452.
+    notes: BioSample SAMN48048076 lists BJJ-D as the sample name. The paper reports genome reads for SRR33221452 in
+      the data availability statement. ENA lists the run under PRJNA1252367 with an AMPLICON library strategy.
   abundance_level: DOMINANT
   functional_role:
   - PATHOGEN_ANTAGONIST
@@ -451,39 +455,114 @@ cultivation_setup:
     snippet: After incubation for 6, 12, 24, and 48 h, 2 µL of culture was collected for qPCR
     explanation: Supports the batch time course used for the exudate co-culture assay.
 associated_datasets:
-- title: Bi et al. calcium-tomato root microbiome and isolate genome reads
-  accession: PRJNA1125171
-  dataset_type: GENOMICS
+- accession: PRJNA1125171
+  title: Tomato root and rhizosphere 16S amplicons
+  dataset_type: AMPLICON_16S
   repository: NCBI_BIOPROJECT
-  organism: tomato root bacterial SynCom
-  sample_types:
-  - tomato root 16S rRNA amplicons
-  - tomato rhizosphere 16S rRNA amplicons
-  - raw genome reads for four SynCom isolates
-  platform: Illumina Hiseq2500
   url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1125171
   publication: PMID:41387930
-  description: >-
-    BioProject holding raw 16S rRNA amplicon sequencing data for the calcium
-    gradient experiment; the same data-availability statement reports raw
-    genome reads for the four SynCom isolates under SRR33220703, SRR33220740,
-    SRR33221449, and SRR33221452.
+  description: Bi et al. report 112 samples and Illumina HiSeq 2500 PE250 sequencing. ENA returned one run (SRR29472123,
+    BioSample SAMN41885045) on an Illumina NovaSeq 6000. The platform discrepancy remains unresolved and one run
+    cannot establish coverage of all 112 samples.
   evidence:
   - reference: PMID:41387930
     supports: SUPPORT
     evidence_source: OTHER
-    snippet: >-
-      Raw amplicon sequencing data was deposited in the National Center for
-      Biotechnology Information (NCBI) Sequence Read Archive (SRA) under the
-      project number PRJNA1125171
+    snippet: Raw amplicon sequencing data was deposited in the National Center for Biotechnology Information (NCBI)
+      Sequence Read Archive (SRA) under the project number PRJNA1125171
     explanation: Supports the BioProject accession for raw amplicon reads.
+  - reference: https://www.ebi.ac.uk/ena/browser/view/SRR29472123
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Illumina NovaSeq 6000
+    explanation: ENA run metadata for the amplicon project, checked 2027-01-02.
+  sample_types:
+  - tomato root 16S rRNA amplicons
+  - tomato rhizosphere 16S rRNA amplicons
+- accession: SRR33220703
+  title: Dyella japonica BJJ-A sequencing run
+  dataset_type: OTHER
+  repository: NCBI_SRA
+  url: https://www.ncbi.nlm.nih.gov/sra/SRR33220703
+  publication: PMID:41387930
+  description: PRJNA1252363, BioSample SAMN48048052. Bi et al. report genome reads for this isolate (HiSeq 2500
+    PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies
+    the run only.
+  evidence:
   - reference: PMID:41387930
     supports: SUPPORT
     evidence_source: OTHER
-    snippet: >-
-      Raw genome sequences of four bacterial strains in this study can be found
-      under the following accession numbers
-    explanation: Supports public raw genome-read accessions for the four SynCom isolates.
+    snippet: Dyella japonica (SRR33220703)
+    explanation: The article names the isolate and its run in Data availability.
+  - reference: https://www.ebi.ac.uk/ena/browser/view/SRR33220703
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: SRR33220703
+    explanation: The ENA run report links BJJ-A to SAMN48048052 in PRJNA1252363. Its library fields differ from
+      the paper’s genome description.
+- accession: SRR33220740
+  title: Rhodanobacter glycinis BJJ-B sequencing run
+  dataset_type: OTHER
+  repository: NCBI_SRA
+  url: https://www.ncbi.nlm.nih.gov/sra/SRR33220740
+  publication: PMID:41387930
+  description: PRJNA1252364, BioSample SAMN48048053. Bi et al. report genome reads for this isolate (HiSeq 2500
+    PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies
+    the run only.
+  evidence:
+  - reference: PMID:41387930
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Rhodanobacter glycinis (SRR33220740)
+    explanation: The article names the isolate and its run in Data availability.
+  - reference: https://www.ebi.ac.uk/ena/browser/view/SRR33220740
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: SRR33220740
+    explanation: The ENA run report links BJJ-B to SAMN48048053 in PRJNA1252364. Its library fields differ from
+      the paper’s genome description.
+- accession: SRR33221449
+  title: Paenibacillus polymyxa BJJ-C sequencing run
+  dataset_type: OTHER
+  repository: NCBI_SRA
+  url: https://www.ncbi.nlm.nih.gov/sra/SRR33221449
+  publication: PMID:41387930
+  description: PRJNA1252366, BioSample SAMN48048055. Bi et al. report genome reads for this isolate (HiSeq 2500
+    PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies
+    the run only.
+  evidence:
+  - reference: PMID:41387930
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Paenibacillus polymyxa (SRR33221449)
+    explanation: The article names the isolate and its run in Data availability.
+  - reference: https://www.ebi.ac.uk/ena/browser/view/SRR33221449
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: SRR33221449
+    explanation: The ENA run report links BJJ-C to SAMN48048055 in PRJNA1252366. Its library fields differ from
+      the paper’s genome description.
+- accession: SRR33221452
+  title: Pseudomonas aeruginosa BJJ-D sequencing run
+  dataset_type: OTHER
+  repository: NCBI_SRA
+  url: https://www.ncbi.nlm.nih.gov/sra/SRR33221452
+  publication: PMID:41387930
+  description: PRJNA1252367, BioSample SAMN48048076. Bi et al. report genome reads for this isolate (HiSeq 2500
+    PE150). ENA labels the run AMPLICON / GENOMIC / PCR. The read type remains unresolved. This link identifies
+    the run only.
+  evidence:
+  - reference: PMID:41387930
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: Pseudomonas aeruginosa (SRR33221452)
+    explanation: The article names the isolate and its run in Data availability.
+  - reference: https://www.ebi.ac.uk/ena/browser/view/SRR33221452
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: SRR33221452
+    explanation: The ENA run report links BJJ-D to SAMN48048076 in PRJNA1252367. Its library fields differ from
+      the paper’s genome description.
 discussions:
 - discussion_id: calcium_tomato_syncom_interstrain_mechanism
   prompt: Which SynCom members directly drive the Ralstonia solanacearum density drop in calcium-conditioned tomato
@@ -537,4 +616,10 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: 'Separate calcium compound assays, exudate responses and pot disease protection; decisions: reports/causal_graph_review/decisions/20261005-twelve-records-batch8.yaml;
     https://github.com/CultureBotAI/CommunityMech/issues/1266'
+  llm_assisted: true
+- timestamp: '2027-01-02T00:40:34Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate PRJNA1125171 from the four BJJ isolate runs and record the conflicting platform and library
+    annotations. (#2450)
   llm_assisted: true

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from gtdb_successor import reviewed_bytes
 from m5_review_successor import (
     assert_cache_successor,
     assert_header_only_cache_change,
@@ -37,14 +38,15 @@ def record_case(identifier):
 )
 def test_reviewed_successor_chain_and_current_record_mutation(identifier):
     provenance, predecessor, row = record_case(identifier)
-    current_record_sha256(ROOT, predecessor, row, provenance=provenance)
+    current = reviewed_bytes(ROOT / row["path"])
+    current_record_sha256(ROOT, predecessor, row, provenance=provenance, current=current)
     with pytest.raises(AssertionError):
         current_record_sha256(
             ROOT,
             predecessor,
             row,
             provenance=provenance,
-            current=(ROOT / row["path"]).read_bytes() + b"\n# unreviewed change\n",
+            current=current + b"\n# unreviewed change\n",
         )
 
 

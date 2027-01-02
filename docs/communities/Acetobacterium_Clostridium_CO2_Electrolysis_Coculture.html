@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20laboratory%20bioreactor%20with%20in%20situ%20electrolysis"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20laboratory%20bioreactor%20with%20in%20situ%20electrolysis"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -493,8 +508,7 @@
                                 NCBITaxon:33952
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_33952.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acetobacterium%20woodii" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A33952" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -552,8 +566,7 @@
                                 NCBITaxon:332101
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_332101.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Clostridium%20drakei" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A332101" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -657,26 +670,26 @@
                     carbon dioxide
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=16526"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:16526</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=carbon%20dioxide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=carbon%20dioxide"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=carbon%20dioxide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=carbon%20dioxide"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     dihydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dihydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=dihydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dihydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=dihydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     lactate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=24996"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:24996</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=lactate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=lactate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=lactate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=lactate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -689,16 +702,16 @@
                         carbon fixation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0015977"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0015977</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=carbon%20fixation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=carbon%20fixation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                     <li>
                         fermentation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006113"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006113</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=fermentation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=fermentation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -776,18 +789,18 @@
                     lactate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=24996"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:24996</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=lactate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=lactate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=lactate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=lactate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     hexanoate
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=30776"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:30776</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=hexanoate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=hexanoate"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=hexanoate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=hexanoate"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -800,8 +813,8 @@
                         fermentation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0006113"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0006113</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=fermentation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=fermentation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -865,10 +878,10 @@
                     dihydrogen
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=18276"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:18276</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dihydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=dihydrogen"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dihydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=dihydrogen"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -926,6 +939,41 @@
         </section>
 
         <!-- Associated Datasets -->
+
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Lactate-dependent process control fermentation data</strong>
+
+                            <br><span class="dataset-description">Jan Herzog deposited version 1 in Mendeley Data. Its file list names Electrolysis coupled lactate process control.xlsx for the 2023 process-control article. The saved abstract describes the study but omits the deposit DOI. Individual worksheet and treatment assignments remain unverified. This link does not cover the earlier electrolysis or later mixotrophic paper.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://data.mendeley.com/datasets/gmjvy88nd5/1" class="term-link" target="_blank" rel="noopener noreferrer">10.17632/gmjvy88nd5.1</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
         <!-- Environmental Factors -->
@@ -1206,8 +1254,8 @@
                         <tr>
                             <td>
                                 <strong>carbon dioxide</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=carbon%20dioxide"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=carbon%20dioxide"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1224,8 +1272,8 @@
                         <tr>
                             <td>
                                 <strong>dihydrogen</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=dihydrogen"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=dihydrogen"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>N/A</td>
                             <td>N/A</td>
@@ -1293,29 +1341,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=anaerobic%20laboratory%20bioreactor%20with%20in%20situ%20electrolysis"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=anaerobic%20laboratory%20bioreactor%20with%20in%20situ%20electrolysis"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: anaerobic laboratory bioreactor with in situ electrolysis ↗
+                    Search HabitatMech (anaerobic laboratory bioreactor with in situ electrolysis) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_33952.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A33952"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Acetobacterium woodii ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Acetobacterium%20woodii"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Acetobacterium woodii ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_332101.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A332101"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Clostridium drakei ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Clostridium%20drakei"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Clostridium drakei ↗
                 </a>
 
 
@@ -1785,6 +1825,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:00005801
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=Masson%20pine%20rhizosphere"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=Masson%20pine%20rhizosphere"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:659243
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_659243.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20siamensis%20RW5" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A659243" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -549,8 +563,7 @@
                                 NCBITaxon:72361
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_72361.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20vallismortis%20RW8" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A72361" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -683,8 +696,8 @@
                         defense response to fungus
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0050832"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0050832</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=defense%20response%20to%20fungus"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=defense%20response%20to%20fungus"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -733,8 +746,8 @@
                         defense response to fungus
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0050832"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0050832</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=defense%20response%20to%20fungus"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=defense%20response%20to%20fungus"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -781,6 +794,41 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Masson pine host RNA sequencing</strong>
+
+                            <br><span class="dataset-description">Section 2.8 of the Methods reports twelve pine RNA samples across CK, FO, C2+FO and HT+FO. ENA lists nine runs, three each labelled C2, FO and HT. None of the nine is labelled CK. These are host transcriptomes.</span>
+
+                        </td>
+                        <td><span class="role-badge">TRANSCRIPTOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1166410" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1166410</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -803,6 +851,94 @@
 
         <!-- Environmental Factors -->
 
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Figure 4b marker labelled RW5</strong>
+
+                            <br><span class="dataset-description">Partial 16S rRNA sequence. Figure 4b labels the strain RW5 and GenBank lists H4. The species agrees, but the strain alias remains unconfirmed.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/OQ996945.1" class="term-link" target="_blank" rel="noopener noreferrer">OQ996945.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/42144568/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:42144568</a>
+
+                                    - SUPPORT (DATABASE)
+
+                                    <div class="snippet">"OQ996945 B. siamensis strain RW5"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Figure 4b marker labelled RW8</strong>
+
+                            <br><span class="dataset-description">Partial 16S rRNA sequence. Figure 4b labels the strain RW8 and GenBank lists TK2. The species agrees, but the strain alias remains unconfirmed.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/nuccore/OQ996934.1" class="term-link" target="_blank" rel="noopener noreferrer">OQ996934.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/42144568/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:42144568</a>
+
+                                    - SUPPORT (DATABASE)
+
+                                    <div class="snippet">"OQ996934 B. vallismortis strain RW8"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
 
 
 
@@ -815,29 +951,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=Masson%20pine%20rhizosphere"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=Masson%20pine%20rhizosphere"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: Masson pine rhizosphere ↗
+                    Search HabitatMech (Masson pine rhizosphere) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_659243.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A659243"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Bacillus siamensis RW5 ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20siamensis%20RW5"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Bacillus siamensis RW5 ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_72361.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A72361"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Bacillus vallismortis RW8 ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Bacillus%20vallismortis%20RW8"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Bacillus vallismortis RW8 ↗
                 </a>
 
 
@@ -1253,6 +1381,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

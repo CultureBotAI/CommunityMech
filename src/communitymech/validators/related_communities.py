@@ -14,8 +14,8 @@ equal that the records show to differ. When either roster is incomplete the
 relation cannot be computed, so `basis: SHARED_STRAIN_DESIGNATIONS` is an
 error and a SOURCE_STATEMENT relation must quote its source.
 
-**A host is not a member (#319).** `host.term.id` appearing in `taxonomy` is
-an error, and `host_participation` on an interaction needs a `host` to refer to.
+**A host is not a member (#319).** Keep its ID out of taxonomy and microbial
+interaction slots. Host participation requires a host and COMMUNITY_LEVEL scope.
 """
 
 from __future__ import annotations
@@ -111,6 +111,11 @@ def _corpus_index() -> dict[str, tuple[Path, frozenset[str] | None, frozenset[tu
 
 def _duplicate_ids() -> dict[str, tuple[Path, ...]]:
     return _corpus_index_and_duplicates()[1]
+
+
+def _taxon_id(descriptor: object) -> str | None:
+    term = descriptor.get("term") if isinstance(descriptor, dict) else None
+    return term.get("id") if isinstance(term, dict) else None
 
 
 def check_record(
@@ -218,18 +223,36 @@ def check_record(
             )
 
     host = instance.get("host") or {}
-    host_id = ((host.get("term") or {}).get("id")) if isinstance(host, dict) else None
+    host_id = _taxon_id(host)
     if host_id:
         for entry in instance.get("taxonomy") or []:
-            member_id = (((entry or {}).get("taxon_term") or {}).get("term") or {}).get("id")
+            member_id = _taxon_id((entry or {}).get("taxon_term"))
             if member_id == host_id:
                 yield (
                     "host_listed_as_member",
                     f"{host_id}: the host is not a member (#319); remove it from taxonomy",
                 )
     for interaction in instance.get("ecological_interactions") or []:
-        if (interaction or {}).get("host_participation") and not host:
-            yield (
-                "host_participation_without_host",
-                f"{interaction.get('name')}: host_participation is set but the record has no host",
-            )
+        if not isinstance(interaction, dict):
+            continue
+        name = interaction.get("name")
+        if interaction.get("host_participation"):
+            if not host:
+                yield (
+                    "host_participation_without_host",
+                    f"{name}: host_participation is set but the record has no host",
+                )
+            if interaction.get("scope") != "COMMUNITY_LEVEL":
+                yield (
+                    "host_participation_scope",
+                    f"{name}: host_participation requires explicit COMMUNITY_LEVEL scope",
+                )
+        if host_id:
+            for slot in ("source_taxon", "target_taxon", "participating_taxa"):
+                value = interaction.get(slot)
+                taxa = value if isinstance(value, list) else [value]
+                if any(_taxon_id(taxon) == host_id for taxon in taxa):
+                    yield (
+                        "host_in_microbial_slot",
+                        f"{name}: host {host_id} cannot appear in {slot}",
+                    )

@@ -2,7 +2,9 @@
 
 Each receipt preserves the original native-log SHA-256 and the published derivative SHA-256.
 Absolute home paths, email addresses and credential-shaped values are replaced where present.
-Raw logs remain in both review checkouts. Failed/interrupted attempts are retained.
+The exporter verifies each raw log in the exporting checkout only.
+For later replication checks, see the [dated correction](../persistence-20261114/README.md#dated-correction-for-issue-2789).
+Failed/interrupted attempts are retained.
 Separate diagnostics do not change an aggregate failure or its NOT RUN stages.
 
 | Run | Status | Exit | Log | Receipt |

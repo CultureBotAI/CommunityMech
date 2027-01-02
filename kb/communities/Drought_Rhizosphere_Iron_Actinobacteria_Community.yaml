@@ -38,7 +38,7 @@ taxonomy:
       support_genomes: 91744
       total_genomes: 91751
       is_reclassified: false
-      mapping_source: kg-microbe NCBI2GTDB.tsv.gz; GTDB release latest (built 2026-07-25) [grounded at p__ rank; 3 GTDB taxa under the NCBI taxon]
+      mapping_source: kg-microbe NCBI2GTDB.tsv.gz sha256:761d5537a7edb4b0 (file mtime 2026-07-25) [grounded at p__ rank; 3 GTDB taxa under the NCBI taxon]
     notes: Drought-enriched Actinobacteria lineage whose abundance is amplified
       by loss of a plant phytosiderophore iron transporter and suppressed by
       exogenous iron amendment.
@@ -246,7 +246,32 @@ external_resources:
   resource_id: doi:10.1038/s41467-021-23553-7
   url: https://doi.org/10.1038/s41467-021-23553-7
   description: DOI link to the Nature Communications paper.
-associated_datasets: []
+- name: EPICON_IRON analysis repository
+  repository: GITHUB
+  resource_id: LingXu2018/EPICON_IRON
+  url: https://github.com/LingXu2018/EPICON_IRON/tree/5cc211ffdfbf4a49a2e4876b101650f9e692afcc
+  description: Study analysis code. Only public repository metadata, the file tree and README were checked.
+    Inspected commit 5cc211ffdfbf4a49a2e4876b101650f9e692afcc.
+  evidence:
+  - reference: PMID:34050180
+    supports: SUPPORT
+    evidence_source: DATABASE
+    snippet: https://github.com/LingXu2018/EPICON_IRON
+associated_datasets:
+- accession: PRJNA435634
+  title: EPICON sorghum drought study
+  description: SRP133339 contains 772 amplicon runs and 47 WGS runs. The published analysis of 52 processed
+    metagenomic samples uses different units. The archive totals cannot be assigned to the maize or isolate
+    assays.
+  dataset_type: OTHER
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA435634
+  publication: PMID:34050180
+  evidence:
+  - reference: PMID:34050180
+    supports: SUPPORT
+    evidence_source: full_text
+    snippet: PRJNA435634
 metals_present:
 - IRON
 rare_earth_elements_present: []
@@ -277,4 +302,14 @@ curation_history:
   changes: 'Retain drought-associated genomic capacity without expression or gene-mediated fitness claims.; Retain
     the maize genotype response with watered-control and relative-abundance boundaries.; Retain the Sc1 iron-amendment
     observation without phylum-wide or same-community extrapolation. Issue #1410; reports/causal_graph_review/decisions/20261006-three-records-batch34.yaml'
+  llm_assisted: true
+- timestamp: '2027-01-01T15:11:17Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Link the mixed EPICON sequence study and its analysis repository. (#2685)
+  llm_assisted: true
+- timestamp: '2027-01-01T22:28:51Z'
+  curator: codex
+  action: CORRECT_GTDB_PROVENANCE
+  changes: Identify the NCBI2GTDB snapshot by digest and label the date as file mtime. (#2684)
   llm_assisted: true

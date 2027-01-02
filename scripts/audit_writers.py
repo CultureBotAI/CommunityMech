@@ -26,6 +26,7 @@ Ported from CultureMech / MediaIngredientMech / TraitMech.
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import re
 import sys
@@ -42,8 +43,6 @@ _WRITE_TEXT_OF_YAML = re.compile(r"\.write_text\s*\(\s*yaml\.(?:safe_)?dump")
 # anchor the in-place-mutation heuristic below to scripts that actually
 # operate on community YAMLs.
 _COMMUNITIES_PATH_LITERAL = re.compile(r"kb/communities")
-_READ_TEXT_VAR = re.compile(r"(\w+)\.read_text\s*\(")
-_WRITE_TEXT_VAR = re.compile(r"(\w+)\.write_text\s*\(")
 _CURATION_APPEND = re.compile(
     r"curation_history.*?(append|\+=|\.insert)"
     r"|['\"]curator['\"]\s*:"
@@ -70,6 +69,31 @@ def script_paths() -> list[Path]:
     return out
 
 
+def _edits_in_place(scope: ast.AST) -> bool:
+    """Match reads and writes on one path in one scope, excluding JSON reports."""
+    reads: set[str] = set()
+    writes: set[str] = set()
+    pending = list(ast.iter_child_nodes(scope))
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            if _edits_in_place(node):
+                return True
+            continue
+        pending.extend(ast.iter_child_nodes(node))
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        if not isinstance(node.func.value, (ast.Name, ast.Attribute)):
+            continue
+        if node.func.attr == "read_text":
+            reads.add(ast.unparse(node.func.value))
+        elif node.func.attr == "write_text":
+            if node.args and ast.unparse(node.args[0]).startswith("json.dumps("):
+                continue
+            writes.add(ast.unparse(node.func.value))
+    return bool(reads & writes)
+
+
 def looks_like_yaml_writer(text: str) -> bool:
     if "yaml.safe_dump(" in text or "yaml.dump(" in text:
         return True
@@ -85,11 +109,8 @@ def looks_like_yaml_writer(text: str) -> bool:
     # YAMLs via raw text surgery (e.g. clean_metals_inplace.py uses
     # regex/line edits + path.write_text(string)). They bypass yaml.dump
     # but are still community-YAML writers and must be audited.
-    if _COMMUNITIES_PATH_LITERAL.search(text):
-        read_vars = set(_READ_TEXT_VAR.findall(text))
-        write_vars = set(_WRITE_TEXT_VAR.findall(text))
-        if read_vars & write_vars:
-            return True
+    if _COMMUNITIES_PATH_LITERAL.search(text) and ".write_text" in text and ".read_text" in text:
+        return _edits_in_place(ast.parse(text))
     return False
 
 

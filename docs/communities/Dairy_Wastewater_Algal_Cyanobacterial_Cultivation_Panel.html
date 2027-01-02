@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=dairy%20wastewater%20microalgal%20cultivation%20bottle"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=dairy%20wastewater%20microalgal%20cultivation%20bottle"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -462,7 +477,7 @@
         <!-- Description -->
 
         <section class="description">
-            <p>A bounded non-sterile laboratory panel that compared mono-, co-, and sequential cultures of the screened phototrophs Chlorella sorokiniana, Euglena gracilis, Synechocystis sp., and Desertifilum tharense during dairy-wastewater treatment. The 12-day experiment grew four monocultures, four 1:1 dry-weight co-cultures, and four sequential cyanobacterium/microalga cultures in 50% diluted raw dairy wastewater in 500 mL bottles with 250 mL working volume. Samples were fractionated into phycosphere-attached and free-living bacteria for V3-V4 16S rRNA MiSeq profiling, with raw sequence data deposited under NCBI BioProject PRJNA1265442. This is a panel record: the four named taxa were assayed across the treatment bottles rather than all co-occurring in every bottle, and indigenous dairy-wastewater bacteria were intentionally retained by non-sterile sample handling.</p>
+            <p>A bounded non-sterile laboratory panel that compared mono-, co-, and sequential cultures of the screened phototrophs Chlorella sorokiniana, Euglena gracilis, Synechocystis sp., and Desertifilum tharense during dairy-wastewater treatment. The 12-day experiment grew four monocultures, four 1:1 dry-weight co-cultures, and four sequential cyanobacterium/microalga cultures in 50% diluted raw dairy wastewater in 500 mL bottles with 250 mL working volume. Samples were fractionated into phycosphere-attached and free-living bacteria for V3-V4 16S rRNA profiling. The article reports MiSeq paired-end reads, while the PRJNA1265442 run records list NovaSeq X Plus single-end reads. This is a panel record: the four named taxa were assayed across the treatment bottles rather than all co-occurring in every bottle, and indigenous dairy-wastewater bacteria were intentionally retained by non-sterile sample handling.</p>
         </section>
 
 
@@ -491,10 +506,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:1142
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1142.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Synechocystis%20sp." class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -549,8 +560,7 @@
                                 NCBITaxon:1185873
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1185873.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Desertifilum%20tharense" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1185873" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -605,10 +615,6 @@
                                class="term-link" target="_blank" rel="noopener noreferrer">
                                 NCBITaxon:3076
                             </a>
-                            <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3076.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Chlorella%20sorokiniana" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
-                            </span>
                         </td>
                         <td>
 
@@ -674,8 +680,7 @@
                                 NCBITaxon:3039
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3039.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Euglena%20gracilis" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A3039" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -767,7 +772,7 @@
                         <td>
                             <strong>Dairy-wastewater algal/cyanobacterial phycosphere and free-living 16S dataset</strong>
 
-                            <br><span class="dataset-description">NCBI BioProject containing raw paired-end V3-V4 16S rRNA amplicon reads from phycosphere-associated and free-living bacterial fractions across the 12 MC, CC, and SC culture groups.</span>
+                            <br><span class="dataset-description">The Specifications and Methods 4.4 report MiSeq PE300 for V3–V4 profiling. Section 3.1 describes paired-end files. In contrast, all 26 MCS libraries in ENA study SRP587285 list NovaSeq X Plus and SINGLE, as does NCBI experiment SRX28907617 (run SRR33681287). The 21 distinct BioSamples do not establish replicate counts. Neither run order nor the supplementary MN/MC and AS/AT/ACK labels establish a run-to-treatment or fraction key. The discrepancy remains unresolved.</span>
 
                         </td>
                         <td><span class="role-badge">AMPLICON_16S</span></td>
@@ -1064,47 +1069,21 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=dairy%20wastewater%20microalgal%20cultivation%20bottle"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=dairy%20wastewater%20microalgal%20cultivation%20bottle"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: dairy wastewater microalgal cultivation bottle ↗
+                    Search HabitatMech (dairy wastewater microalgal cultivation bottle) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1142.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Synechocystis sp. ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Synechocystis%20sp."
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Synechocystis sp. ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1185873.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1185873"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Desertifilum tharense ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Desertifilum%20tharense"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Desertifilum tharense ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3076.html"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TaxonMech: Chlorella sorokiniana ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Chlorella%20sorokiniana"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Chlorella sorokiniana ↗
-                </a>
-
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_3039.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A3039"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Euglena gracilis ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Euglena%20gracilis"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Euglena gracilis ↗
                 </a>
 
 
@@ -1128,6 +1107,13 @@
     </footer>
 
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -450,8 +465,8 @@
                            class="term-link" target="_blank" rel="noopener noreferrer">
                             ENVO:01001405
                         </a>
-                        · <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=M9%20carbon-substrate%20biofilm%20laboratory%20assay"
-                             class="term-link" target="_blank" rel="noopener noreferrer">HabitatMech ↗</a>
+                        · <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=M9%20carbon-substrate%20biofilm%20laboratory%20assay"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search HabitatMech ↗</a>
                     </span>
                 </div>
 
@@ -492,8 +507,7 @@
                                 NCBITaxon:1451
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1451.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Paenibacillus%20amylolyticus" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1451" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -549,8 +563,7 @@
                                 NCBITaxon:82380
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_82380.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Microbacterium%20oxydans" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A82380" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -595,8 +608,7 @@
                                 NCBITaxon:216778
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_216778.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20rhizophila" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A216778" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -641,8 +653,7 @@
                                 NCBITaxon:40324
                             </a>
                             <span style="font-size: 0.82rem; margin-left: 0.35rem;">
-                                · <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_40324.html" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
-                                · <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20maltophilia" class="term-link" target="_blank" rel="noopener noreferrer">TraitMech</a>
+                                · <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A40324" class="term-link" target="_blank" rel="noopener noreferrer">TaxonMech</a>
                             </span>
                         </td>
                         <td>
@@ -741,26 +752,26 @@
                     cellobiose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17057"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17057</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cellobiose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cellobiose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cellobiose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cellobiose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     carboxymethylcellulose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=85146"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:85146</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=carboxymethylcellulose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=carboxymethylcellulose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=carboxymethylcellulose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=carboxymethylcellulose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     xylan
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=37166"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:37166</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=xylan"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=xylan"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=xylan"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=xylan"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -773,8 +784,8 @@
                         biofilm formation
                         (<a href="http://amigo.geneontology.org/amigo/term/GO:0042710"
                             class="term-link" target="_blank" rel="noopener noreferrer">GO:0042710</a>
-                        · <a href="https://culturebotai.github.io/PathwayMech/browse.html?q=biofilm%20formation"
-                             class="term-link" target="_blank" rel="noopener noreferrer">PathwayMech</a>)
+                        · <a href="https://culturebotai.github.io/PathwayMech/pages/browse.html?q=biofilm%20formation"
+                             class="term-link" target="_blank" rel="noopener noreferrer">Search PathwayMech</a>)
                     </li>
 
                 </ul>
@@ -833,18 +844,18 @@
                     cellobiose
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=17057"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:17057</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cellobiose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=cellobiose"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>),
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cellobiose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=cellobiose"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>),
 
                     xylan
                     (<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=37166"
                         class="term-link" target="_blank" rel="noopener noreferrer">CHEBI:37166</a>
-                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=xylan"
-                         class="term-link" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
-                    · <a href="https://culturebotai.github.io/CMMMech/browse.html?q=xylan"
-                         class="term-link" target="_blank" rel="noopener noreferrer">CMMMech</a>)
+                    · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=xylan"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
+                    · <a href="https://culturebotai.github.io/CMMMech/pages/browse.html?q=xylan"
+                         class="term-link" target="_blank" rel="noopener noreferrer">Search CMMMech</a>)
 
                 </p>
 
@@ -1020,8 +1031,8 @@
                         <tr>
                             <td>
                                 <strong>D-(+)-Glucose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-%28%2B%29-Glucose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-%28%2B%29-Glucose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>10</td>
                             <td>mM</td>
@@ -1038,8 +1049,8 @@
                         <tr>
                             <td>
                                 <strong>D-(+)-Xylose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-%28%2B%29-Xylose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-%28%2B%29-Xylose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>12</td>
                             <td>mM</td>
@@ -1053,8 +1064,8 @@
                         <tr>
                             <td>
                                 <strong>D-(+)-Cellobiose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=D-%28%2B%29-Cellobiose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=D-%28%2B%29-Cellobiose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>5</td>
                             <td>mM</td>
@@ -1071,8 +1082,8 @@
                         <tr>
                             <td>
                                 <strong>Carboxymethyl cellulose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=Carboxymethyl%20cellulose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=Carboxymethyl%20cellulose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1.0</td>
                             <td>wt%</td>
@@ -1086,8 +1097,8 @@
                         <tr>
                             <td>
                                 <strong>Microcrystalline cellulose</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=Microcrystalline%20cellulose"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=Microcrystalline%20cellulose"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1.0</td>
                             <td>wt%</td>
@@ -1104,8 +1115,8 @@
                         <tr>
                             <td>
                                 <strong>Sodium alginate</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=Sodium%20alginate"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=Sodium%20alginate"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1.0</td>
                             <td>wt%</td>
@@ -1119,8 +1130,8 @@
                         <tr>
                             <td>
                                 <strong>Xylan (from corncob)</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=Xylan%20%28from%20corncob%29"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=Xylan%20%28from%20corncob%29"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1.0</td>
                             <td>wt%</td>
@@ -1222,8 +1233,8 @@
                         <tr>
                             <td>
                                 <strong>cellulose nanofiber</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=cellulose%20nanofiber"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=cellulose%20nanofiber"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1</td>
                             <td>%</td>
@@ -1237,8 +1248,8 @@
                         <tr>
                             <td>
                                 <strong>Carboxymethyl cellulose or xylan</strong>
-                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browse.html?q=Carboxymethyl%20cellulose%20or%20xylan"
-                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">MediaIngredientMech</a>
+                                · <a href="https://culturebotai.github.io/MediaIngredientMech/browser.html?q=Carboxymethyl%20cellulose%20or%20xylan"
+                                     class="term-link" style="font-size: 0.82rem;" target="_blank" rel="noopener noreferrer">Search MediaIngredientMech</a>
                             </td>
                             <td>1</td>
                             <td>%</td>
@@ -1290,47 +1301,31 @@
             <p class="muted" style="margin-bottom: 0.75rem;">Explore related entities across the CultureBotAI X-Mech knowledge bases:</p>
             <div class="roles-list">
 
-                <a href="https://culturebotai.github.io/HabitatMech/browse.html?q=M9%20carbon-substrate%20biofilm%20laboratory%20assay"
+                <a href="https://culturebotai.github.io/HabitatMech/pages/browse.html?q=M9%20carbon-substrate%20biofilm%20laboratory%20assay"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    HabitatMech: M9 carbon-substrate biofilm laboratory assay ↗
+                    Search HabitatMech (M9 carbon-substrate biofilm laboratory assay) ↗
                 </a>
 
 
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_1451.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A1451"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Paenibacillus amylolyticus ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Paenibacillus%20amylolyticus"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Paenibacillus amylolyticus ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_82380.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A82380"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Microbacterium oxydans ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Microbacterium%20oxydans"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Microbacterium oxydans ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_216778.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A216778"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Stenotrophomonas rhizophila ↗
                 </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20rhizophila"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Stenotrophomonas rhizophila ↗
-                </a>
 
-                <a href="https://culturebotai.github.io/TaxonMech/taxa/NCBITaxon_40324.html"
+                <a href="https://culturebotai.github.io/TaxonMech/pages/taxon.html?id=NCBITaxon%3A40324"
                    class="role-badge term-link" target="_blank" rel="noopener noreferrer">
                     TaxonMech: Stenotrophomonas maltophilia ↗
-                </a>
-                <a href="https://culturebotai.github.io/TraitMech/browse.html?q=Stenotrophomonas%20maltophilia"
-                   class="role-badge term-link" target="_blank" rel="noopener noreferrer">
-                    TraitMech: Stenotrophomonas maltophilia ↗
                 </a>
 
 
@@ -1751,6 +1746,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>
