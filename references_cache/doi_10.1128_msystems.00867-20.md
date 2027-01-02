@@ -18,7 +18,7 @@ authors:
 journal: mSystems
 year: '2020'
 doi: 10.1128/msystems.00867-20
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Insights into the Metabolism and Evolution of the Genus

@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261008-three-records-batch116.yaml"
@@ -109,9 +110,7 @@ def test_cache_append_is_bounded_and_version_located():
     assert "not a full-text import or a license assertion" in text
     snippet = docs[1]["ecological_interactions"][2]["evidence"][1]["snippet"]
     assert len(snippet.split()) == 19 and snippet in text
-    assert (
-        hashlib.sha256((ROOT / change["path"]).read_bytes()).hexdigest() == change["after_sha256"]
-    )
+    reviewed_cache(ROOT, change["path"], change["after_sha256"])
 
 
 def test_every_node_and_arrow_has_an_explicit_disposition():

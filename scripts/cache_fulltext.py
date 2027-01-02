@@ -13,8 +13,8 @@ location a curator would have to retrieve by hand — some publishers (MDPI, for
 return HTTP 403 to programmatic download, so those stay manual.
 
 Only text actually retrieved is cached; everything else is reported and skipped
-(never fabricated). Idempotent: a file that already carries the appended full-text
-marker is left unchanged.
+(never fabricated). An existing full-text section prevents a duplicate append
+unless the header declares that only excerpts were retained.
 
 Set UNPAYWALL_EMAIL to your address to enable the Unpaywall lookup; its API
 rejects placeholder addresses with HTTP 422.
@@ -26,6 +26,7 @@ Usage:
 """
 
 import html
+import json
 import re
 import sys
 import time
@@ -33,6 +34,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import yaml
+
+from communitymech.cache_terms import CC, RIGHTS, looks_like_abstract
 
 CACHE_DIR = Path(__file__).parent.parent / "references_cache"
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
@@ -96,17 +101,16 @@ def _get(url: str, *, attempts: int = _ATTEMPTS, sleep=time.sleep) -> bytes:
     raise AssertionError("unreachable")  # pragma: no cover
 
 
-def _pmcid(pmid: str) -> tuple[str | None, bool]:
-    """Return (pmcid, is_open_access) for a PMID via Europe PMC, or (None, False)."""
-    import json
-
-    q = urllib.parse.quote(f"EXT_ID:{pmid} AND SRC:MED")
+def _pmcid(query: str) -> tuple[str | None, bool, str | None]:
+    """Return the PMCID, availability of OA text and reported licence together."""
+    q = urllib.parse.quote(query)
     data = json.loads(_get(f"{EPMC}/search?query={q}&format=json&resultType=core"))
     results = data.get("resultList", {}).get("result", [])
     if not results:
-        return None, False
+        return None, False, None
     r = results[0]
-    return r.get("pmcid"), r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
+    available = r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
+    return r.get("pmcid"), available, r.get("license") or r.get("licence")
 
 
 class _NoFullTextServedError(Exception):
@@ -140,19 +144,6 @@ def _fulltext_xml(pmcid: str) -> str:
     return text.strip()
 
 
-def _pmcid_for_doi(doi: str) -> tuple[str | None, bool]:
-    """Return (pmcid, is_open_access) for a DOI via Europe PMC, or (None, False)."""
-    import json
-
-    q = urllib.parse.quote(f'DOI:"{doi}"')
-    data = json.loads(_get(f"{EPMC}/search?query={q}&format=json&resultType=core"))
-    results = data.get("resultList", {}).get("result", [])
-    if not results:
-        return None, False
-    r = results[0]
-    return r.get("pmcid"), r.get("isOpenAccess") == "Y" and r.get("inEPMC") == "Y"
-
-
 def _unpaywall_location(doi: str) -> str | None:
     """Where an OA copy of this DOI lives, per Unpaywall — in one of four states.
 
@@ -173,7 +164,6 @@ def _unpaywall_location(doi: str) -> str | None:
     ``_LookupFailed`` carrying a message is truthy and would otherwise be
     mistaken for a URL.
     """
-    import json
     import os
 
     email = os.environ.get("UNPAYWALL_EMAIL")
@@ -199,16 +189,8 @@ def _unpaywall_location(doi: str) -> str | None:
 def _doi_cache_path(doi: str) -> Path:
     """The cache file the reference validator reads for this DOI.
 
-    Lowercase ``doi_`` is the canonical form, because that is what the stem
-    convention produces from a ``doi:`` reference::
-
-        reference.replace(":", "_").replace("/", "_")
-
-    This function used to prefer ``DOI_`` and fall back to ``doi_`` last, so a
-    DOI with no cache yet was created as ``DOI_...`` — unreachable on a
-    case-sensitive filesystem the moment anything tried to read it back. That is
-    how 133 of them accumulated (#690). Renaming those without fixing this would
-    have refilled the set on the next fetch.
+    Local readers and the validator wrapper prefer the citation's lowercase
+    prefix. The upstream CLI alone normalizes that prefix to uppercase (#1091).
 
     The uppercase form is still READ, so an old file someone has locally is
     found rather than silently re-fetched; it is never the name a new file gets.
@@ -225,14 +207,85 @@ def _doi_cache_path(doi: str) -> Path:
     return CACHE_DIR / f"doi_{slug}.md"
 
 
+def _has_full_text(cache: Path) -> bool:
+    """Require a current or re-fetched article delimiter followed by text."""
+    text = cache.read_text(encoding="utf-8")
+    if text.startswith("---\n"):
+        header, _, text = text.partition("\n---\n")
+        field = re.search(r"""^content_type:[ \t]*['"]?(\w+)""", header, re.M)
+        kind = field[1] if field else ""
+        # A supplement excerpt can accompany a complete main article.
+        if kind.startswith("selected_") or (
+            "excerpt" in kind and not kind.startswith("abstract_and_full_text_with_")
+        ):
+            return False
+    delimiter = rf"^(?:{MARKER} \(.+?\) =====|Full text \(re-fetched.*$)"
+    return bool(re.search(delimiter + r"\s+\S", text, re.M))
+
+
+def _with_full_text_header(raw: bytes) -> bytes:
+    """Update coverage only if the previous text and its terms are unambiguous."""
+    header = re.match(rb"---\r?\n.*?^---\r?$", raw, re.S | re.M)
+    body = raw[header.end() :] if header else raw
+    if not looks_like_abstract(body.decode("utf-8")):
+        raise ValueError("cache may already contain an article, review before appending")
+    if not header:
+        return raw
+
+    block = header[0]
+    fields = yaml.safe_load(block.split(b"\n", 1)[1].rsplit(b"\n", 1)[0]) or {}
+    kind = fields.get("content_type", "")
+    selected = re.fullmatch(r"selected_excerpts|abstract_\w+_excerpts?", kind)
+    if not selected and kind not in ("", "abstract", "abstract_only", "unavailable"):
+        raise ValueError("cache is not an abstract or selection, review before appending")
+
+    # A lookup can describe a different version from the excerpts we retained.
+    if {"license", "licence", "is_open_access", "before_full_text_license"}.intersection(fields):
+        raise ValueError("cache already records access terms, review the version first")
+
+    coverage = b"full_text"
+    if kind.startswith("abstract") and b"## Cached Evidence Snippets" not in raw:
+        coverage = b"abstract_and_full_text"
+    updated = re.sub(
+        rb"""^(content_type:[ \t]*['"]?)(?:abstract\w*|unavailable|selected_\w+)(?=['"]?[ \t]*\r?$)""",
+        rb"\1" + coverage,
+        block,
+        flags=re.M | re.I,
+    )
+    if selected:
+        field = b"before_full_text: " + kind.encode()
+        updated = re.sub(rb"^---(\r?\n)", rb"---\1" + field + rb"\1", updated)
+    return updated + body
+
+
+def _append(cache: Path, source: str, text: str, license_name: str | None = None) -> None:
+    """Verify terms before writing and preserve all retained source bytes."""
+    if not text.strip():
+        raise ValueError("empty full text")
+    if RIGHTS.search(text):
+        raise ValueError("publisher rights notice, review before appending")
+    raw = cache.read_bytes() if cache.exists() else b""
+    updated = _with_full_text_header(raw)
+    if source.startswith("Europe PMC "):
+        if not CC.fullmatch(license_name or ""):
+            raise ValueError("Europe PMC has no recognized CC BY licence, review before caching")
+        newline = b"\r\n" if updated.startswith(b"---\r\n") else b"\n"
+        opening = b"---" + newline
+        terms = b"is_open_access: true" + newline + b"license: " + json.dumps(license_name).encode()
+        rest = updated[len(opening) :] if updated.startswith(opening) else opening + updated
+        updated = opening + terms + newline + rest
+    section = f"\n\n{MARKER} ({source}) =====\n\n{text}\n"
+    cache.write_bytes(updated + section.encode())
+
+
 def cache_one_doi(doi: str) -> str:
     doi = re.sub(r"^doi:", "", doi.strip(), flags=re.IGNORECASE)
     cache = _doi_cache_path(doi)
     if not cache.exists():
         return f"[skip] {doi}: no abstract cache ({cache.name}); fetch the abstract first"
-    if MARKER in cache.read_text(encoding="utf-8"):
+    if _has_full_text(cache):
         return f"[ok] {doi}: full text already cached"
-    pmcid, oa = _pmcid_for_doi(doi)
+    pmcid, oa, license_name = _pmcid(f'DOI:"{doi}"')
     if not pmcid or not oa:
         head = f"{doi}: no Europe PMC full text (pmcid={pmcid}, oa={oa})"
         where = _unpaywall_location(doi)
@@ -259,10 +312,7 @@ def cache_one_doi(doi: str) -> str:
             f"[skip] {doi}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append(cache, f"Europe PMC {pmcid}", text, license_name)
     return f"[cached] {doi}: appended {len(text)} chars of OA full text from {pmcid}"
 
 
@@ -306,14 +356,12 @@ def cache_from_file(ref: str, path: Path) -> str:
         label = ref
     if not path.exists():
         return f"[skip] {label}: no such file {path}"
-    if cache.exists() and MARKER in cache.read_text(encoding="utf-8"):
+    if cache.exists() and _has_full_text(cache):
         return f"[ok] {label}: full text already cached"
     text = _text_from_file(path)
     if len(text) < 500:
         return f"[skip] {label}: only {len(text)} chars extracted from {path.name}; refusing"
-    sep = f"\n\n{MARKER} (local file {path.name}) =====\n\n"
-    head = cache.read_text(encoding="utf-8").rstrip() if cache.exists() else ""
-    cache.write_text(head + sep + text + "\n", encoding="utf-8")
+    _append(cache, f"local file {path.name}", text)
     return f"[cached] {label}: appended {len(text)} chars from {path.name} -> {cache.name}"
 
 
@@ -333,9 +381,9 @@ def cache_one(pmid: str) -> str:
     cache = _cache_path(pmid)
     if not cache.exists():
         return f"[skip] {pmid}: no abstract cache ({cache.name}); fetch the abstract first"
-    if MARKER in cache.read_text(encoding="utf-8"):
+    if _has_full_text(cache):
         return f"[ok] {pmid}: full text already cached"
-    pmcid, oa = _pmcid(pmid)
+    pmcid, oa, license_name = _pmcid(f"EXT_ID:{pmid} AND SRC:MED")
     if not pmcid or not oa:
         return f"[skip] {pmid}: not open-access in Europe PMC (pmcid={pmcid}, oa={oa})"
     try:
@@ -349,10 +397,7 @@ def cache_one(pmid: str) -> str:
             f"[skip] {pmid}: Europe PMC reports OA ({pmcid}) but serves no "
             f"full-text XML; try another route"
         )
-    sep = f"\n\n{MARKER} (Europe PMC {pmcid}) =====\n\n"
-    cache.write_text(
-        cache.read_text(encoding="utf-8").rstrip() + sep + text + "\n", encoding="utf-8"
-    )
+    _append(cache, f"Europe PMC {pmcid}", text, license_name)
     return f"[cached] {pmid}: appended {len(text)} chars of OA full text from {pmcid}"
 
 

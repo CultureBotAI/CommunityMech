@@ -1,7 +1,7 @@
 """Session-wide setup for the test suite.
 
-Its one job today is bytecode: making it impossible for a test to run a version
-of a `scripts/` module that is not the one on disk (#693).
+CI can select one range of test files with --ci-part. A normal run collects every range.
+The bytecode guard makes tests read the version of each module on disk (#693).
 
 **The problem.** `scripts/` is not a package, so tests reach into it with
 `importlib.util.spec_from_file_location(...)` + `exec_module` — 14 modules do,
@@ -46,6 +46,7 @@ import os
 import pathlib
 import shutil
 import sys
+from bisect import bisect_right
 
 import pytest
 
@@ -92,10 +93,39 @@ sys.dont_write_bytecode = True
 # leaves scripts/__pycache__ repopulated by the very suite that swept it —
 # which is the same hole, arrived at from outside.
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+# Keep a cold test run offline, including validators started in subprocesses.
+os.environ.setdefault("COMMUNITYMECH_ONTOLOGY_DOWNLOADS", "0")
 
 for _directory in _pycache_dirs():
     if _directory.is_dir():
         shutil.rmtree(_directory, ignore_errors=True)
+
+
+# Boundaries measured from completed CI runs. New files fall into one range.
+_CI_BOUNDARIES = (
+    "tests/test_cultivation_vocab_sync.py",
+    "tests/test_ncbitaxon_adapter_is_shared.py",
+    "tests/test_related_communities.py",
+)
+
+
+def pytest_addoption(parser):
+    parser.addoption("--ci-part", type=int, choices=range(1, 5), help="Run one CI file range")
+
+
+def pytest_collection_modifyitems(config, items):
+    part = config.getoption("--ci-part")
+    if part is None:
+        return
+    selected, other = [], []
+    for item in items:
+        path = item.path.relative_to(config.rootpath).as_posix()
+        if 1 + bisect_right(_CI_BOUNDARIES, path) == part:
+            selected.append(item)
+        else:
+            other.append(item)
+    config.hook.pytest_deselected(items=other)
+    items[:] = selected
 
 
 def _ncbi_adapter_available() -> bool:

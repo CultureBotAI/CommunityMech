@@ -10,7 +10,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2016'
 doi: 10.3389/fmicb.2016.00744
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # The Ecology of Acidobacteria: Moving beyond Genes and Genomes

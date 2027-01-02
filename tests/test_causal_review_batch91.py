@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261007-five-records-batch91.yaml"
@@ -33,6 +34,8 @@ def assert_primary_artifact_hashes(ledger, root=ROOT):
             ).strip()
             assert tree == ledger["base_tree"], "Historical review tree mismatch"
             content = subprocess.check_output(["git", "-C", str(root), "show", f"{base}:{path}"])
+        elif path.startswith("references_cache/"):
+            content = reviewed_cache(root, path, digest)
         else:
             content = (root / path).read_bytes()
         assert hashlib.sha256(content).hexdigest() == digest, path

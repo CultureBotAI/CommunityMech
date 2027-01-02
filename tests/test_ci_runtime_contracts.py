@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -97,7 +98,7 @@ def test_provider_profile_alone_triggers_its_test_workflow():
 
 def test_ci_runs_the_full_suite_once_on_the_fleet_python():
     document = yaml.safe_load((WORKFLOWS / "validate-strict.yaml").read_text())
-    assert set(document["jobs"]) == {"validate-strict"}
+    assert set(document["jobs"]) == {"validate-strict", "suite-result"}
     job = document["jobs"]["validate-strict"]
     setup = next(
         step
@@ -108,17 +109,54 @@ def test_ci_runs_the_full_suite_once_on_the_fleet_python():
     assert document["env"]["UV_PYTHON"] == "3.13"
     suites = [step for step in job["steps"] if step.get("name") == "Run tests"]
     assert len(suites) == 1
-    assert suites[0]["run"] == "uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300"
+    assert job["strategy"] == {"fail-fast": False, "matrix": {"part": [1, 2, 3, 4]}}
+    assert job["name"] == "Suite part ${{ matrix.part }}"
+    assert suites[0]["id"] == "suite"
+    assert suites[0]["env"]["COMMUNITYMECH_ONTOLOGY_DOWNLOADS"] == "1"
+    assert suites[0]["run"].splitlines() == [
+        "uv run pytest tests/ -v --no-cov -o faulthandler_timeout=300 --ci-part ${{ matrix.part }}",
+        'echo "part${{ matrix.part }}=${{ matrix.part }}" >> "$GITHUB_OUTPUT"',
+    ]
+    for part in range(1, 5):
+        assert job["outputs"][f"part{part}"] == "${{ steps.suite.outputs.part" + str(part) + " }}"
+    gate = document["jobs"]["suite-result"]
+    assert gate["needs"] == "validate-strict"
+    (check,) = gate["steps"]
+    assert check["env"]["RESULT"] == "${{ needs.validate-strict.result }}"
+    assert check["env"]["PARTS"].split(":") == [
+        "${{ needs.validate-strict.outputs.part" + str(part) + " }}" for part in range(1, 5)
+    ]
+    for result, parts in [
+        ("success", "1:2:3:4"),
+        ("success", ":2:3:4"),
+        ("success", "1::3:4"),
+        ("success", "1:2::4"),
+        ("success", "1:2:3:"),
+        ("failure", "1:2:3:4"),
+        ("cancelled", "1:2:3:4"),
+        ("skipped", "1:2:3:4"),
+    ]:
+        actual = subprocess.run(
+            ["bash", "-eu", "-c", check["run"]],
+            env={"RESULT": result, "PARTS": parts},
+            capture_output=True,
+        )
+        assert (actual.returncode == 0) == (result == "success" and parts == "1:2:3:4")
     assert 0 < suites[0]["timeout-minutes"] < job["timeout-minutes"] <= 90
     assert any(step.get("uses") == "extractions/setup-just@v3" for step in job["steps"])
 
 
-def test_label_workflow_bounds_both_domain_gates():
+def test_label_workflow_bounds_both_domain_gates(tmp_path, monkeypatch):
     """The reusable workflow prints a group for each recipe and runs just <recipe>."""
     document = yaml.safe_load((WORKFLOWS / "label-correspondence.yaml").read_text())
     job = document["jobs"]["label-correspondence"]
     recipes = job["with"]["extra-enforce-recipes"].splitlines()
     assert recipes == ["ci-validate-terms-taxa", "ci-validate-terms-all"]
+    # Simulate a validator that aborts at the first broken YAML file.
+    uv = tmp_path / "uv"
+    uv.write_text('#!/bin/sh\necho "$*"\nfor arg do [ "$arg" != bad.yaml ] || exit 1; done\n')
+    uv.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     for recipe in recipes:
         result = subprocess.run(
             ["just", "--no-dotenv", "--color", "never", "--dry-run", recipe],
@@ -129,6 +167,36 @@ def test_label_workflow_bounds_both_domain_gates():
         )
         gate = recipe.removeprefix("ci-")
         assert result.stderr.strip() == f"timeout --verbose --kill-after=1m 60m just {gate}"
+        command = subprocess.check_output(["just", "--show", gate], cwd=REPO, text=True)
+        wrapper = ["bash", "scripts/validate_term_files.sh"]
+        inputs = (
+            ["kb/taxa/*.yaml"]
+            if gate.endswith("taxa")
+            else ["kb/communities/*.yaml", "data/isolates/*.yaml"]
+        )
+        options = ["--target-class", "CommonTaxon"] if gate.endswith("taxa") else []
+        assert command.splitlines()[-1].split() == [*wrapper, *options, *inputs]
+
+        args = [
+            "run",
+            "linkml-term-validator",
+            "validate-data",
+            "-s",
+            "src/communitymech/schema/communitymech.yaml",
+            "--labels",
+            *options,
+        ]
+        for files in (["a.yaml", "b.yaml"], ["bad.yaml", "b.yaml"]):
+            result = subprocess.run(
+                [*wrapper, *options, *files], cwd=REPO, capture_output=True, text=True
+            )
+            calls = [line.split() for line in result.stdout.splitlines() if line.startswith("run ")]
+            if "bad.yaml" in files:
+                assert result.returncode == 1
+                assert calls == [[*args, file] for file in files]
+            else:
+                assert result.returncode == 0
+                assert calls == [[*args, *files]]
 
 
 def test_commands_that_invoke_research_dependencies_have_a_python_preflight():

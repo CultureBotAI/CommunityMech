@@ -37,8 +37,8 @@ supplies a placeholder epithet (Dyadobacter sp. -> Dyadobacter sp017744695).
 schema, and #480 for narrowing it.
 
 Data source (local kg-microbe checkout): ``<kg-microbe>/data/raw/NCBI2GTDB.tsv.gz``.
-Resolution order for <kg-microbe>: --kg-microbe-dir, $KG_MICROBE_DIR, then
-../../kg-microbe relative to this repo.
+Use --kg-microbe-dir or $KG_MICROBE_DIR to select a checkout. Without either,
+look for kg-microbe under the nearest three ancestors, then their KG-Hub/KG-Microbe layouts.
 
 GTDB CURIE scheme (kg-microbe / Bioregistry): rank prefix + name with spaces as
 underscores, e.g. "s__Bacillus velezensis" -> "GTDB:s__Bacillus_velezensis";
@@ -189,16 +189,18 @@ def describe_mapping(mapping_path: Path) -> str:
 
 
 def resolve_kg_microbe_dir(explicit: str | None) -> Path:
-    candidates = []
-    if explicit:
-        candidates.append(Path(explicit))
-    if os.environ.get("KG_MICROBE_DIR"):
-        candidates.append(Path(os.environ["KG_MICROBE_DIR"]))
-    for up in (REPO_ROOT.parent, REPO_ROOT.parent.parent, REPO_ROOT.parent.parent.parent):
-        candidates.append(up / "kg-microbe")
-    for c in candidates:
-        if (c / MAPPING_REL).exists():
-            return c
+    configured = explicit or os.environ.get("KG_MICROBE_DIR")
+    if configured:
+        candidates = [Path(configured).expanduser()]
+    else:
+        candidates = [
+            parent / relative
+            for relative in ("kg-microbe", "KG-Hub/KG-Microbe/kg-microbe")
+            for parent in REPO_ROOT.parents[:3]
+        ]
+    for checkout in candidates:
+        if (checkout / MAPPING_REL).is_file():
+            return checkout
     tried = "\n  ".join(str(c / MAPPING_REL) for c in candidates)
     sys.exit(
         f"[gtdb] NCBI2GTDB mapping not found. Tried:\n  {tried}\n"
@@ -768,8 +770,11 @@ def resolve_target(
     """
     source_id = f"NCBITaxon:{ncbi_id}" if ncbi_id else None
     clean = _clean_label(label)
-    if _is_species(clean):
+    if label is None or _is_species(clean):
         if ncbi_id and ncbi_id in by_id:
+            # A bare ID has no name fallback. Some exact rows lack a GTDB species.
+            if label is None and not by_id[ncbi_id][0][COL_GTDB_SPECIES].strip():
+                return None
             return _ground_species(
                 by_id[ncbi_id], source_id, label, "ncbi_id", exclude_unnamed=exclude_unnamed
             )
@@ -1877,11 +1882,13 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     src = p.add_mutually_exclusive_group(required=True)
-    src.add_argument("--ncbi-id", action="append", help="NCBITaxon:NNN (repeatable).")
+    src.add_argument(
+        "--ncbi-id", action="append", help="Exact NCBITaxon:NNN species or strain ID (repeatable)."
+    )
     src.add_argument("--name", action="append", help="NCBI taxon name (repeatable).")
     src.add_argument("--community", type=Path, help="Community YAML — ground all its taxa.")
     p.add_argument(
-        "--kg-microbe-dir", help="kg-microbe checkout (else $KG_MICROBE_DIR / ../../kg-microbe)."
+        "--kg-microbe-dir", help="kg-microbe checkout (else $KG_MICROBE_DIR or nearby checkouts)."
     )
     p.add_argument(
         "--emit-yaml", action="store_true", help="Print paste-ready gtdb_classification blocks."
@@ -1950,7 +1957,7 @@ def main(argv: list[str] | None = None) -> int:
         clean = _clean_label(label)
         # Index both spellings, or the lookup in `resolve_target` has nothing to
         # find under the exact one (#419).
-        if _is_species(clean):
+        if args.ncbi_id or _is_species(clean):
             if ncbi_id:
                 want_ids.add(ncbi_id)
             want_species.update(lookup_keys(label))
@@ -2024,7 +2031,10 @@ def main(argv: list[str] | None = None) -> int:
             head += f"  {label}"
         if g is None:
             print(head)
-            print("  no GTDB mapping (rank absent from the NCBI2GTDB table, or eukaryote).")
+            if args.ncbi_id:
+                print("  no GTDB species for this exact ID in the mapping.")
+            else:
+                print("  no GTDB mapping (rank absent from the NCBI2GTDB table, or eukaryote).")
             continue
         if g.get("ambiguous"):
             shown = g["gtdb_options"][:8]

@@ -3,7 +3,7 @@
 Validates:
 - YAML test data loads correctly
 - RelatedMedia with CultureMech ID pattern validation
-- RelatedIngredient with MediaIngredientMech ID pattern validation
+- RelatedIngredient with a ChEBI term
 - All MediaRelationshipEnum values
 - Backward compatibility (communities without new fields)
 - Invalid cross-repo ID formats are detected
@@ -287,3 +287,80 @@ class TestDataclassEdgeCases:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_guides_use_chebi_for_ingredient_joins():
+    docs = Path(__file__).parent.parent / "docs"
+    for name in ("cross_repo_linking.md", "media_linking.md"):
+        guide = (docs / name).read_text()
+        assert not re.search(r"MediaIngredientMech:\d{6}", guide)
+        assert "--mediaingredientmech " not in guide
+        assert "chebi_term" in guide
+
+
+@pytest.mark.parametrize("single", [True, False])
+def test_growth_media_does_not_create_or_report_retired_links(
+    tmp_path, monkeypatch, capsys, single
+):
+    import csv
+    import runpy
+
+    tool = runpy.run_path(str(Path(__file__).parent.parent / "scripts/link_growth_media.py"))
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "kb/communities"
+    root.mkdir(parents=True)
+    (root / "example.yaml").write_text(
+        "growth_media:\n- name: Fixture\n  composition:\n"
+        "  - name: Old\n    media_ingredient_mech_id: MediaIngredientMech:000001\n"
+        "  - name: New\n    chebi_term: {preferred_term: New, term: {id: 'CHEBI:123'}}\n"
+    )
+    (tmp_path / "media.json").write_text('{"recipes": {}}')
+    (tmp_path / "ingredients.json").write_text(
+        '[{"id": "MediaIngredientMech:000002", "preferred_term": "New"}]'
+    )
+    options = {
+        "dry_run": True,
+        "culturemech_index_path": "media.json",
+        "mediaingredientmech_index_path": "ingredients.json",
+    }
+    if single:
+        tool["process_single_community"]("example", **options)
+        assert "Would update" not in capsys.readouterr().out
+    else:
+        report = tmp_path / "report.csv"
+        tool["process_all_communities"](ingredient_report=report, **options)
+        with report.open() as stream:
+            rows = {row["ingredient_name"]: row for row in csv.DictReader(stream)}
+        assert rows["Old"]["status"] == "unmapped"
+        assert rows["New"]["mapped_id"] == "CHEBI:123"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_summary_lists_each_stored_chebi_id_once(tmp_path, reverse):
+    import runpy
+
+    tool = runpy.run_path(str(Path(__file__).parent.parent / "scripts/link_growth_media.py"))
+    tracker = tool["IngredientMappingTracker"]()
+    ids = ["CHEBI:4167", "CHEBI:17234", None, "CHEBI:17634", "CHEBI:17234"]
+    for i, term in enumerate(reversed(ids) if reverse else ids):
+        tracker.record_ingredient("glucose", str(i), "medium", term)
+    report = tmp_path / "summary.txt"
+    tracker.export_summary_report(report)
+    lines = [line for line in report.read_text().splitlines() if "glucose" in line]
+    assert lines == ["• glucose → CHEBI:17234, CHEBI:17634, CHEBI:4167"]
+
+
+def test_guide_existence_check_exercises_a_real_media_link(tmp_path):
+    from communitymech.validators.cross_repo_ids import validate_cross_repo_ids
+
+    root = Path(__file__).parent.parent
+    guide = (root / "docs/cross_repo_linking.md").read_text()
+    record = "kb/communities/SF356_Cellulose_Degrader.yaml"
+    assert "../CultureMech/data/normalized_yaml/bacterial" in guide
+    assert f"just validate-cross-repo-ids {record}" in guide
+    siblings = {"CultureMech": tmp_path}
+    issues = validate_cross_repo_ids(root / record, sibling_repos=siblings)
+    assert len(issues) == 1 and issues[0].severity == "error"
+    assert "CultureMech:015439" in issues[0].message
+    (tmp_path / "medium.yaml").write_text("id: CultureMech:015439\n")
+    assert not validate_cross_repo_ids(root / record, sibling_repos=siblings)

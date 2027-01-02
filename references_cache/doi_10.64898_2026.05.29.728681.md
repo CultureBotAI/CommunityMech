@@ -9,7 +9,7 @@ authors:
 - Sahar El Aidy
 year: '2026'
 doi: 10.64898/2026.05.29.728681
-content_type: abstract_only
+content_type: abstract_and_full_text_excerpts
 ---
 
 # Feeding-mode-defined microbial communities modulate prebiotic responses and alters colonic motility in early life

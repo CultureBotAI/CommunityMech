@@ -152,7 +152,8 @@
       <div class="card">
         <div class="actions"><a class="btn" href="text_map.html">Text embedding map &rarr;</a><a class="btn" href="community_umap.html">Taxonomic UMAP &rarr;</a><a class="btn" href="community_graph.html">Graph layout &rarr;</a></div>
         <h2>Embedding browser</h2>
-        <p>Interactive 2D PaCMAP &amp; PCA projections of text embeddings (BAAI/bge-small-en-v1.5) and KG-Microbe taxonomic DeepWalk embeddings.</p>
+        <p>Explore record text, or compare taxonomic composition in the PaCMAP and network layouts.</p>
+        {% if taxonomic_count is number %}<p>The taxonomic map and network each cover {{ taxonomic_count }} of {{ num_communities }} communities. <a href="taxonomic_coverage.json">Coverage by community (JSON)</a></p>{% endif %}
       </div>
       <div class="card">
         <div class="actions"><a class="btn" href="sequence_map.html">ESM-2 sequence map &rarr;</a></div>
@@ -168,10 +169,10 @@
         <div class="actions">
           <a class="btn" href="communities.json" download>Download JSON &darr;</a>
           <a class="btn" href="communities.tsv" download>Download TSV &darr;</a>
-          <a class="btn" href="data.js" download>Browser index (JS) &darr;</a>
         </div>
         <h2>Downloads &amp; bulk data</h2>
-        <p>Download the full {{ num_communities }}-community dataset as structured JSON or tabular TSV, or inspect individual YAML records in <code>kb/communities/</code>.</p>
+        <p>JSON and TSV summarize all {{ num_communities }} communities in nine fields. Each entry gives the ID, name, description, category, ecological state, member count, metal relevance, and lists of metals and rare earth elements present.</p>
+        <p><a href="https://github.com/CultureBotAI/CommunityMech/tree/main/kb/communities">View the complete YAML records</a></p>
       </div>
       <div class="card">
         <div class="actions"><a class="btn" href="https://github.com/CultureBotAI/CommunityMech">View on GitHub &rarr;</a></div>

@@ -64,6 +64,10 @@ delete them.
   CI runs each test tier on that one version (`.python-version` locally; workflows
   pin 3.13); the `requires-python` floor is not a promise of a CI matrix. Add
   another CI version only for a documented dependency or consumer requirement.
+- Ordinary tests use cached ontology databases and report skips for missing builds.
+  GitHub enables downloads for the full ontology-backed suite. To run that mode locally,
+  use `COMMUNITYMECH_ONTOLOGY_DOWNLOADS=1 just test`. A cold cache can require about
+  24 GB under `~/.data/oaklib`. Set `PYSTOW_HOME` to use another volume.
 - Use `uv` (do not add `requirements.txt`) and `just`; install development
   dependencies with `just install`. Black and Ruff, line length 100; mypy over `src/`.
 - `just gen-qc-dashboard`, `just knowledge-gap-scan`, `just gen-discussions-data`,

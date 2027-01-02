@@ -9,7 +9,7 @@ authors:
 journal: Journal of The Royal Society Interface
 year: '2019'
 doi: 10.1098/rsif.2019.0129
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Increasing sulfate levels show a differential impact on synthetic communities comprising different methanogens and a sulfate reducer

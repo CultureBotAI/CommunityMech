@@ -8,8 +8,8 @@ checked — the MediaIngredientMech:NNNNNN scheme is vestigial (MediaIngredientM
 
 Usage:
     PYTHONPATH=src uv run python scripts/validate_cross_repo_ids.py kb/communities/X.yaml
-    PYTHONPATH=src uv run python scripts/validate_cross_repo_ids.py kb/communities/X.yaml \\
-        --culturemech ../CultureMech/kb/media
+    PYTHONPATH=src uv run python scripts/validate_cross_repo_ids.py kb/communities/SF356_Cellulose_Degrader.yaml \\
+        --culturemech ../CultureMech/data/normalized_yaml/bacterial
     PYTHONPATH=src uv run python scripts/validate_cross_repo_ids.py kb/communities/*.yaml
 """
 
@@ -39,7 +39,11 @@ def _sibling_repos_from_env() -> dict[str, Path]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("yaml_paths", nargs="+", type=Path)
-    parser.add_argument("--culturemech", type=Path, help="Path to CultureMech kb/ dir")
+    parser.add_argument(
+        "--culturemech",
+        type=Path,
+        help="Flat directory of CultureMech YAML files with top-level IDs",
+    )
     args = parser.parse_args()
 
     sibling_repos = _sibling_repos_from_env()

@@ -646,8 +646,12 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
                 <div class="umap-link">
                     <h2>Explore Community &amp; Sequence Embedding Spaces</h2>
                     <p>View interactive 2D PaCMAP &amp; PCA projections of community text embeddings, KG-Microbe taxonomic composition embeddings, and ESM-2 protein sequence embeddings.</p>
+                    {% if taxonomic_count is number %}
+                    <p>The taxonomic map and network each cover {{ taxonomic_count }} of {{ communities|length }} communities.</p>
+                    {% endif %}
                     <a href="text_map.html">Text Embedding Map →</a>
-                    <a href="community_umap.html">Taxonomic UMAP →</a>
+                    <a href="community_umap.html">Taxonomic map →</a>
+                    <a href="community_graph.html">Network →</a>
                     <a href="sequence_map.html">ESM-2 Sequence Map →</a>
                 </div>
 

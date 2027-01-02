@@ -13,7 +13,7 @@ authors:
 journal: The ISME Journal
 year: '2024'
 doi: 10.1093/ismejo/wrae209
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Resource sharing of an infant gut microbiota synthetic community in combinations of human milk oligosaccharides

@@ -8,7 +8,7 @@ authors:
 journal: MethodsX
 year: '2022'
 doi: 10.1016/j.mex.2022.101652
-content_type: abstract_only
+content_type: abstract_and_full_text
 full_text_attempted: true
 ---
 

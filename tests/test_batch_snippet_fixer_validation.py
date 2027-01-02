@@ -74,7 +74,7 @@ def test_the_validator_it_calls_can_actually_start(fixer):
     the next batch run.
     """
     result = subprocess.run(
-        ["uv", "run", "linkml-reference-validator", "validate", "data", "--help"],
+        ["uv", "run", "python", "scripts/run_reference_validator.py", "validate", "data", "--help"],
         capture_output=True,
         text=True,
         cwd=REPO,
@@ -220,3 +220,21 @@ def test_a_clean_record_is_reported_clean_and_a_broken_one_is_not(fixer, tmp_pat
     assert (
         fixer.validate_file(broken)["total"] >= 1
     ), "a snippet that appears in no publication was reported as clean"
+
+
+def test_batch_uses_the_same_saved_text_validator(fixer, monkeypatch, tmp_path):
+    from unittest.mock import Mock
+
+    run = Mock(return_value=subprocess.CompletedProcess([], 0, "", ""))
+    monkeypatch.setattr(fixer.subprocess, "run", run)
+    record = tmp_path / "sample.yaml"
+    fixer.validate_file(record)
+    assert run.call_args.args[0][:7] == [
+        "uv",
+        "run",
+        "python",
+        "scripts/run_reference_validator.py",
+        "validate",
+        "data",
+        str(record),
+    ]

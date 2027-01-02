@@ -24,8 +24,8 @@ Usage:
     from communitymech.validators.cross_repo_ids import validate_cross_repo_ids
 
     issues = validate_cross_repo_ids(
-        Path("kb/communities/SPRUCE_Peatland_Methane_Cycling_Community.yaml"),
-        sibling_repos={"CultureMech": Path("../CultureMech/kb/media")},
+        Path("kb/communities/SF356_Cellulose_Degrader.yaml"),
+        sibling_repos={"CultureMech": Path("../CultureMech/data/normalized_yaml/bacterial")},
     )
     for i in issues:
         print(i.severity, i.message)

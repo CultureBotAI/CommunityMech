@@ -1,16 +1,7 @@
-"""Rename cache files the fetcher wrote with a prefix casing nothing resolves to.
+"""Normalize validator writes for tools that use the citation's prefix casing.
 
-`linkml-reference-validator` normalises a reference id to `DOI:` and builds its
-cache path from that, so every cache miss it fills writes `DOI_*.md`
-(``etl/reference_fetcher.py:204-225``). Every reader in this repository builds
-`doi_...` from the `doi:` citation, so those files are unreachable on a
-case-sensitive filesystem — and per ``src/communitymech/paths.py`` an unreachable
-cache is not a skip, it sends the fetcher back to the network. 133 of them
-accumulated that way before #690, and #697 is the loop that refills the set.
-
-This runs after the validator rather than instead of it. The dependency is not
-ours to change; what is ours is that its output leaves the tree in a state the
-next run can use.
+The upstream fetcher writes DOI_ files. The local CLI wrapper can read both
+spellings (#1091), but other tools expect the canonical doi_ prefix (#697).
 
 **Renaming on a case-insensitive filesystem.** ``Path.rename`` from `DOI_x.md` to
 `doi_x.md` is a no-op on macOS — same file — so each rename goes via a temporary

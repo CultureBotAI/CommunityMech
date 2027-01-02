@@ -16,8 +16,9 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from communitymech import paths
 from communitymech.downstream_diagram import downstream_diagram
-from communitymech.paths import DOCS, KB_COMMUNITIES, REPO_ROOT
+from communitymech.paths import DOCS
 from communitymech.record_content import (
     FACETS,
     configure_browser,
@@ -61,6 +62,14 @@ def _strip_trailing_whitespace(html: str) -> str:
     return "\n".join(line.rstrip() for line in html.split("\n"))
 
 
+def _community_name(data: dict) -> str:
+    """Require the same display name for a page, its links and its index rows."""
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("name must be a nonblank string")
+    return name
+
+
 class CommunityRenderer:
     """Render community YAML files to HTML pages."""
 
@@ -71,8 +80,6 @@ class CommunityRenderer:
         Args:
             template_dir: Path to templates directory (default: src/communitymech/templates)
         """
-        self._page_files: Iterable[Path] = KB_COMMUNITIES.glob("*.yaml")
-        self._record_stems: dict[str, str] | None = None
         if template_dir is None:
             # Default to templates directory relative to this file
             template_dir = Path(__file__).parent / "templates"
@@ -83,7 +90,7 @@ class CommunityRenderer:
         )
         self.env.filters["reference_link"] = reference_link
         self.env.globals["reference_url"] = reference_url
-        published = REPO_ROOT / "conf/taxonmech_published_ids.txt"
+        published = paths.REPO_ROOT / "conf/taxonmech_published_ids.txt"
         viewer = "https://culturebotai.github.io/TaxonMech/pages/taxon.html?id="
         self.env.globals["taxonmech_links"] = {
             key: viewer + quote(key, safe="")
@@ -104,6 +111,9 @@ class CommunityRenderer:
         self,
         yaml_path: Path,
         output_path: Path | None = None,
+        *,
+        page_stems: dict[str, str] | None = None,
+        community: dict | None = None,
     ) -> str:
         """
         Render a single community YAML to HTML.
@@ -111,14 +121,17 @@ class CommunityRenderer:
         Args:
             yaml_path: Path to community YAML file
             output_path: Path to output HTML file (optional)
+            page_stems: Published page stems by record ID for this build
+            community: Already loaded record when rendering a site
 
         Returns:
             Rendered HTML string
         """
-        # Load community data
-        with open(yaml_path) as f:
-            community = yaml.safe_load(f)
-        community.update(populated_sections(community))
+        if community is None:
+            community = self._read_community(yaml_path)
+        _community_name(community)
+        # A second link pass must see the same unmodified source as the index.
+        community = {**community, **populated_sections(community)}
 
         # Load template
         template = self.env.get_template("community.html")
@@ -128,7 +141,9 @@ class CommunityRenderer:
             community=community,
             downstream=downstream_diagram(community),
             source_file=yaml_path.name,
-            related_pages=self._related_pages(community),
+            related_pages=(
+                page_stems if page_stems is not None else self._related_pages(yaml_path, community)
+            ),
         )
 
         # Write to file if output path provided
@@ -140,19 +155,40 @@ class CommunityRenderer:
 
         return html
 
-    def _related_pages(self, community: dict) -> dict[str, str]:
-        """Page stems for the records `related_communities` names, so links resolve."""
-        wanted = {link.get("identifier") for link in community.get("related_communities") or []}
-        if not wanted:
+    @staticmethod
+    def _read_community(path: Path) -> dict:
+        with path.open() as f:
+            community = yaml.safe_load(f)
+        if not isinstance(community, dict):
+            raise ValueError("expected a YAML mapping")
+        return community
+
+    def _discover_page(
+        self, path: Path, stems: dict[str, str], community: dict | None = None
+    ) -> dict | Exception:
+        """Collect one link destination, keeping the read result for the render loop."""
+        try:
+            if community is None:
+                community = self._read_community(path)
+            _community_name(community)
+            if community.get("id"):
+                stems[str(community["id"])] = path.stem
+            return community
+        except Exception as exc:
+            # Previews skip bad neighbors. A full build reports each failure once.
+            return exc
+
+    def _related_pages(self, yaml_path: Path, community: dict) -> dict[str, str]:
+        """Standalone previews use the default site, which excludes isolates."""
+        if not community.get("related_communities"):
             return {}
-        if self._record_stems is None:
-            self._record_stems = {}
-            for path in self._page_files:
-                with open(path) as f:
-                    doc = yaml.safe_load(f) or {}
-                if doc.get("id"):
-                    self._record_stems[str(doc["id"])] = path.stem
-        return {rid: self._record_stems[rid] for rid in wanted if rid in self._record_stems}
+        # Only a full build has a shared snapshot. A name can change between previews.
+        stems: dict[str, str] = {}
+        current = yaml_path.absolute()
+        for path in sorted(paths.KB_COMMUNITIES.glob("*.yaml")):
+            known = community if path == current else None
+            self._discover_page(path, stems, known)
+        return stems
 
     def render_all(
         self,
@@ -176,19 +212,41 @@ class CommunityRenderer:
         output_dir = output_dir if output_dir is not None else DOCS / "communities"
         yaml_files = sorted(communities_dir.glob("*.yaml"))
         # Only these records receive pages. The validation corpus also includes isolates.
-        self._page_files = yaml_files
-        self._record_stems = None
+        page_stems: dict[str, str] = {}
+        records = {path: self._discover_page(path, page_stems) for path in yaml_files}
 
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
         failed: list[str] = []
-        for yaml_file in yaml_files:
-            try:
-                output_file = output_dir / f"{yaml_file.stem}.html"
-                self.render_community(yaml_file, output_file)
-            except Exception as e:
-                print(f"  ✗ {yaml_file.name}: {e}")
-                failed.append(yaml_file.name)
+        candidates = yaml_files
+        while True:
+            published = []
+            entries = []
+            for yaml_file in candidates:
+                try:
+                    record = records[yaml_file]
+                    if isinstance(record, Exception):
+                        raise record
+                    entry = self._index_entry(yaml_file, record, output_dir)
+                    output_file = output_dir / f"{yaml_file.stem}.html"
+                    self.render_community(
+                        yaml_file, output_file, page_stems=page_stems, community=record
+                    )
+                except Exception as e:
+                    print(f"  ✗ {yaml_file.name}: {e}")
+                    failed.append(yaml_file.name)
+                else:
+                    published.append(yaml_file)
+                    entries.append(entry)
+
+            # Even a readable target can fail during rendering or writing. Only
+            # repeat when a link destination disappeared, never retry a failed file.
+            written = {path.stem for path in published}
+            remaining = {key: stem for key, stem in page_stems.items() if stem in written}
+            if remaining == page_stems:
+                break
+            page_stems = remaining
+            candidates = published
 
         # A swallowed failure used to leave the previous page in place and still
         # print "✅ Rendered 312", so `check-docs-current` saw no diff and
@@ -201,55 +259,52 @@ class CommunityRenderer:
             print(f"❌ {len(failed)} failed to render, so their pages are STALE: {failed}")
 
         # Generate index page
-        self._generate_index(yaml_files, output_dir)
+        self._generate_index(published, output_dir, entries)
 
         return failed
+
+    @staticmethod
+    def _index_entry(yaml_file: Path, data: dict, output_dir: Path) -> tuple[dict, dict]:
+        """Prepare both index rows before publishing a detail page."""
+        record_id = data["id"]
+        name = _community_name(data)
+
+        tree_row = {
+            "id": record_id,
+            "label": name,
+            "group": "Communities",
+            "categories": [data.get("community_category") or "Unassigned category"],
+            "url": quote((Path(output_dir.name) / f"{yaml_file.stem}.html").as_posix()),
+        }
+        community = {
+            "id": yaml_file.stem,
+            "content_vector": content_vector(data),
+            "name": name,
+            "description": data.get("description", ""),
+            "ecological_state": data.get("ecological_state", ""),
+            "community_category": data.get("community_category", ""),
+            "member_count": len(data.get("taxonomy", [])),
+            "metals_present": data.get("metals_present", []),
+            "rare_earth_elements_present": data.get("rare_earth_elements_present", []),
+            "metal_relevance": data.get("metal_relevance", "NOT_APPLICABLE"),
+        }
+        return community, tree_row
 
     def _generate_index(
         self,
         yaml_files: Iterable[Path],
         output_dir: Path,
+        entries: list[tuple[dict, dict]] | None = None,
     ) -> None:
-        """Generate index.html listing all communities."""
+        """Generate the site indexes, reusing prepared rows on a full build."""
         yaml_files = list(yaml_files)  # The embedding maps also consume the input.
-        communities = []
-        tree_rows = []
-        for yaml_file in yaml_files:
-            with open(yaml_file) as f:
-                data = yaml.safe_load(f)
-
-                # Compute member count from taxonomy
-                member_count = len(data.get("taxonomy", []))
-
-                # Extract metal/REE data
-                metals = data.get("metals_present", [])
-                ree = data.get("rare_earth_elements_present", [])
-                metal_relevance = data.get("metal_relevance", "NOT_APPLICABLE")
-                tree_rows.append(
-                    {
-                        "id": data["id"],
-                        "label": data["name"],
-                        "group": "Communities",
-                        "categories": [data.get("community_category") or "Unassigned category"],
-                        "url": quote((Path(output_dir.name) / f"{yaml_file.stem}.html").as_posix()),
-                    }
-                )
-
-                communities.append(
-                    {
-                        "id": yaml_file.stem,
-                        "content_vector": content_vector(data),
-                        "name": data.get("name", ""),
-                        "description": data.get("description", ""),
-                        "ecological_state": data.get("ecological_state", ""),
-                        "community_category": data.get("community_category", ""),
-                        "member_count": member_count,
-                        "metals_present": metals,
-                        "rare_earth_elements_present": ree,
-                        "metal_relevance": metal_relevance,
-                    }
-                )
-
+        if entries is None:
+            entries = [
+                self._index_entry(path, self._read_community(path), output_dir)
+                for path in yaml_files
+            ]
+        communities = [row for row, _ in entries]
+        tree_rows = [row for _, row in entries]
         communities.sort(key=lambda row: (row["name"].casefold(), row["id"]))
         tree_rows.sort(key=lambda row: (row["label"].casefold(), row["id"]))
         output_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -265,8 +320,18 @@ class CommunityRenderer:
         )
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
+        self._generate_embedding_maps(yaml_files, output_dir)
+        # Both taxonomic layouts use the same selection verified by the map gate.
+        coverage = output_dir.parent / "taxonomic_coverage.json"
+        taxonomic_count = None
+        if coverage.is_file():
+            selected = json.loads(coverage.read_text(encoding="utf-8"))["communities"]
+            taxonomic_count = sum(
+                selected[path.stem]["selected"] for path in yaml_files if path.stem in selected
+            )
         browser_template = self.env.get_template("index.html")
         browser_html = browser_template.render(
+            taxonomic_count=taxonomic_count,
             communities=communities,
             content_counts=FACETS.counts(row["content_vector"] for row in communities),
         )
@@ -280,6 +345,7 @@ class CommunityRenderer:
         # Render the landing page (templates/landing.html) to docs/index.html
         landing_template = self.env.get_template("landing.html")
         landing_html = landing_template.render(
+            taxonomic_count=taxonomic_count,
             num_communities=len(communities),
             num_categories=len(
                 {c["community_category"] for c in communities if c["community_category"]}
@@ -300,7 +366,6 @@ class CommunityRenderer:
             output_dir.parent,
         )
         self._generate_schema_and_404(len(communities), output_dir.parent)
-        self._generate_embedding_maps(yaml_files, output_dir)
 
     def _generate_downloads(
         self,
@@ -433,6 +498,12 @@ class CommunityRenderer:
             color: var(--accent); text-decoration: none;
             margin-right: 1rem; font-weight: 600;
         }}
+        .table-scroll {{ overflow-x: auto; }}
+        .table-scroll:focus-visible {{ outline: 2px solid currentColor; outline-offset: 2px; }}
+        @media (max-width: 600px) {{
+            .container, header, section {{ padding: 1rem; }}
+            h1 {{ font-size: 1.6rem; }}
+        }}
         table {{
             width: 100%; border-collapse: collapse;
             margin-top: 0.75rem; font-size: 0.9rem;
@@ -478,6 +549,7 @@ class CommunityRenderer:
         <main>
             <section>
                 <h2>Classes ({len(classes)})</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Classes">
                 <table>
                     <caption>LinkML classes defined in the CommunityMech schema</caption>
                     <thead>
@@ -491,9 +563,12 @@ class CommunityRenderer:
                         {"".join(class_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
             <section>
                 <h2>Slots &amp; Class Attributes ({len(slot_rows)})</h2>
+                <div class="table-scroll" tabindex="0" role="region"
+                     aria-label="Slots and class attributes">
                 <table>
                     <caption>LinkML slots and class attributes in CommunityMech</caption>
                     <thead>
@@ -507,9 +582,11 @@ class CommunityRenderer:
                         {"".join(slot_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
             <section>
                 <h2>Enumerations ({len(enums)})</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Enumerations">
                 <table>
                     <caption>Controlled vocabulary enumerations in CommunityMech</caption>
                     <thead>
@@ -523,6 +600,7 @@ class CommunityRenderer:
                         {"".join(enum_rows)}
                     </tbody>
                 </table>
+                </div>
             </section>
         </main>
         <footer>
@@ -609,7 +687,7 @@ Interactive Community Browser ({num_communities} communities)</a></li>
                 <li><a href="sequence_map.html">ESM-2 Protein Sequence Map</a></li>
                 <li><a href="community_graph.html">Community Network Graph</a></li>
                 <li><a href="schema.html">LinkML Schema Documentation</a></li>
-                <li><a href="communities.json">Download All Communities (JSON)</a> &bull;
+                <li><a href="communities.json">Download community summaries (JSON)</a> &bull;
                 <a href="communities.tsv">TSV</a></li>
             </ul>
         </div>
@@ -728,7 +806,13 @@ def main():
         # Render single file
         yaml_path = Path(args.yaml_file)
         output_path = Path(args.output_dir) / f"{yaml_path.stem}.html"
-        renderer.render_community(yaml_path, output_path)
+        try:
+            renderer.render_community(yaml_path, output_path)
+        except ValueError as exc:
+            message = f"{yaml_path.name}: {exc}\n"
+            if output_path.is_file():
+                message += f"Old page {output_path.name} remains on disk and is out of date.\n"
+            parser.exit(1, message)
     else:
         # Render all files
         failed = renderer.render_all(

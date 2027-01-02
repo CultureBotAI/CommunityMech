@@ -99,3 +99,14 @@ def test_the_ontology_cache_key_can_rotate(workflow: str, job: str, step: dict):
         f"{workflow}::{job} rotates its key but has no restore-keys, so every "
         f"rotation would start from an empty cache and re-download everything"
     )
+
+
+def test_strict_and_label_checks_share_the_versioned_monthly_cache():
+    """Mirror the pinned reusable workflow, including its manual refresh boundary (#734)."""
+    labels = yaml.safe_load((WORKFLOWS / "label-correspondence.yaml").read_text())
+    inputs = labels["jobs"]["label-correspondence"]["with"]
+    version = inputs["oak-cache-key"]
+    prefix = "oaklib-${{ runner.os }}-" + version + "-"
+    strict = next(step for _, job, step in _oak_cache_steps() if job == "validate-strict")
+    assert strict["with"]["key"] == prefix + "${{ steps.oak-cache-stamp.outputs.month }}"
+    assert strict["with"]["restore-keys"].splitlines() == [prefix]

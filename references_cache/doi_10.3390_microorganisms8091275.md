@@ -14,7 +14,7 @@ authors:
 journal: Microorganisms
 year: '2020'
 doi: 10.3390/microorganisms8091275
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Biosulfidogenesis Mediates Natural Attenuation in Acidic Mine Pit Lakes

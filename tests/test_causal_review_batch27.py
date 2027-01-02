@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,4 +150,4 @@ def test_batch27_accounts_for_every_node_arrow_history_and_source_limit():
     assert "No figure images or supplementary files inspected" in source["reviewed_scope"]
     assert len(ledger["reference_cache_original_hashes"]) == 4
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        reviewed_cache(ROOT, path, expected)

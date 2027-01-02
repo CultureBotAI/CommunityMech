@@ -5,6 +5,7 @@ import runpy
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-three-records-batch44.yaml"
@@ -112,7 +113,7 @@ def test_every_original_node_and_arrow_has_a_decision():
 def test_source_hashes_and_scope_are_not_overcredited():
     ledger, _ = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     assert ledger["issue_deduplication"]["ignored_hidden_local_search"] is True
     gom = ledger["records"][1]["source_review"]["doi:10.3389/fmars.2022.962071"]
     assert "one Methods sentence" in gom["scope"]

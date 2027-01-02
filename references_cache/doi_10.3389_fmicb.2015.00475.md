@@ -11,7 +11,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2015'
 doi: 10.3389/fmicb.2015.00475
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Microbial diversity and metabolic networks in acid mine drainage habitats

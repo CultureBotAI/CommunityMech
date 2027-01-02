@@ -104,14 +104,7 @@ validate-terms-taxa:
         exit 0
     fi
     rm -f /tmp/cm-preflight.$$
-    rc=0
-    for file in kb/taxa/*.yaml; do
-        echo "Validating terms in $file..."
-        uv run linkml-term-validator validate-data "$file" \
-            -s src/communitymech/schema/communitymech.yaml --labels \
-            --target-class CommonTaxon || rc=1
-    done
-    exit $rc
+    bash scripts/validate_term_files.sh --target-class CommonTaxon kb/taxa/*.yaml
 
 # Strict in-process validation in *closed* mode (rejects unknown fields).
 # Emits reports/instance_validation_failures.tsv and exits 1 on any ERROR.
@@ -170,12 +163,9 @@ cache-supplements *refs:
 # Do not "fix" a RENDERING hit by editing the snippet to match the cache.
 validate-references FILE:
     #!/usr/bin/env bash
-    # The normalise step is not cosmetic. On a cache MISS the validator fetches,
-    # and it names what it fetches `DOI_*` -- a casing no reader here resolves
-    # to, so the next run misses again and re-fetches. Left alone that loop never
-    # converges (#697). The validator's exit code is preserved: normalising must
-    # not turn a failing validation green.
-    uv run linkml-reference-validator validate data {{FILE}} -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml
+    # linkml-reference-validator uppercases DOI: before cache lookup. Use the
+    # local reader for doi_ files and normalize new writes for other tools.
+    uv run python scripts/run_reference_validator.py validate data {{FILE}} -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml
     code=$?
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code
@@ -193,6 +183,12 @@ validate-references-explained FILE:
 audit-snippets *args:
     uv run python scripts/evidence_snippet_audit.py {{args}}
 
+# Count actual native CLI snippet comparisons using existing caches, without
+# acquisition or source writes. Output requires a new .temp directory; see
+# docs/REFERENCE_ASSERTION_COVERAGE.md. This is separate from online qc-references.
+reference-assertion-coverage *args:
+    PYTHONDONTWRITEBYTECODE=1 uv run --no-sync python scripts/reference_assertion_coverage.py "$@"
+
 # Rank records worst-first by curated causal graph readiness.
 rank-causal-graphs *args:
     PYTHONPATH=src uv run python scripts/rank_causal_graph_readiness.py {{args}}
@@ -204,7 +200,7 @@ validate-references-all:
     rc=0
     for file in kb/communities/*.yaml data/isolates/*.yaml; do
         echo "\\nValidating references in $file..."
-        uv run linkml-reference-validator validate data "$file" -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml || rc=1
+        uv run python scripts/run_reference_validator.py validate data "$file" -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml || rc=1
     done
     # Once for the whole sweep rather than per file: any miss can write a
     # mis-cased name, and renaming after each of 300 files costs more than it
@@ -212,7 +208,7 @@ validate-references-all:
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $rc
 
-# Validate cross-repo IDs (CultureMech, MediaIngredientMech) in one community file.
+# Validate related_media CultureMech IDs in one community file.
 # Pattern checks always run; existence checks run when sibling-repo paths are
 # configured via COMMUNITYMECH_SIBLING_REPOS env (Name=path,Name=path).
 validate-cross-repo-ids FILE:
@@ -333,12 +329,7 @@ validate-terms-all:
         exit 0
     fi
     rm -f /tmp/cm-preflight.$$
-    rc=0
-    for file in kb/communities/*.yaml data/isolates/*.yaml; do
-        echo "Validating terms in $file..."
-        uv run linkml-term-validator validate-data "$file" -s src/communitymech/schema/communitymech.yaml --labels || rc=1
-    done
-    exit $rc
+    bash scripts/validate_term_files.sh kb/communities/*.yaml data/isolates/*.yaml
 
 # id↔label gate (Engine B): verify (id,label) pairs correspond to the ontology,
 # across every target in conf/id_label_targets.yaml - kb/communities, kb/taxa,
@@ -408,7 +399,7 @@ repair-references FILE:
     # `repair` fetches on a miss exactly as `validate` does, so it can leave a
     # `DOI_*` name behind even in --dry-run: the dry run is about not editing the
     # RECORD, not about not writing a cache (#697).
-    uv run linkml-reference-validator repair data {{FILE}} -s src/communitymech/schema/communitymech.yaml --dry-run
+    uv run python scripts/run_reference_validator.py repair data {{FILE}} -s src/communitymech/schema/communitymech.yaml --dry-run
     code=$?
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code
@@ -728,23 +719,20 @@ suggest-network-repairs-limited MAX='10':
 apply-batch-repairs REPORT:
     uv run communitymech repair-network-batch --apply-from {{REPORT}}
 
-# Link growth media to CultureMech/MediaIngredientMech (dry-run)
+# Link growth media to CultureMech (dry-run)
 link-media-dry:
     uv run python scripts/link_growth_media.py --dry-run \
-        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json
+        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json
 
-# Link growth media to CultureMech/MediaIngredientMech (apply)
+# Link growth media to CultureMech (apply)
 link-media:
     uv run python scripts/link_growth_media.py \
-        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json
+        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json
 
 # Generate ingredient/media mapping reports
 link-media-report:
     uv run python scripts/link_growth_media.py --dry-run \
         --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json \
         --ingredient-report reports/ingredient_mapping.csv \
         --media-report reports/media_mapping.csv \
         --summary-report reports/media_linking_summary.txt

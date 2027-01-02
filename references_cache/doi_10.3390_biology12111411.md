@@ -12,7 +12,7 @@ authors:
 journal: Biology
 year: '2023'
 doi: 10.3390/biology12111411
-content_type: abstract_only
+content_type: abstract_and_full_text_excerpts
 ---
 
 # Shifts in the Microbial Populations of Bioleach Reactors Are Determined by Carbon Sources and Temperature

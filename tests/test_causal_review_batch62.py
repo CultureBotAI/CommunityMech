@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-lakes-mars-batch62.yaml"
@@ -115,7 +116,7 @@ def test_mars_plant_endpoints_do_not_assert_chemical_or_reporter_mediation():
 def test_batch62_caches_and_canonical_participants_are_not_silently_rewritten():
     ledger, _, docs = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     for doc in docs.values():
         canonical = {
             t["taxon_term"]["preferred_term"]: t["taxon_term"]["term"] for t in doc["taxonomy"]

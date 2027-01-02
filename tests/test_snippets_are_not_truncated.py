@@ -65,6 +65,8 @@ def _cached(reference: str) -> str:
     # worse than none, because it looks like coverage.
     for pattern in (f"{key}*",):
         for path in sorted(glob.glob(str(CACHE / pattern))):
+            if path.endswith(".json"):  # Crossref metadata sorts before the article.
+                continue
             try:
                 return " ".join(pathlib.Path(path).read_text().split())
             except OSError:
@@ -157,3 +159,11 @@ def test_the_four_known_truncations_stay_fixed(record: str, fragment: str):
             ), f"{record} carries the truncated form again: ...{fragment!r}"
             return
     raise AssertionError(f"{record} is gone; update this test")
+
+
+def test_cached_uses_prose_even_when_metadata_sorts_first(tmp_path, monkeypatch):
+    monkeypatch.setitem(globals(), "CACHE", tmp_path)
+    (tmp_path / "doi_10.1_a.json").write_text('{"title": "metadata"}')
+    assert _cached("doi:10.1/a") == ""
+    (tmp_path / "doi_10.1_a.txt").write_text("article text")
+    assert _cached("doi:10.1/a") == "article text"

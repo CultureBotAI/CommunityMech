@@ -5,7 +5,7 @@ import subprocess
 from copy import deepcopy
 
 import pytest
-from historical_cache import assert_historical_cache_hash
+from historical_cache import assert_cache_digest, assert_historical_cache_hash
 
 PATH = "references_cache/fixture.txt"
 ORIGINAL = b"Original article and supplementary evidence.\n"
@@ -102,3 +102,39 @@ def test_only_cache_paths_are_historical_inputs(repository, path):
     with pytest.raises(AssertionError):
         assert_historical_cache_hash(root, ledger, path, digest)
     assert_historical_cache_hash(root, ledger, PATH, digest)
+
+
+def test_renamed_metadata_still_needs_the_original_digest(tmp_path):
+    historical = "references_cache/doi_DOI:10.1234_example.json"
+    current = tmp_path / "references_cache/doi_10.1234_example.json"
+    current.parent.mkdir()
+    current.write_bytes(b"{}")
+    digest = hashlib.sha256(current.read_bytes()).hexdigest()
+    assert_cache_digest(tmp_path, historical, digest)
+    current.write_bytes(b"[]")
+    with pytest.raises(AssertionError):
+        assert_cache_digest(tmp_path, historical, digest)
+
+
+def test_pointer_successor_accepts_only_a_corrected_link_to_the_same_text(tmp_path):
+    path = "references_cache/PMID_34964290.md"
+    cache = tmp_path / path
+    cache.parent.mkdir()
+    target = cache.with_name("doi_10.1002_mbo3.1254.txt")
+    body = b"\n===== OPEN-ACCESS FULL TEXT (Europe PMC PMC1) =====\n\nArticle\n"
+    old = b"- See DOI_10.1002_mbo3.1254.md for the DOI-oriented cache notes.\n"
+    new = b"- See doi_10.1002_mbo3.1254.txt for the DOI cache text.\n"
+    digest = hashlib.sha256(old + body).hexdigest()
+    cache.write_bytes(new + body)
+    target.write_bytes(b"Abstract\n" + body)
+    assert_cache_digest(tmp_path, path, digest)
+    for bad in (old + body, new + body + b"edit", new.replace(b"1254", b"1255") + body):
+        cache.write_bytes(bad)
+        with pytest.raises(AssertionError):
+            assert_cache_digest(tmp_path, path, digest)
+    cache.write_bytes(new + body)
+    target.write_bytes(body + b"other")
+    with pytest.raises(AssertionError):
+        assert_cache_digest(tmp_path, path, digest)
+    target.write_bytes(body)
+    assert_cache_digest(tmp_path, path, digest)

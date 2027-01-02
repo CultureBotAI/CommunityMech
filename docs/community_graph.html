@@ -491,8 +491,15 @@
             margin-top: 1rem;
         }
 
+        .data-table-wrap:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+
         #data-table {
             width: 100%;
+            min-width: 64rem;
+            overflow-wrap: normal;
             border-collapse: collapse;
             font-size: 0.85rem;
         }
@@ -886,7 +893,7 @@
 
         <details class="data-table-details">
             <summary>View data as table</summary>
-            <div class="data-table-wrap">
+            <div class="data-table-wrap" role="region" aria-label="Community map data" tabindex="0">
                 <table id="data-table">
                     <thead>
                         <tr>
@@ -918,7 +925,7 @@
         </div>
 
         <footer style="margin-top:2rem;padding:1.25rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
-            <p>CommunityMech Knowledge Base (510 communities) &bull; Schema: <a href="schema.html"><code>https://w3id.org/communitymech</code></a> &bull; Source: <a href="https://github.com/CultureBotAI/CommunityMech">kb/communities/</a> &bull; License: BSD-3-Clause</p>
+            <p>CommunityMech Knowledge Base (512 communities) &bull; Schema: <a href="schema.html"><code>https://w3id.org/communitymech</code></a> &bull; Source: <a href="https://github.com/CultureBotAI/CommunityMech">kb/communities/</a> &bull; License: BSD-3-Clause</p>
         </footer>
     </div>
 
@@ -9097,7 +9104,7 @@
             tbody.innerHTML = rows.map(d =>
                 '<tr>' +
                 '<td><a href="' + esc(d.url) + '">' + esc(d.name) + '</a></td>' +
-                '<td>' + esc(d.id) + '</td>' +
+                '<td>' + esc(d.id).replace(/_/g, '_<wbr>') + '</td>' +
                 '<td>' + esc(d.category) + '</td>' +
                 '<td>' + esc(d.ecological_state) + '</td>' +
                 '<td>' + esc(d.origin) + '</td>' +

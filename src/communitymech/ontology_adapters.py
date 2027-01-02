@@ -70,6 +70,19 @@ def _local_build(name: str) -> Any | None:
         return None
 
 
+def _open_build(name: str, selector: str) -> Any | None:
+    """Use an existing SQLite build before considering a download."""
+    local = _local_build(name)
+    if local is not None or os.environ.get("COMMUNITYMECH_ONTOLOGY_DOWNLOADS") == "0":
+        return local
+    try:
+        from oaklib import get_adapter  # type: ignore[import-untyped]
+
+        return get_adapter(selector)
+    except Exception:
+        return None
+
+
 @functools.lru_cache(maxsize=1)
 def ncbitaxon_adapter() -> Any | None:
     """The NCBITaxon adapter, or None when it cannot be built.
@@ -83,17 +96,7 @@ def ncbitaxon_adapter() -> Any | None:
     identically: they decline to judge. Distinguishing them here would invite a
     caller to treat one of them as "fine".
     """
-    local = _local_build("ncbitaxon")
-    if local is not None:
-        return local
-    try:
-        # oaklib ships no py.typed marker; same ignore as the call sites this
-        # replaced.
-        from oaklib import get_adapter  # type: ignore[import-untyped]
-
-        return get_adapter(NCBITAXON_SELECTOR)
-    except Exception:
-        return None
+    return _open_build("ncbitaxon", NCBITAXON_SELECTOR)
 
 
 def ncbitaxon_available() -> bool:
@@ -136,12 +139,4 @@ def ontology_adapter(prefix: str) -> Any | None:
     name = OBO_DATABASES.get(prefix)
     if name is None:
         return None
-    local = _local_build(name)
-    if local is not None:
-        return local
-    try:
-        from oaklib import get_adapter  # type: ignore[import-untyped]
-
-        return get_adapter(f"sqlite:obo:{name}")
-    except Exception:
-        return None
+    return _open_build(name, f"sqlite:obo:{name}")
