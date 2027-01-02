@@ -1,9 +1,10 @@
+{% set page_title = "Community Graph Layout" if projection_label == "Layout" else "Community Embedding Space" -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community Embedding Space - CommunityMech</title>
+    <title>{{ page_title }} - CommunityMech</title>
     <style>
         :root {
             --primary: #3D7DD6;
@@ -544,8 +545,8 @@
 <body>
     <div class="container">
         <header>
-            <h1>Community Embedding Space</h1>
-            <p class="subtitle">2D projection of {{ num_communities }} microbial communities based on taxonomic composition</p>
+            <h1>{{ page_title }}</h1>
+            <p class="subtitle">This saved {{ "graph" if projection_label == "Layout" else "map" }} shows {{ num_communities }}{% if total_communities is number %} of {{ total_communities }}{% endif %} communities by taxonomic composition.</p>
             <a href="index.html" class="nav-link">← Back to Community Index</a>
             <a href="browser.html" class="nav-link" style="margin-left:1rem;">Browse</a>
             <a href="text_map.html" class="nav-link" style="margin-left:1rem;">Text Map</a>
@@ -683,7 +684,7 @@
         </div>
 
         <footer style="margin-top:2rem;padding:1.25rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
-            <p>CommunityMech Knowledge Base ({{ num_communities }} communities) &bull; Schema: <a href="schema.html"><code>https://w3id.org/communitymech</code></a> &bull; Source: <a href="https://github.com/CultureBotAI/CommunityMech">kb/communities/</a> &bull; License: BSD-3-Clause</p>
+            <p>CommunityMech Knowledge Base{% if total_communities is number %} ({{ total_communities }} communities){% endif %} &bull; Schema: <a href="schema.html"><code>https://w3id.org/communitymech</code></a> &bull; Source: <a href="https://github.com/CultureBotAI/CommunityMech">kb/communities/</a> &bull; License: BSD-3-Clause</p>
         </footer>
     </div>
 

@@ -209,7 +209,7 @@ validate-references-all:
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $rc
 
-# Validate cross-repo IDs (CultureMech, MediaIngredientMech) in one community file.
+# Validate related_media CultureMech IDs in one community file.
 # Pattern checks always run; existence checks run when sibling-repo paths are
 # configured via COMMUNITYMECH_SIBLING_REPOS env (Name=path,Name=path).
 validate-cross-repo-ids FILE:
@@ -454,13 +454,9 @@ check-docs-current:
     # this gate reported it current, green in exactly the case where the
     # regeneration it gates on had not happened (#442 review).
     just gen-html
-    # NOT `just gen-umap`, though docs/community_umap.html is also committed
-    # here. That recipe needs data/embeddings/*.tsv.gz, which is a large local
-    # artefact absent from CI, so running it here fails the gate outright
-    # (#602). The drift it would have caught — a template edit that never
-    # reaches the published page — is gated instead by
-    # tests/test_network_palette.py::test_published_umap_page_matches_the_template,
-    # which compares the two without regenerating anything.
+    # gen-html refreshes both taxonomic map pages using their saved points.
+    # Computing new projections (gen-umap or generate-umap --method sfdp)
+    # requires local embeddings that are absent from CI (#602).
     # An orphan: a page whose record was renamed or deleted. gen-html only ever
     # writes, so the stale page stays tracked and published while the diff stays
     # empty. f8d85b1 is a rename of exactly that shape.
@@ -477,9 +473,7 @@ check-docs-current:
     # (community_umap.html, community_graph.html, browser.html) embed record ids
     # and links too, and a rename left dead ones there with every gate green
     # (#714). They are checked by
-    # tests/test_published_pages_name_real_records.py rather than here, because
-    # neither can be regenerated in this recipe: gen-umap needs the embeddings
-    # artefact (see above) and community_graph.html has no generator at all.
+    # tests/test_published_pages_name_real_records.py.
     if [ -n "$(git status --porcelain docs/)" ]; then
         echo "❌ docs/ is not what gen-html produces. Run 'just gen-html' and commit:"
         git status --short docs/
@@ -723,23 +717,20 @@ suggest-network-repairs-limited MAX='10':
 apply-batch-repairs REPORT:
     uv run communitymech repair-network-batch --apply-from {{REPORT}}
 
-# Link growth media to CultureMech/MediaIngredientMech (dry-run)
+# Link growth media to CultureMech (dry-run)
 link-media-dry:
     uv run python scripts/link_growth_media.py --dry-run \
-        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json
+        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json
 
-# Link growth media to CultureMech/MediaIngredientMech (apply)
+# Link growth media to CultureMech (apply)
 link-media:
     uv run python scripts/link_growth_media.py \
-        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json
+        --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json
 
 # Generate ingredient/media mapping reports
 link-media-report:
     uv run python scripts/link_growth_media.py --dry-run \
         --culturemech-index ../../CultureMech/data/normalized_yaml/recipe_index.json \
-        --mediaingredientmech-index ../../MediaIngredientMech/data/curated/all_ingredients_index.json \
         --ingredient-report reports/ingredient_mapping.csv \
         --media-report reports/media_mapping.csv \
         --summary-report reports/media_linking_summary.txt

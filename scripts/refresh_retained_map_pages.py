@@ -19,6 +19,7 @@ def main() -> None:
     env = Environment(
         loader=FileSystemLoader(ROOT / "src/communitymech/templates"), autoescape=True
     )
+    total = len(json.loads((ROOT / "docs/communities.json").read_text()))
     for name, label in [("community_umap.html", "PaCMAP"), ("community_graph.html", "Layout")]:
         path = ROOT / "docs" / name
         text = path.read_text()
@@ -29,12 +30,9 @@ def main() -> None:
         rendered = env.get_template("community_umap.html").render(
             community_data_json=json.dumps(data, indent=2).replace("</", "<\\/"),
             num_communities=len(data),
+            total_communities=total,
             projection_label=label,
         )
-        if label == "Layout":
-            rendered = rendered.replace(
-                "Community Embedding Space", "Community Graph Layout"
-            ).replace("2D projection of", "Retained graph layout of")
         # Template uses |safe for embedded JSON. Verify exact payload before write.
         marker = re.search(r"const communityData\s*=\s*", rendered)
         if marker is None or json.JSONDecoder().raw_decode(rendered[marker.end() :])[0] != data:

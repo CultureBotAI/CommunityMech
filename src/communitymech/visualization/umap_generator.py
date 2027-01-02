@@ -71,7 +71,8 @@ class UMAPVisualizationGenerator:
         )
 
         print(f"\n📦 Aggregated {len(community_vectors)} communities")
-        skipped = self._count_yaml_files(communities_dir) - len(community_vectors)
+        total = self._count_yaml_files(communities_dir)
+        skipped = total - len(community_vectors)
         print(f"   (skipped {skipped} due to missing or insufficient vector coverage)")
 
         # Step 3: Run dimensionality reduction (PaCMAP default, UMAP optional)
@@ -90,7 +91,7 @@ class UMAPVisualizationGenerator:
         # UMAP vs graph-layout wording from the actual reduction method.
         projection_labels = {"pacmap": "PaCMAP", "umap": "UMAP", "sfdp": "Layout"}
         projection_label = projection_labels.get(method, method.upper())
-        self._render_html(community_data, output_path, template_dir, projection_label)
+        self._render_html(community_data, output_path, template_dir, projection_label, total)
 
         print(f"\n✅ UMAP visualization generated: {output_path}")
         print("=" * 60)
@@ -174,6 +175,7 @@ class UMAPVisualizationGenerator:
         output_path: str | Path,
         template_dir: str | None = None,
         projection_label: str = "PaCMAP",
+        total_communities: int | None = None,
     ):
         """Render HTML template with community data.
 
@@ -199,6 +201,7 @@ class UMAPVisualizationGenerator:
         html_content = template.render(
             community_data_json=json.dumps(community_data, indent=2),
             num_communities=len(community_data),
+            total_communities=total_communities,
             projection_label=projection_label,
         )
 

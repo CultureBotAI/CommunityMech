@@ -110,3 +110,20 @@ def test_browser_counts_taxonomic_map_coverage(tmp_path, monkeypatch):
         browser = (tmp_path / "browser.html").read_text()
         assert f"The taxonomic map covers {count} of 2 communities" in browser
         assert "retired" not in page.read_text()
+
+
+def test_retained_maps_distinguish_plotted_and_published_counts(tmp_path):
+    renderer = CommunityRenderer()
+    maps = [tmp_path / name for name in ("community_umap.html", "community_graph.html")]
+    for count, page in enumerate(maps, 1):
+        points = [{"id": name} for name in ("one", "two")[:count]]
+        page.write_text(f"const communityData = {json.dumps(points)};")
+
+    paths = [tmp_path / f"{name}.yaml" for name in ("one", "two", "three")]
+    assert renderer._generate_embedding_maps(paths, tmp_path / "communities") == 1
+    for count, page in enumerate(maps, 1):
+        html = page.read_text()
+        assert f"{count} of 3 communities" in html
+        assert "Knowledge Base (3 communities)" in html
+        assert f'id="results-count">{count}</span> of {count}' in html
+    assert "Community Graph Layout" in maps[1].read_text()

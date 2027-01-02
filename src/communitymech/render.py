@@ -694,22 +694,35 @@ Interactive Community Browser ({num_communities} communities)</a></li>
         valid_stems = {p.stem for p in yaml_files}
 
         taxonomic_count = None
-        umap_path = output_dir.parent / "community_umap.html"
-        if umap_path.exists():
-            existing_umap = umap_path.read_text(encoding="utf-8")
-            m = re.search(r"const communityData = (\[.*?\]);", existing_umap, re.DOTALL)
-            if m:
-                umap_rows = [row for row in json.loads(m.group(1)) if row.get("id") in valid_stems]
-                taxonomic_count = len(umap_rows)
-                umap_template = self.env.get_template("community_umap.html")
-                umap_html = umap_template.render(
-                    num_communities=taxonomic_count,
-                    community_data_json=json.dumps(umap_rows, indent=2, ensure_ascii=False).replace(
-                        "</", "<\\/"
-                    ),
-                )
-                umap_path.write_text(_strip_trailing_whitespace(umap_html) + "\n", encoding="utf-8")
-                print(f"  ✓ Generated taxonomic UMAP at {umap_path}")
+        for filename, label in (
+            ("community_umap.html", "PaCMAP"),
+            ("community_graph.html", "Layout"),
+        ):
+            page = output_dir.parent / filename
+            if not page.exists():
+                continue
+            existing = page.read_text(encoding="utf-8")
+            match = re.search(r"const communityData = (\[.*?\]);", existing, re.DOTALL)
+            if not match:
+                continue
+            points = json.loads(match[1])
+            rows = [row for row in points if row.get("id") in valid_stems]
+            if filename == "community_umap.html":
+                taxonomic_count = len(rows)
+            # Keep the saved projection byte for byte unless a record disappeared.
+            payload = (
+                match[1]
+                if len(rows) == len(points)
+                else json.dumps(rows, indent=2, ensure_ascii=False)
+            )
+            html = self.env.get_template("community_umap.html").render(
+                num_communities=len(rows),
+                total_communities=len(valid_stems),
+                community_data_json=payload.replace("</", "<\\/"),
+                projection_label=label,
+            )
+            page.write_text(_strip_trailing_whitespace(html) + "\n", encoding="utf-8")
+            print(f"  ✓ Generated {page}")
 
         corpus_json_path = repo_root / "data" / "embeddings" / "corpus_map.json"
         if corpus_json_path.exists():
