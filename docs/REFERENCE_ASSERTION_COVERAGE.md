@@ -47,3 +47,20 @@ For example, the Asgard wetland record currently has 13 quotations.
 The validator compares 11. The two under `associated_datasets` lack excerpt
 annotations and remain visible as `unannotated_excerpt`. A native exit of zero
 therefore still gives coverage exit 1. The control never counts omissions as matches.
+
+## Export counts
+
+Use the ordinary measurement above for an export. The three-part control is
+kept separately. Both formats go to standard output.
+
+```bash
+uv run --no-sync python scripts/export_reference_measurement.py --run "$work/record"
+uv run --no-sync python scripts/export_reference_measurement.py --run "$work/record" --format markdown
+```
+
+The exporter checks the retained inputs, per-record outcomes, totals, log and
+exit codes before printing anything. It accepts a differently capitalized cache
+path only when a single inventory entry names the same physical file with the
+same recorded bytes. A contradictory result produces no report. A valid report
+can show an incomplete measurement. Check the comparison counts and omission
+reasons even when the export succeeds.
