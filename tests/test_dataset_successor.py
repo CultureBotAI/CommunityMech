@@ -73,6 +73,20 @@ def test_dataset_edits_preserve_graph_decisions_and_current_bytes():
             assert edit["summary"] == event["changes"]
 
 
+def test_chk0059_copyedit_preserves_the_previous_record_except_for_one_letter_and_log():
+    previous, current = dataset_chains()["CommunityMech:000313"]
+    assert current["resource_references"] == previous["resource_references"]
+    raw = (ROOT / current["path"]).read_bytes()
+    event = yaml.safe_load(raw)["curation_history"][-1]
+    addition = yaml.safe_dump([event], sort_keys=False, allow_unicode=True, width=110).encode()
+    corrected = b"an Arabidopsis rhizosphere network origin."
+    assert raw.count(corrected) == raw.count(addition) == 1
+    original = raw.replace(addition, b"").replace(
+        corrected, b"a Arabidopsis rhizosphere network origin."
+    )
+    assert hashlib.sha256(original).hexdigest() == previous["record_sha256"]
+
+
 def test_publication_successors_separate_papers_from_data():
     for row in dataset_reviews().values():
         if not Path(row["review_file"]).name.startswith("20270102-publication-"):

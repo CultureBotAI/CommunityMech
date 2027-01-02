@@ -15,6 +15,7 @@ def dataset_chains():
     folder = ROOT / "reports/causal_graph_review/decisions"
     ledgers = sorted(folder.glob("20270101-dataset-links-*.yaml"))
     ledgers.extend(sorted(folder.glob("20270102-publication-*.yaml")))
+    ledgers.append(folder / "20270102-resource-copyedit-chk0059.yaml")
     for path in ledgers:
         ledger = yaml.safe_load(path.read_text())
         assert ledger["independent_approval"] is False
