@@ -460,10 +460,9 @@ check-docs-current:
     # NOT `just gen-umap`, though docs/community_umap.html is also committed
     # here. That recipe needs data/embeddings/*.tsv.gz, which is a large local
     # artefact absent from CI, so running it here fails the gate outright
-    # (#602). The drift it would have caught — a template edit that never
-    # reaches the published page — is gated instead by
-    # tests/test_network_palette.py::test_published_umap_page_matches_the_template,
-    # which compares the two without regenerating anything.
+    # (#602). Verify both layouts against the template and public receipt,
+    # plus text and protein projection pins, without private vector files.
+    uv run python scripts/refresh_retained_map_pages.py --check
     # An orphan: a page whose record was renamed or deleted. gen-html only ever
     # writes, so the stale page stays tracked and published while the diff stays
     # empty. f8d85b1 is a rename of exactly that shape.
@@ -482,7 +481,7 @@ check-docs-current:
     # (#714). They are checked by
     # tests/test_published_pages_name_real_records.py rather than here, because
     # neither can be regenerated in this recipe: gen-umap needs the embeddings
-    # artefact (see above) and community_graph.html has no generator at all.
+    # artefact (see above) to build both taxonomic views.
     if [ -n "$(git status --porcelain docs/)" ]; then
         echo "❌ docs/ is not what gen-html produces. Run 'just gen-html' and commit:"
         git status --short docs/
@@ -490,10 +489,13 @@ check-docs-current:
     fi
     echo "✅ docs/ matches the KB"
 
-# Generate UMAP visualization of community embedding space
+# Rebuild both taxonomic views with the same verified KG-Microbe source.
 gen-umap:
-    uv run communitymech generate-umap
-    @echo "✅ UMAP visualization generated at docs/community_umap.html"
+    uv run python scripts/adhoc/community_embedding_references.py --source-dir "${COMMUNITYMECH_EMBEDDINGS:-data/embeddings}" --only taxonomic --build
+
+# Check private reference files against public pins and the retained projections.
+verify-embeddings *args:
+    uv run python scripts/adhoc/community_embedding_references.py --source-dir "${COMMUNITYMECH_EMBEDDINGS:-data/embeddings}" {{args}}
 
 # Generate text embeddings for all community records (local ML dependencies)
 embed:
