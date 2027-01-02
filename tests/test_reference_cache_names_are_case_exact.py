@@ -215,25 +215,43 @@ def test_the_canonical_prefix_set_still_describes_the_cache(cache_names):
     )
 
 
-@pytest.mark.parametrize("suffix", [".md", ".txt"])
-def test_validator_reads_exact_doi_cache_name_offline(tmp_path, monkeypatch, suffix):
+@pytest.mark.parametrize(
+    ("suffix", "header"),
+    [
+        (".md", "Title: fixture\n\n"),
+        (".txt", "Title: fixture\n\n"),
+        (".md", "---\nreference_id: DOI:10.9999/MixedCase\ncontent_type: abstract_only\n---\n"),
+    ],
+)
+def test_validator_reads_exact_doi_cache_name_offline(tmp_path, monkeypatch, suffix, header):
     """Use actual directory entries even on case-insensitive filesystems (#1091)."""
     import runpy
     import sys
 
+    from linkml_reference_validator.etl.fulltext.base import FullTextProviderRegistry
     from linkml_reference_validator.etl.reference_fetcher import ReferenceSourceRegistry
+    from linkml_reference_validator.models import FullTextLocation
 
+    calls = []
+
+    class Provider:
+        def locate(self, ids, config):
+            calls.append(ids)
+            return FullTextLocation(text="Invented result. " * 50, access_type="open")
+
+    monkeypatch.setattr(FullTextProviderRegistry, "get", lambda name: Provider())
     cache = tmp_path / "references_cache"
     cache.mkdir()
     path = cache / f"doi_10.9999_MixedCase{suffix}"
-    path.write_text("Title: fixture\n\nMeasured in the sample.\n")
+    original = (header + "Measured in the sample.\n").encode()
+    path.write_bytes(original)
     record = tmp_path / "sample.yaml"
     record.write_text(
         "id: CommunityMech:000001\nname: Example\ntaxonomy:\n- evidence:\n"
         "  - reference: doi:10.9999/MixedCase\n    snippet: Measured in the sample.\n"
     )
     config = tmp_path / "config.yaml"
-    config.write_text("cache_dir: references_cache\nfetch_full_text: false\n")
+    config.write_text("cache_dir: references_cache\n")
     monkeypatch.chdir(tmp_path)
     exists = pathlib.Path.exists
 
@@ -267,3 +285,5 @@ def test_validator_reads_exact_doi_cache_name_offline(tmp_path, monkeypatch, suf
     with pytest.raises(SystemExit) as result:
         runpy.run_path(str(REPO_ROOT / "scripts/run_reference_validator.py"), run_name="__main__")
     assert result.value.code == 1
+    assert not calls
+    assert {entry.name: entry.read_bytes() for entry in cache.iterdir()} == {path.name: original}

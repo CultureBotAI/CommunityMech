@@ -2,7 +2,8 @@
 
 The fetcher normalizes doi: to DOI: before looking on disk. Prefer the
 repository's lowercase prefix for both Markdown and the legacy text fallback.
-Leave source selection, writes, and validation to the installed CLI.
+Validate saved text as it stands. The installed CLI still handles cache misses,
+including full-text retrieval for a reference that is not saved here.
 """
 
 from pathlib import Path
@@ -28,5 +29,10 @@ def _read_path(fetcher: ReferenceFetcher, reference_id: str) -> Path:
 
 
 if __name__ == "__main__":
-    with patch.object(ReferenceFetcher, "get_cache_path", _read_path):
+    # Validator 0.2.1 retries enrichment specifically on disk hits. That can
+    # validate a quote against a different version and overwrite the evidence.
+    with (
+        patch.object(ReferenceFetcher, "get_cache_path", _read_path),
+        patch.object(ReferenceFetcher, "_maybe_retry_full_text", lambda self, content: content),
+    ):
         main()
