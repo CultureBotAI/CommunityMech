@@ -58,16 +58,32 @@ taxonomy:
 associated_datasets:
 - title: BioModels model file
   dataset_type: OTHER
-  repository: OTHER
+  repository: BIOMODELS
   accession: Graphocephala_iNA629.xml
   url: https://www.ebi.ac.uk/biomodels/MODEL1806250004
-  description: Multi-compartment SBML model for sharpshooter symbiosis.
-- title: Primary publication
-  dataset_type: OTHER
-  repository: OTHER
-  accession: PMID:30254121
-  url: https://pubmed.ncbi.nlm.nih.gov/30254121/
-  description: Study on the cost of metabolic interactions in insect-bacterial symbioses.
+  description: Multi-compartment SBML model for sharpshooter symbiosis. BioModels lists MODEL1806250004 as NON_CURATED.
+    The archived file (1,226,056 bytes) differs in size from the author file (1,215,482 bytes). File identities
+    alone establish neither strain resolution nor reproducibility. The model was not run.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: 'submitted to the BioModels database ( 70 ) with the following identifiers: MODEL1806250003, MODEL1806250004,
+      and MODEL1806250005'
+    explanation: The paper supplies the submission identifier. The BioModels file list identifies the focal file.
+- title: Graphocephala coccinea study project
+  dataset_type: MULTI_OMICS
+  repository: NCBI_BIOPROJECT
+  accession: PRJNA341855
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA341855
+  description: Host transcriptome and genomes of the Sulcia and Baumannia symbionts for the sharpshooter study.
+    The BioProject summary defines the scope. Raw data were not inspected.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: PRJNA341855 , PRJNA342845 , and PRJNA343314 for the insect transcriptomes
+    explanation: The paper lists all three projects. NCBI assigns PRJNA341855 to Graphocephala coccinea.
 ecological_interactions:
 - name: Sulcia Essential Amino Acid Provisioning
   description: COMPUTATIONAL - the sharpshooter model predicts Sulcia export of 8 essential amino acids and reciprocal
@@ -192,9 +208,32 @@ external_resources:
   - reference: PMID:30254121
     supports: SUPPORT
     evidence_source: COMPUTATIONAL
-    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced
-      Genomes.
+    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced Genomes.
     explanation: Supports that this model is one of the insect-bacterial symbiosis metabolic reconstructions.
+- name: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced Genomes
+  repository: OTHER
+  resource_id: PMID:30254121
+  url: https://pubmed.ncbi.nlm.nih.gov/30254121/
+  description: Comparative computational study of three insect symbioses. Only the focal host project and model
+    file are linked here. DOI 10.1128/mBio.01433-18 (PMC6156193).
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: The Cost of Metabolic Interactions in Symbioses between Insects and Bacteria with Reduced
+    explanation: Identifies the cited publication by title.
+- name: Author model for the sharpshooter symbiosis
+  repository: GITHUB
+  resource_id: Bessem06/Hemipteran/Models/Graphocephala_iNA629.xml
+  url: https://github.com/Bessem06/Hemipteran/blob/bb20c83c112331442b19a7b5f16f6cd6389221b4/Models/Graphocephala_iNA629.xml
+  description: Author SBML file for Graphocephala coccinea at the linked revision. Its size differs from the BioModels
+    copy. No simulation was performed.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: OTHER
+    snippet: deposited in GitHub ( https://github.com/Bessem06/Hemipteran )
+    explanation: The article identifies the authors’ repository.
 discussions:
 - discussion_id: insect_model_nitrogen_and_host_control
   prompt: Do measured partner fluxes and host regulatory perturbations confirm the modeled nutritional organization?
@@ -221,4 +260,9 @@ curation_history:
   curator: antigravity
   action: CURATE_ENVIRONMENT
   changes: 'Populate missing environment_term (ENVO:01001002 animal-associated environment) for the Graphocephala coccinea bacteriome symbiosis model; resolves c2s4-biomodels-missing-environment-term; https://github.com/CultureBotAI/CommunityMech/issues/2072'
+  llm_assisted: true
+- timestamp: '2027-01-02T00:24:34Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate the sharpshooter paper, focal BioProject and model files (#2418).
   llm_assisted: true
