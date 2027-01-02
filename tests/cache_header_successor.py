@@ -37,6 +37,37 @@ def source_bytes(raw, field):
     return re.sub(pattern, b"", header, flags=re.M) + end + body
 
 
+def check_receipt(root, path, row, expected, current):
+    receipt = yaml.safe_load(read_artifact(root, row["receipt"]))
+    assert receipt["target"]["path"] == path
+    (event,) = receipt["events"]
+    assert event["type"] == "EDIT" and event["outcome"] == "changed"
+    assert expected in event["details"] and digest(current) in event["details"]
+
+
+def before_licence_edit(root, path, row, previous, current):
+    """Verify the version notes, then replay the first header correction from main."""
+    successor = json.loads((root / PROVENANCE).with_name("licence-successor.json").read_bytes())
+    assert successor["path"] == path
+    assert successor["original_sha256"] == row["current_sha256"]
+    assert digest(current) == successor["current_sha256"]
+    header, body = current.split(b"\n---\n", 1)
+    assert digest(body) == successor["article_body_sha256"] == row["article_body_sha256"]
+    check_receipt(root, path, successor, row["current_sha256"], current)
+
+    first = previous.replace(
+        b"content_type: full_text_html\n",
+        b"content_type: abstract_with_selected_author_manuscript_excerpts\n",
+        1,
+    )
+    first_header = first.split(b"\n---\n", 1)[0]
+    assert (
+        header.split(b"\nprovider_lookup_note:", 1)[0]
+        == first_header.split(b"\nfull_text_provider:", 1)[0]
+    )
+    return first
+
+
 def reviewed_cache(root, path, expected, *, current=None):
     """Return review-time bytes only after verifying the entire chain to the live file."""
     row = corrections().get(path)
@@ -45,6 +76,8 @@ def reviewed_cache(root, path, expected, *, current=None):
     current = (root / path).read_bytes() if current is None else current
     previous = subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=root)
     assert digest(previous) == expected == row["original_sha256"], path
+    if path == "references_cache/PMID_32855308.md":
+        current = before_licence_edit(root, path, row, previous, current)
     field = row["allowed_header_change"]
     assert source_bytes(previous, field) == source_bytes(current, field), path
     body = (
@@ -54,9 +87,5 @@ def reviewed_cache(root, path, expected, *, current=None):
     )
     assert digest(body) == row["article_body_sha256"], path
     assert digest(current) == row["current_sha256"] != expected, path
-    receipt = yaml.safe_load(read_artifact(root, row["receipt"]))
-    assert receipt["target"]["path"] == path
-    (event,) = receipt["events"]
-    assert event["type"] == "EDIT" and event["outcome"] == "changed"
-    assert expected in event["details"] and digest(current) in event["details"]
+    check_receipt(root, path, row, expected, current)
     return previous

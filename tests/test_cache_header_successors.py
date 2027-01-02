@@ -54,8 +54,10 @@ def test_cache_chain(checker):
         assert list(checker.problems(previous.decode())), path
 
 
-def test_reviewed_cache_still_rejects_other_edits():
-    path = "references_cache/PMID_42020426.md"
+@pytest.mark.parametrize(
+    "path", ["references_cache/PMID_42020426.md", "references_cache/PMID_32855308.md"]
+)
+def test_reviewed_cache_still_rejects_other_edits(path):
     old = corrections()[path]["original_sha256"]
     current = (ROOT / path).read_bytes()
     reviewed_cache(ROOT, path, old)

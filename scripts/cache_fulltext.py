@@ -247,14 +247,9 @@ def _with_full_text_header(raw: bytes) -> bytes:
     if not selected and kind not in ("", "abstract", "abstract_only", "unavailable"):
         raise ValueError("cache is not an abstract or selection, review before appending")
 
-    # Only a declared selection can keep its earlier licence separately.
-    terms = {"license", "licence", "is_open_access"}.intersection(fields)
-    if terms:
-        if not selected or terms != {"license"} or "before_full_text_license" in fields:
-            raise ValueError("cache already records access terms, review the version first")
-        block, count = re.subn(rb"^license:", b"before_full_text_license:", block, flags=re.M)
-        if count != 1:
-            raise ValueError("ambiguous earlier licence")
+    # A lookup can describe a different version from the excerpts we retained.
+    if {"license", "licence", "is_open_access", "before_full_text_license"}.intersection(fields):
+        raise ValueError("cache already records access terms, review the version first")
 
     coverage = b"full_text"
     if kind.startswith("abstract") and b"## Cached Evidence Snippets" not in raw:

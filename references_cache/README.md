@@ -28,12 +28,13 @@ so a curated claim can be shown to come from the source it names.
 rights assertion beside a body-sized cache file. A successful Europe PMC
 fetch records `is_open_access` and `license` in the front matter. Automatic
 appends require a recognized CC BY family licence. When appending to a
-declared selection, the writer keeps its scope in `before_full_text` and
-its earlier licence, if present, in `before_full_text_license`. Local imports
-do not acquire Europe PMC terms. Stop for review if the earlier terms are
-ambiguous, the cache may already hold an article, or the new body asserts
-publisher rights. For boilerplate in an abstract, the check
-requires an OA flag and a CC BY family licence or, on older entries, an
+declared selection, the writer keeps its scope in `before_full_text`.
+An unscoped earlier licence or access flag stops the append for review.
+Keep provider observations with the lookup URL and version. Record terms
+for a different manuscript separately, as in PMID 32855308. Local imports
+do not acquire Europe PMC terms. Stop for review if the cache may already
+hold an article or the new body asserts publisher rights. For boilerplate
+in an abstract, the check requires an OA flag and a CC BY family licence or, on older entries, an
 article-level declaration at the start of the Europe PMC text. It still
 flags rights assertions in the appended body. Check the terms separately
 for the version and intended use.
