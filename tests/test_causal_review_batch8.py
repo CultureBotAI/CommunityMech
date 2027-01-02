@@ -172,3 +172,17 @@ def test_cable_historical_partial_review_and_mechanism_bounds_are_preserved():
     assert unchanged[0]["original_sha256"] == unchanged[0]["record_sha256"]
     assert sum(len(r["removed_node_decisions"]) for r in rows) == 2
     assert sum(len(r["removed_edge_decisions"]) for r in rows) == 6
+
+
+def test_bothnian_particle_free_controls_keep_residual_reads():
+    doc = record("Bothnian_Bay_GAC_Dependent_CIET_SAO_Consortium")
+    factor = doc["environmental_factors"][0]
+    evidence = factor["evidence"][0]
+    assert "nearly inactive" in factor["description"]
+    for text in (factor["description"], evidence["explanation"]):
+        assert "Methanosarcina" in text and "0.06%" in text
+    assert "extinction" in evidence["explanation"] and "viability" in evidence["explanation"]
+    assert evidence["snippet"] == (
+        "without conductive particles the electrogenic syntroph and their "
+        "methanogenic partner cannot persist over extended propagation periods"
+    )
