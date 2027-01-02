@@ -46,9 +46,9 @@ GUARDED_RECIPES = ("validate-products", "validate-terms-all", "validate-terms-ta
 # its checker instead of guarding it would otherwise satisfy every assertion
 # here and check nothing forever.
 RECIPE_CHECKER = {
-    "validate-products": "scripts/validate_id_label_correspondence.py",
-    "validate-terms-all": "linkml-term-validator",
-    "validate-terms-taxa": "linkml-term-validator",
+    "validate-products": "uv run python scripts/validate_id_label_correspondence.py",
+    "validate-terms-all": "bash scripts/validate_term_files.sh",
+    "validate-terms-taxa": "bash scripts/validate_term_files.sh",
 }
 
 
@@ -237,7 +237,7 @@ def test_a_guarded_recipe_asks_before_running(recipe):
         "ontology_preflight.py" in line for line in commands
     ), f"{recipe} lost its ontology preflight (#708)"
     checker = RECIPE_CHECKER[recipe]
-    assert any(line.startswith("uv run") and checker in line for line in commands), (
+    assert any(line.startswith(checker + " ") for line in commands), (
         f"{recipe} no longer INVOKES {checker} -- the preflight is supposed to "
         f"guard the check, not replace it"
     )

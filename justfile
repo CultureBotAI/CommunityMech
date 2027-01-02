@@ -104,14 +104,7 @@ validate-terms-taxa:
         exit 0
     fi
     rm -f /tmp/cm-preflight.$$
-    rc=0
-    for file in kb/taxa/*.yaml; do
-        echo "Validating terms in $file..."
-        uv run linkml-term-validator validate-data "$file" \
-            -s src/communitymech/schema/communitymech.yaml --labels \
-            --target-class CommonTaxon || rc=1
-    done
-    exit $rc
+    bash scripts/validate_term_files.sh --target-class CommonTaxon kb/taxa/*.yaml
 
 # Strict in-process validation in *closed* mode (rejects unknown fields).
 # Emits reports/instance_validation_failures.tsv and exits 1 on any ERROR.
@@ -336,12 +329,7 @@ validate-terms-all:
         exit 0
     fi
     rm -f /tmp/cm-preflight.$$
-    rc=0
-    for file in kb/communities/*.yaml data/isolates/*.yaml; do
-        echo "Validating terms in $file..."
-        uv run linkml-term-validator validate-data "$file" -s src/communitymech/schema/communitymech.yaml --labels || rc=1
-    done
-    exit $rc
+    bash scripts/validate_term_files.sh kb/communities/*.yaml data/isolates/*.yaml
 
 # id↔label gate (Engine B): verify (id,label) pairs correspond to the ontology,
 # across every target in conf/id_label_targets.yaml - kb/communities, kb/taxa,
