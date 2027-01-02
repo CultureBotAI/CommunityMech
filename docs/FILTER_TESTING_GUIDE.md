@@ -3,27 +3,27 @@
 ## Testing Both Pages
 
 The filtering system is now available on **two pages**:
-1. **Index page** (`docs/index.html`) - Community card grid
-2. **UMAP page** (`docs/community_umap.html`) - Interactive visualization
+1. [Record browser](browser.html) - Community card grid
+2. [Taxonomic map](community_umap.html) - Interactive visualization
 
-Both pages share the same filtering UI and behavior.
+Use the browser total for the card grid and the plotted total for the scatterplot. The [landing page](index.html) gives both figures.
 
 ## Manual Testing Checklist for Both Pages
 
 ### 1. Enhanced Search Functionality
 - [ ] Open `docs/community_umap.html` in browser
-- [ ] Type "AMD" in search box → should highlight ~8 AMD communities
-- [ ] Type "Richmond" → should show 1 community (Richmond Mine)
+- [ ] Type "AMD" in search box → should highlight matching AMD communities
+- [ ] Type "Richmond" → should show the matching records
 - [ ] Type "acid" → should match environment field and show relevant communities
-- [ ] Click clear button (✕) → should reset search and show all 73 communities
-- [ ] Search counter should update: "Showing X of 73 communities"
+- [ ] Click clear button (✕) → should reset search and show the full plotted set
+- [ ] Search counter should update: the number of matches out of the plotted total
 
 ### 2. Category Facet
-- [ ] Check "AMD" checkbox → should filter to ~8 AMD communities
+- [ ] Check "AMD" checkbox → should filter to matching AMD communities
 - [ ] Check both "AMD" and "DIET" → should show both categories (OR logic)
-- [ ] Click "All" button → should check all 14 category boxes
+- [ ] Click "All" button → should check all available category boxes
 - [ ] Click "None" button → should uncheck all boxes
-- [ ] Counts should update dynamically: "AMD (8)", "DIET (6)", etc.
+- [ ] Counts should update dynamically: compare the displayed count with the matching rows.
 
 ### 3. Ecological State Facet
 - [ ] Check "STABLE" → should filter to stable communities
@@ -74,7 +74,7 @@ Both pages share the same filtering UI and behavior.
 - [ ] No JavaScript errors in browser console (F12)
 
 ### 12. Counts and Statistics
-- [ ] Initial load: "Showing 73 of 73 communities"
+- [ ] Initial load: the number shown matches the number of records plotted
 - [ ] After filtering: counts should accurately reflect visible communities
 - [ ] Facet counts should update based on current filter state
 - [ ] All counts should be consistent and accurate
@@ -90,7 +90,7 @@ Test in:
 ### UMAP Page (`community_umap.html`)
 
 **Initial State:**
-- 73 communities visible as points
+- One point per selected community in the [coverage report](taxonomic_coverage.json)
 - All facets expanded with counts
 - No active filters
 - Search bar empty
@@ -103,10 +103,10 @@ Test in:
 - Removable filter tags
 - Zoom/pan state preserved
 
-### Index Page (`index.html`)
+### Record browser (`browser.html`)
 
 **Initial State:**
-- 82 community cards visible in grid
+- One card per community in the catalogue
 - All facets expanded with counts
 - No active filters
 - Search bar empty

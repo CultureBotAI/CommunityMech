@@ -345,6 +345,7 @@ class CommunityRenderer:
         # Render the landing page (templates/landing.html) to docs/index.html
         landing_template = self.env.get_template("landing.html")
         landing_html = landing_template.render(
+            taxonomic_count=taxonomic_count,
             num_communities=len(communities),
             num_categories=len(
                 {c["community_category"] for c in communities if c["community_category"]}
