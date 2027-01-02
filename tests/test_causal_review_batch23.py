@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from gtdb_successor import reviewed_bytes
 from m5_review_successor import current_record_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,8 +138,10 @@ def test_batch23_ledger_accounts_for_every_node_arrow_and_cache():
     assert not any(r["removed_edge_decisions"] for r in rows)
     assert sum(len(r["renamed_nodes"]) for r in rows) == 6
     for row in rows:
-        raw = (ROOT / row["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == current_record_sha256(ROOT, LEDGER, row)
+        raw = reviewed_bytes(ROOT / row["path"])
+        assert hashlib.sha256(raw).hexdigest() == current_record_sha256(
+            ROOT, LEDGER, row, current=raw
+        )
         doc = yaml.safe_load(raw)
         nodes = doc["ecological_interactions"]
         names = {n["name"] for n in nodes}

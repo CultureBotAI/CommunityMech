@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 from dataset_successor import dataset_digest
+from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-two-records-batch25.yaml"
@@ -149,7 +150,7 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
             assert successor["original_sha256"] == row["record_sha256"]
             assert successor["edges_after"] == row["edges_after"]
             parent = successor
-        raw = (ROOT / row["path"]).read_bytes()
+        raw = reviewed_bytes(ROOT / row["path"])
         assert hashlib.sha256(raw).hexdigest() == dataset_digest(parent)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(names)
