@@ -95,3 +95,42 @@ def test_schema_and_example_tables_have_named_keyboard_scroll_regions():
             assert attrs.get("tabindex") == "0" and attrs.get("role") == "region"
             assert attrs.get("aria-label") or dom.find(id=attrs["aria-labelledby"])
         assert re.search(r"\.table-scroll\s*\{[^}]*overflow-x:\s*auto", html)
+
+
+def test_taxonomic_map_tables_keep_words_intact_in_keyboard_scroll_regions():
+    import re
+
+    for name in ("community_umap.html", "community_graph.html"):
+        html = (ROOT / "docs" / name).read_text()
+        dom = Elements(html)
+        table = next(i for i, item in enumerate(dom.items) if item[0] == "table")
+        tag, frame = dom.items[table - 1]
+        assert tag == "div" and frame.get("class") == "data-table-wrap"
+        assert frame.get("tabindex") == "0" and frame.get("role") == "region"
+        assert frame.get("aria-label")
+        assert re.search(r"\.data-table-wrap\s*\{[^}]*overflow-x:\s*auto", html)
+        rule = re.search(r"#data-table\s*\{([^}]+)\}", html)
+        assert rule and "overflow-wrap: normal" in rule[1]
+        minimum = re.search(r"min-width:\s*(\d+)rem", rule[1])
+        assert minimum and int(minimum[1]) >= 60
+
+
+def test_download_summary_matches_export_fields_and_links_to_complete_records():
+    import csv
+    import json
+
+    docs = ROOT / "docs"
+    rows = json.loads((docs / "communities.json").read_text())
+    with (docs / "communities.tsv").open(newline="") as stream:
+        columns = next(csv.reader(stream, delimiter="\t"))
+    assert len(columns) == 9 and all(row.keys() == set(columns) for row in rows)
+    landing = (docs / "index.html").read_text()
+    assert f"{len(rows)} communities in nine fields" in landing
+    assert "complete YAML records" in landing
+    assert Elements(landing).find(
+        "a", href="https://github.com/CultureBotAI/CommunityMech/tree/main/kb/communities"
+    )
+
+
+def test_error_page_labels_the_download_as_a_summary():
+    assert "Download community summaries" in (ROOT / "docs" / "404.html").read_text()

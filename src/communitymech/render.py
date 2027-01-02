@@ -687,7 +687,7 @@ Interactive Community Browser ({num_communities} communities)</a></li>
                 <li><a href="sequence_map.html">ESM-2 Protein Sequence Map</a></li>
                 <li><a href="community_graph.html">Community Network Graph</a></li>
                 <li><a href="schema.html">LinkML Schema Documentation</a></li>
-                <li><a href="communities.json">Download All Communities (JSON)</a> &bull;
+                <li><a href="communities.json">Download community summaries (JSON)</a> &bull;
                 <a href="communities.tsv">TSV</a></li>
             </ul>
         </div>
