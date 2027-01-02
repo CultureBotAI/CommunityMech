@@ -274,7 +274,7 @@ class CommunityRenderer:
             "label": name,
             "group": "Communities",
             "categories": [data.get("community_category") or "Unassigned category"],
-            "url": quote(f"{output_dir.name}/{yaml_file.stem}.html"),
+            "url": quote((Path(output_dir.name) / f"{yaml_file.stem}.html").as_posix()),
         }
         community = {
             "id": yaml_file.stem,
