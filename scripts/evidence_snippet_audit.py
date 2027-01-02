@@ -67,7 +67,8 @@ HEADER_LINES = re.compile(r"^(#+\s|Title:|Source:|URL:|DOI:|\*\*|reference_id:).
 UNAVAILABLE = re.compile(r"content_type:\s*unavailable", re.IGNORECASE)
 SELECTED_EXCERPTS = re.compile(r"content_type:\s*[\"']?selected_excerpts\b", re.IGNORECASE)
 MIXED_EXCERPTS = re.compile(
-    r"""^(?:content_type|before_full_text):[ \t]*['"]?abstract_\w+_excerpts\b""",
+    r"""^(?:content_type|before_full_text):[ \t]*['"]?"""
+    r"(abstract_\w+_excerpts?|selected_open_access_excerpts)\b",
     re.MULTILINE | re.IGNORECASE,
 )
 # Selected appendices can occur in otherwise genuine PubMed dumps. A later
@@ -227,10 +228,20 @@ def cache_text(reference: str) -> tuple[str, bool]:
             if "\nbefore_full_text: selected_excerpts\n" in header[0]:
                 continue
             t = parts[0]
-        if header and MIXED_EXCERPTS.search(header[0]):
-            # Keep the abstract. A Methods selection can use the full article marker,
-            # while the manuscript selection uses FULL TEXT EXCERPT.
-            t = t.partition("\n===== OPEN-ACCESS FULL TEXT")[0]
+        if header and (scope := MIXED_EXCERPTS.search(header[0])):
+            # A declared selection can include the abstract itself. The independent
+            # appended article, if any, was already separated above.
+            if re.search(r"^excerpt_scope: .*not a complete abstract", header[0], re.M):
+                continue
+            # Keep the initial abstract or Content section. In a mixed file the
+            # next heading starts the selection, even if it too says Content.
+            heading = CONTENT_HEADING.search(t)
+            start = heading.end() if heading else header.end() - 1
+            t = t[:start] + t[start:].partition("\n## ")[0]
+            # A supplement can follow a real full article. Other selections can
+            # themselves use the full-text delimiter for a Methods excerpt.
+            if not scope[1].startswith("abstract_and_full_text_with_"):
+                t = t.partition("\n===== OPEN-ACCESS FULL TEXT")[0]
         if p.suffix == ".txt":
             # Retain the retrieved dump, not its curated selected-excerpt appendices.
             if t.strip():

@@ -243,7 +243,7 @@ def _with_full_text_header(raw: bytes) -> bytes:
     block = header[0]
     fields = yaml.safe_load(block.split(b"\n", 1)[1].rsplit(b"\n", 1)[0]) or {}
     kind = fields.get("content_type", "")
-    selected = re.fullmatch(r"selected_excerpts|abstract_\w+_excerpts", kind)
+    selected = re.fullmatch(r"selected_excerpts|abstract_\w+_excerpts?", kind)
     if not selected and kind not in ("", "abstract", "abstract_only", "unavailable"):
         raise ValueError("cache is not an abstract or selection, review before appending")
 
