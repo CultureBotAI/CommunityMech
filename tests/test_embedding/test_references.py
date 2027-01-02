@@ -5,16 +5,59 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import yaml
 
-from communitymech.embedding.graph_layout import _coordinates
+from communitymech.embedding.graph_layout import _coordinates, sfdp_layout
 from communitymech.paths import DOCS, REPO_ROOT
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from adhoc import community_embedding_references as refs  # noqa: E402
+from adhoc.verify_taxonomic_maps import require_success  # noqa: E402
+
+
+def test_only_repeat_requests_can_revalidate():
+    url = "https://example.invalid/map.html"
+    cached = SimpleNamespace(url=url, ok=False, status=304)
+    require_success(SimpleNamespace(url=url, ok=True, status=200), url)
+    with pytest.raises(ValueError, match="Unsuccessful"):
+        require_success(cached, url)
+    require_success(cached, url, allow_not_modified=True)
+    for bad in (
+        None,
+        SimpleNamespace(url=url, ok=False, status=404),
+        SimpleNamespace(url=url + "x", ok=True, status=200),
+    ):
+        with pytest.raises(ValueError, match="Unsuccessful"):
+            require_success(bad, url, allow_not_modified=True)
+    require_success(SimpleNamespace(url=url, ok=True, status=200), url)
+
+
+def test_receipt_row_types():
+    specs = json.loads(refs.REFERENCES.read_text())
+    report = json.loads((DOCS / "taxonomic_coverage.json").read_text())
+    rows = report["communities"]
+    key = next(k for k, row in rows.items() if row["declared"])
+    original = rows[key]
+    taxon = original["declared"][0]
+    refs.check_receipt(report, specs)
+    for field, values in (
+        ("rows_without_ncbi_id", [None, True, 0.5, -1, "0"]),
+        ("repeated_ids", [None, [], {taxon: 2.5}, {taxon: True}, {taxon: 1}, {taxon: "2"}]),
+    ):
+        for value in values:
+            rows[key] = original.copy()
+            if value is None:
+                del rows[key][field]
+            else:
+                rows[key][field] = value
+            with pytest.raises(ValueError, match="Invalid coverage entry"):
+                refs.check_receipt(report, specs)
+        rows[key] = original
+        refs.check_receipt(report, specs)
 
 
 def test_published_reference_and_selection():
@@ -24,6 +67,13 @@ def test_published_reference_and_selection():
     refs.check_receipt(report, specs)
     with pytest.raises(ValueError, match="receipt mismatch"):
         refs.check_receipt(dict(report, community_count=0), specs)
+    with pytest.raises(ValueError, match="receipt mismatch"):
+        refs.check_receipt(dict(report, pages=list(report["pages"])), specs)
+    name = refs.MAPS["pacmap"]
+    pin = report["pages"][name]
+    for bad in (dict(pin, method="sfdp"), {"method": "pacmap"}, dict(pin, sha256="invalid")):
+        with pytest.raises(ValueError, match="Invalid map pin"):
+            refs.check_receipt(dict(report, pages={**report["pages"], name: bad}), specs)
     refs.check_receipt(report, specs)
     for name in ("text", "protein"):
         refs.check_projection(specs[name], protein=name == "protein")
@@ -63,6 +113,7 @@ def test_verified_reader_and_duplicate_pooling(tmp_path):
     ids = ["NCBITaxon:1", "NCBITaxon:1", "NCBITaxon:2", "NCBITaxon:3", "NCBITaxon:4"]
     for name, declared in [("half", ids), ("below", [*ids, "NCBITaxon:5"])]:
         record = {"taxonomy": [{"taxon_term": {"term": {"id": key}}} for key in declared]}
+        record["taxonomy"].extend([{"taxon_term": {}}, {"taxon_term": {"term": {"id": "OTHER:1"}}}])
         (tmp_path / f"{name}.yaml").write_text(yaml.safe_dump(record))
 
     (tmp_path / "absent.yaml").write_text("name: No declarations\n")
@@ -73,7 +124,9 @@ def test_verified_reader_and_duplicate_pooling(tmp_path):
     np.testing.assert_equal(matrix["half"], [2, 3])
     assert metadata["half"]["coverage_pct"] == 50
     assert coverage["below"]["selected"] is False
-    assert coverage["absent"] == {"declared": [], "matched": [], "selected": False}
+    assert coverage["half"]["rows_without_ncbi_id"] == 2
+    assert coverage["half"]["repeated_ids"] == {"NCBITaxon:1": 2}
+    assert not coverage["absent"]["declared"] and not coverage["absent"]["selected"]
     with pytest.raises(ValueError, match="Wrong source"):
         refs.taxon_vectors(path, set(ids), dict(spec, sha256=hashlib.sha256(b"bad").hexdigest()))
     with pytest.raises(ValueError, match="invalid vector"):
@@ -113,11 +166,21 @@ def test_protein_projection_must_match_vectors(tmp_path):
     verify()
 
 
+def test_graphviz_handles_small_layouts():
+    assert sfdp_layout([]).shape == (0, 2)
+    np.testing.assert_equal(sfdp_layout([[1, 2]]), [[0, 0]])
+
+
 def test_graphviz_requires_every_coordinate_once():
     output = "node 1 1 2\nnode 0 0 0\n"
     np.testing.assert_equal(_coordinates(output, 2), [[0, 0], [1, 2]])
-    for broken in (output[:11], output + output, output.replace("1 2", "1 nan"), "node -1 0 0"):
-        with pytest.raises(ValueError):
+    for broken, reason in (
+        (output[:11], "Missing or nonfinite"),
+        (output + output, "Unexpected Graphviz node 1"),
+        (output.replace("1 2", "1 nan"), "Missing or nonfinite"),
+        (output.replace("node 1", "node -1"), "Unexpected Graphviz node -1"),
+    ):
+        with pytest.raises(ValueError, match=reason):
             _coordinates(broken, 2)
     np.testing.assert_equal(_coordinates(output, 2), [[0, 0], [1, 2]])
 

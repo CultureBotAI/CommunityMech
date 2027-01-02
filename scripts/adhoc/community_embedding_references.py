@@ -11,7 +11,9 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import tempfile
+from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
 
@@ -143,7 +145,8 @@ def load_taxonomy(directory):
         ids = [
             row.get("taxon_term", {}).get("term", {}).get("id") for row in data.get("taxonomy", [])
         ]
-        records[path.stem] = [key for key in ids if key and key.startswith("NCBITaxon:")]
+        # Keep one slot per row. Only declared NCBITaxon IDs count for coverage (#3012).
+        records[path.stem] = [key if key and key.startswith("NCBITaxon:") else None for key in ids]
     if not records:
         raise ValueError("No communities")
     return records
@@ -155,8 +158,10 @@ def reference_matrix(directory, records, vectors):
 
     aggregator = CommunityVectorAggregator(vectors)
     matrix, metadata, coverage = {}, {}, {}
-    for name, ids in records.items():
-        declared = sorted(set(ids))
+    for name, rows in records.items():
+        ids = [key for key in rows if key is not None]
+        counts = Counter(ids)
+        declared = sorted(counts)
         matched = [key for key in declared if key in vectors]
         eligible = bool(matched) and len(matched) >= len(declared) * MIN_COVERAGE
         result = aggregator.aggregate_community(
@@ -164,7 +169,13 @@ def reference_matrix(directory, records, vectors):
         )
         if eligible != (result is not None):
             raise ValueError(f"Selection mismatch for {name}")
-        coverage[name] = {"declared": declared, "matched": matched, "selected": eligible}
+        coverage[name] = {
+            "declared": declared,
+            "matched": matched,
+            "selected": eligible,
+            "rows_without_ncbi_id": len(rows) - len(ids),
+            "repeated_ids": {key: counts[key] for key in declared if counts[key] > 1},
+        }
         if result is not None:
             vector, info = result
             if (
@@ -189,6 +200,7 @@ def check_receipt(receipt, specs):
     """Verify a public snapshot without imposing today's KB size on earlier releases."""
     spec = specs["taxonomic"]
     coverage = receipt["communities"]
+    pages = receipt.get("pages")
     if (
         not coverage
         or receipt["source_sha256"] != spec["sha256"]
@@ -197,16 +209,35 @@ def check_receipt(receipt, specs):
         or receipt["min_coverage"] != MIN_COVERAGE
         or receipt["community_count"] != len(coverage)
         or receipt["selected_count"] != sum(row["selected"] for row in coverage.values())
-        or set(receipt["pages"]) != set(MAPS.values())
+        or not isinstance(pages, dict)
+        or set(pages) != set(MAPS.values())
     ):
         raise ValueError("Taxonomic receipt mismatch")
+    for method, name in MAPS.items():
+        pin = pages[name]
+        if (
+            not isinstance(pin, dict)
+            or pin.get("method") != method
+            or not isinstance(pin.get("sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", pin["sha256"])
+        ):
+            raise ValueError(f"Invalid map pin for {name}")
     for key, row in coverage.items():
         declared, matched = row["declared"], row["matched"]
+        repeated = row.get("repeated_ids")
+        missing = row.get("rows_without_ncbi_id")
         eligible = bool(matched) and len(matched) >= len(declared) * MIN_COVERAGE
         if (
             sorted(set(declared)) != declared
             or sorted(set(matched)) != matched
             or not set(matched) <= set(declared)
+            or type(missing) is not int
+            or missing < 0
+            or not isinstance(repeated, dict)
+            or any(
+                taxon not in declared or type(n) is not int or n < 2
+                for taxon, n in repeated.items()
+            )
             or row["selected"] is not eligible
         ):
             raise ValueError(f"Invalid coverage entry {key}")
@@ -300,7 +331,7 @@ def main():
             check_npz(path, spec, protein=name == "protein")
             continue
         records = load_taxonomy(KB_COMMUNITIES)
-        wanted = {key for ids in records.values() for key in ids}
+        wanted = {key for ids in records.values() for key in ids if key is not None}
         print(f"Scanning for {len(wanted)} taxon IDs across {len(records)} communities", flush=True)
         vectors = taxon_vectors(path, wanted, spec)
         print(f"{spec['model']}: verified SHA-256 and {spec['dimensions']} dimensions")

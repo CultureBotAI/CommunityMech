@@ -36,7 +36,9 @@ The plan checks filenames and sizes. Verification reads the files and checks the
 
 Each YAML file in `kb/communities/` contributes at most one point. Divide the number of matched distinct NCBITaxon IDs by the number of distinct IDs declared, including unmatched IDs. A community needs at least one match and at least 50% coverage. The JSON report lists every community in the snapshot, including excluded ones. Missing IDs indicate a coverage gap in the source.
 
-The community vector averages matched declarations, preserving repeats. Both layouts use L2-normalized means and seed 42. PaCMAP uses PCA initialization. The network uses Graphviz sfdp on the union of each community’s 15 nearest neighbors. Nearby points can suggest records to compare. Distances in two dimensions are approximate and positions can change between builds. The historical URL and coordinate field names still say UMAP.
+The community vector averages matched declarations, preserving repeats. Two strains sharing an ID contribute two rows to the mean and one distinct ID to coverage. The receipt lists the total occurrences of each repeated ID in `repeated_ids`. It counts rows lacking an NCBITaxon ID separately in `rows_without_ncbi_id`. These rows enter neither the mean nor the ID coverage denominator.
+
+Both layouts use L2-normalized means and seed 42. PaCMAP uses PCA initialization. The network uses Graphviz sfdp on the union of each community’s 15 nearest neighbors. Nearby points can suggest records to compare. Distances in two dimensions are approximate and positions can change between builds. The historical URL and coordinate field names still say UMAP.
 
 ## Browser checks
 

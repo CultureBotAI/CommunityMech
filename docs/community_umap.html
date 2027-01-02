@@ -184,7 +184,7 @@
             border-radius: 6px;
             pointer-events: none;
             font-size: 0.85rem;
-            width: min(300px, calc(100vw - 20px));
+            width: min(300px, calc(100% - 20px));
             z-index: 1000;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         }
@@ -779,7 +779,7 @@
             <h1>Community Embedding Space</h1>
             <p class="subtitle">510 of 512 communities by taxonomic composition · PaCMAP</p>
 
-            <p>Each plotted community has vectors for at least 50% of its distinct declared NCBI taxon IDs. <a href="taxonomic_coverage.json">Coverage by community (JSON)</a></p>
+            <p>Each plotted community has vectors for at least 50% of its distinct declared NCBI taxon IDs. Repeated IDs count once for coverage and once per matched row for position. <a href="taxonomic_coverage.json">Coverage by community (JSON)</a></p>
 
             <a href="index.html" class="nav-link">← Back to Community Index</a>
             <a href="browser.html" class="nav-link" style="margin-left:1rem;">Browse</a>
@@ -9336,11 +9336,12 @@
 
         function moveTooltip(event) {
             const box = tooltip.node().getBoundingClientRect();
-            const x = event.clientX + 15 + box.width <= innerWidth - 8
+            const {clientWidth, clientHeight} = document.documentElement;
+            const x = event.clientX + 15 + box.width <= clientWidth - 8
                 ? event.clientX + 15 : event.clientX - box.width - 15;
             tooltip
                 .style('left', Math.max(8, x) + 'px')
-                .style('top', Math.max(8, Math.min(innerHeight - box.height - 8, event.clientY - 28)) + 'px');
+                .style('top', Math.max(8, Math.min(clientHeight - box.height - 8, event.clientY - 28)) + 'px');
         }
 
         function hideTooltip() {

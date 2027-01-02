@@ -14,11 +14,14 @@ from sklearn.preprocessing import normalize  # type: ignore[import-untyped]
 
 def sfdp_layout(matrix, k=15, seed=42, sfdp_bin="sfdp"):
     """Return an (n, 2) float32 array of 2D coordinates for the rows of `matrix`."""
-    matrix = normalize(np.asarray(matrix, dtype="float32"))
+    matrix = np.asarray(matrix, dtype="float32")
     n = matrix.shape[0]
     if n == 0:
         return np.zeros((0, 2), dtype="float32")
-    k = min(k, max(1, n - 1))
+    matrix = normalize(matrix)
+    if n == 1:
+        return np.zeros((1, 2), dtype="float32")
+    k = min(k, n - 1)
     adj = kneighbors_graph(matrix, n_neighbors=k, mode="connectivity")
     adj = adj.maximum(adj.T)  # symmetric union-kNN graph
     coo = adj.tocoo()
@@ -28,7 +31,10 @@ def sfdp_layout(matrix, k=15, seed=42, sfdp_bin="sfdp"):
         if i != j
     }
     dot = "\n".join(
-        ["graph G {"] + [f"{i};" for i in range(n)] + [f"{i}--{j};" for i, j in edges] + ["}"]
+        ["graph G {"]
+        + [f"{i};" for i in range(n)]
+        + [f"{i}--{j};" for i, j in sorted(edges)]
+        + ["}"]
     )
     out = subprocess.run(
         [sfdp_bin, "-Tplain", f"-Gstart={seed}", "-Goverlap=prism", "-Gsmoothing=triangle"],
