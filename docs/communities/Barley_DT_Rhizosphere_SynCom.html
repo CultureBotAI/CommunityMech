@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1295,14 +1310,33 @@
                 <h3>
                     <span class="role-badge">KNOWLEDGE_GAP</span>
                     <span class="role-badge">OPEN</span>
-                    Which 16S NCBI accession belongs to Priestia aryabhattai B8W22 in the Barley DT-SynCom?
+                    Which isolate sequences support the B7 and B14 assignments in Table 1?
                 </h3>
-                <p class="prewrap">Table 1 prints NR_133818.1 for both the B6 Phyllobacterium loti row and the B7 Priestia aryabhattai B8W22 row. The record preserves the B7 accession as printed but does not correct the apparent duplicate without an independent source.
-</p>
+                <p class="prewrap">B6 and B7 share the printed reference NR_133818.1 (Phyllobacterium loti). B13 and B14 share NR_117748.1 (Streptomyces nigrescens). Retain the reported species and B codes pending an explicit isolate-to-deposit map. For all sixteen members DOMINANT denotes equal prominence in the formulation. Matching OTUs do not demonstrate viability, abundance or persistence of individual strains.</p>
 
                 <p class="muted small">Attaches to: <code>taxonomy</code></p>
 
 
+
+                <details class="evidence-list">
+                    <summary class="muted small">1 evidence item(s)</summary>
+
+                    <div class="evidence">
+                        <div class="evidence-head">
+                            <span class="badge small">full_text</span>
+                            <span class="badge small">PARTIAL</span>
+
+
+
+                                <a href="https://pubmed.ncbi.nlm.nih.gov/42453107/" rel="nofollow noreferrer">PMID:42453107</a>
+
+
+                        </div>
+                        <p class="snippet small prewrap">Subsequently, partial 16S rRNA gene sequences were obtained by Sanger sequencing using the primer BAC 341F at LGC Genomics (Berlin, Germany).</p>
+                        <p class="muted small prewrap">The study reports partial 16S sequencing. The printed accessions refer to comparison sequences.</p>
+                    </div>
+
+                </details>
 
 
             </div>
@@ -2118,6 +2152,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

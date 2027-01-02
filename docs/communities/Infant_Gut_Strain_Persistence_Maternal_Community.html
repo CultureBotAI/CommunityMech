@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1459,6 +1474,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1222,32 +1237,96 @@
 
                     <tr>
                         <td>
-                            <strong>BioModels model file</strong>
+                            <strong>BioModels MODEL2204300001 single-species reconstruction</strong>
 
-                            <br><span class="dataset-description">SBML file deposited as MODEL2204300001.</span>
+                            <br><span class="dataset-description">BioModels lists keir_bacterium_1.xml as the main SBML file on 2027-01-01 (NON_CURATED). This CarveMe reconstruction shares model ID m_424_03182016 with the author model for Moraxella osloensis SB424. Their structures differ. Flux bounds and the separate FROG archive do not demonstrate ODE reproduction. The community pair assays are separate experiments.</span>
 
                         </td>
                         <td><span class="role-badge">OTHER</span></td>
-                        <td>OTHER</td>
+                        <td>BIOMODELS</td>
                         <td>
 
-                            <a href="https://www.ebi.ac.uk/biomodels/MODEL2204300001" class="term-link" target="_blank" rel="noopener noreferrer">kefir_bacterium_1.xml</a>
+                            <a href="https://www.biomodels.org/MODEL2204300001" class="term-link" target="_blank" rel="noopener noreferrer">keir_bacterium_1.xml</a>
 
                         </td>
                     </tr>
 
                     <tr>
                         <td>
-                            <strong>Primary publication</strong>
+                            <strong>Kefir isolate genomes</strong>
 
-                            <br><span class="dataset-description">Publication describing metabolic cooperation and niche partitioning in kefir.</span>
+                            <br><span class="dataset-description">Multi-species isolate sequencing and assembly project. Project membership alone does not identify the model strain.</span>
 
                         </td>
-                        <td><span class="role-badge">OTHER</span></td>
-                        <td>OTHER</td>
+                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
                         <td>
 
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/33398099/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:33398099</a>
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA375758" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA375758</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Kefir isolate expression study</strong>
+
+                            <br><span class="dataset-description">ENA lists 13 paired RNA sequencing runs from the study of individual and combined bacterial cultures.</span>
+
+                        </td>
+                        <td><span class="role-badge">METATRANSCRIPTOMICS</span></td>
+                        <td>ENA</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/ena/browser/view/PRJEB37001" class="term-link" target="_blank" rel="noopener noreferrer">PRJEB37001</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Spent-medium assays</strong>
+
+                            <br><span class="dataset-description">Lactococcus lactis and Acetobacter interactions measured by targeted and untargeted mass spectrometry.</span>
+
+                        </td>
+                        <td><span class="role-badge">METABOLOMICS</span></td>
+                        <td>METABOLIGHTS</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/metabolights/MTBLS1823" class="term-link" target="_blank" rel="noopener noreferrer">MTBLS1823</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Kefir fermentation curve</strong>
+
+                            <br><span class="dataset-description">FIA-MS measurements over the fermentation time course.</span>
+
+                        </td>
+                        <td><span class="role-badge">METABOLOMICS</span></td>
+                        <td>METABOLIGHTS</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/metabolights/MTBLS1829" class="term-link" target="_blank" rel="noopener noreferrer">MTBLS1829</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Pairwise metabolomics</strong>
+
+                            <br><span class="dataset-description">GC-MS measurements for Lactococcus lactis and Acetobacter fabarum.</span>
+
+                        </td>
+                        <td><span class="role-badge">METABOLOMICS</span></td>
+                        <td>METABOLIGHTS</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/metabolights/MTBLS1830" class="term-link" target="_blank" rel="noopener noreferrer">MTBLS1830</a>
 
                         </td>
                     </tr>
@@ -1296,13 +1375,13 @@
                         <td>
                             <strong>BioModels entry</strong>
 
-                            <br><span class="dataset-description">Metabolic cooperation and spatiotemporal niche partitioning in a kefir community.</span>
+                            <br><span class="dataset-description">One bacterial metabolic reconstruction from the kefir study. The collection-wide verification paper does not certify this entry.</span>
 
                         </td>
                         <td>BIOMODELS</td>
                         <td>
 
-                            <a href="https://www.ebi.ac.uk/biomodels/MODEL2204300001" class="term-link" target="_blank" rel="noopener noreferrer">MODEL2204300001</a>
+                            <a href="https://www.biomodels.org/MODEL2204300001" class="term-link" target="_blank" rel="noopener noreferrer">MODEL2204300001</a>
 
                         </td>
                     </tr>
@@ -1334,6 +1413,57 @@
                                 </li>
 
                             </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Kefir community study by Blasche and colleagues</strong>
+
+                            <br><span class="dataset-description">Publication describing metabolic cooperation and niche partitioning in kefir.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/33398099/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:33398099</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/33398099/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:33398099</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Metabolic cooperation and spatiotemporal niche partitioning in a kefir microbial community."</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Author CarveMe model and analysis code</strong>
+
+                            <br><span class="dataset-description">The repository species_list.tsv maps GenomeID 424_03182016 to Moraxella osloensis. This is the author export. The BioModels file differs.</span>
+
+                        </td>
+                        <td>GITHUB</td>
+                        <td>
+
+                            <a href="https://github.com/cdanielmachado/kefir_paper/blob/a18b81c7c3718c0fa59fbb6a06120196be61bd1a/models/424_03182016.xml" class="term-link" target="_blank" rel="noopener noreferrer">kefir_paper/models/424_03182016.xml</a>
+
                         </td>
                     </tr>
 
@@ -2023,6 +2153,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

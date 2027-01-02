@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -855,73 +870,6 @@
 
         <!-- Associated Datasets -->
 
-        <section>
-            <h2>Associated Datasets</h2>
-            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Dataset</th>
-                        <th>Type</th>
-                        <th>Repository</th>
-                        <th>Accession</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                    <tr>
-                        <td>
-                            <strong>Exact-composition publication - Drosophila five-species gnotobiotic microbiota</strong>
-
-                            <br><span class="dataset-description">Primary publication defining the five-species Drosophila gnotobiotic community and measuring development, glucose, triglycerides, and Acetobacter-Lactobacillus interactions.</span>
-
-                        </td>
-                        <td><span class="role-badge">PHENOTYPE</span></td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/24242251/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:24242251</a>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <strong>Exact-composition publication - host genotype and microbiota-dependent nutrition</strong>
-
-                            <br><span class="dataset-description">Follow-up genome-wide association study using the same five-species bacterial suspension to measure host-genotype-dependent nutritional responses.</span>
-
-                        </td>
-                        <td><span class="role-badge">PHENOTYPE</span></td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/25692519/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:25692519</a>
-
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <strong>Source community publication - low-diversity Drosophila gut microbiota</strong>
-
-                            <br><span class="dataset-description">Amplicon survey identifying the five low-diversity Drosophila gut taxa that motivated the defined gnotobiotic community.</span>
-
-                        </td>
-                        <td><span class="role-badge">AMPLICON_16S</span></td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/21631690/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:21631690</a>
-
-                        </td>
-                    </tr>
-
-                </tbody>
-            </table>
-            </div>
-        </section>
-
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -943,6 +891,129 @@
         </section>
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Interspecies interactions determine the impact of the gut microbiota on nutrient allocation in Drosophila melanogaster</strong>
+
+                            <br><span class="dataset-description">Primary five-species gnotobiotic study of nutrient allocation and bacterial interactions. DOI 10.1128/AEM.02742-13 (PMC3911109).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/24242251/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:24242251</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/24242251/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:24242251</a>
+
+                                    - SUPPORT (IN_VIVO)
+
+                                    <div class="snippet">"Gnotobiotic flies were constructed with one or a set of five of the Acetobacter and Lactobacillus species"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Host genetic determinants of microbiota-dependent nutrition revealed by genome-wide analysis of Drosophila melanogaster</strong>
+
+                            <br><span class="dataset-description">Follow-up association study of host genotype and nutrition with the defined five-species community. DOI 10.1038/ncomms7312 (PMC4333721).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/25692519/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:25692519</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/25692519/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:25692519</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Host genetic determinants of microbiota-dependent nutrition revealed by genome-wide"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Low-diversity bacterial community in the gut of the fruitfly Drosophila melanogaster</strong>
+
+                            <br><span class="dataset-description">Source survey of the low-diversity fly gut community that informed selection of the five taxa. DOI 10.1111/j.1462-2920.2011.02511.x (PMC3495270).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/21631690/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:21631690</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/21631690/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:21631690</a>
+
+                                    - SUPPORT (COMPUTATIONAL)
+
+                                    <div class="snippet">"The sequence reads were dominated by 5 operational taxonomic units (OTUs)"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -1505,6 +1576,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

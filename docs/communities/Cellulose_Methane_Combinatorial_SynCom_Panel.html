@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -948,6 +963,41 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Anaerobic synthetic microbial communities</strong>
+
+                            <br><span class="dataset-description">PRIDE lists 107 unique files as of 2027-01-02, comprising 56 raw files, 50 search outputs and one experimental design file. File counts do not measure biological replication. PARTIAL is the submission type.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAPROTEOMICS</span></td>
+                        <td>PRIDE</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/pride/archive/projects/PXD056517" class="term-link" target="_blank" rel="noopener noreferrer">PXD056517</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -1010,6 +1060,41 @@
                                     - SUPPORT (IN_VITRO)
 
                                     <div class="snippet">"Higher-order microbial interactions revealed by comparative metabolic modeling"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>ProStoichiometric models and analysis code</strong>
+
+                            <br><span class="dataset-description">The public revision contains four GSM model XML files, GSM/medium.tsv, three Python scripts and StoichiometricModel/Co-cultures.m. The inventory and documentation establish availability. The model and analysis files were not executed.</span>
+
+                        </td>
+                        <td>GITHUB</td>
+                        <td>
+
+                            <a href="https://github.com/thepanlab/ProStoichiometric/tree/5002b2e10ae86a562fc3fc742a067c5ef020f512" class="term-link" target="_blank" rel="noopener noreferrer">thepanlab/ProStoichiometric</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40937471/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40937471</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Code and data are available at: https://github.com/thepanlab/ProStoichiometric"</div>
 
                                 </li>
 
@@ -1700,6 +1785,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -880,6 +895,89 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Groundwater enrichment metagenome project</strong>
+
+                            <br><span class="dataset-description">ENA lists eight amplicon runs across distinct culture labels and one metagenome. The focal culture is 36BR-A-TCE. The separate ggKbase genome collection named by the authors could not be verified.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA615907" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA615907</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>36BR-A-TCE 16S amplicon experiment</strong>
+
+                            <br><span class="dataset-description">MiSeq experiment for 36BR-A-TCE (SAMN14473818) within the eight-experiment comparison SRX8026671 to SRX8026678.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/?term=SRX8026672" class="term-link" target="_blank" rel="noopener noreferrer">SRX8026672</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>36BR-A-TCE shotgun metagenome experiment</strong>
+
+                            <br><span class="dataset-description">The project lists this HiSeq metagenome for 36BR-A-TCE (SAMN14545966).</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_SRA</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/sra/?term=SRX8123699" class="term-link" target="_blank" rel="noopener noreferrer">SRX8123699</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>USGS cultivation and dechlorination data</strong>
+
+                            <br><span class="dataset-description">USGS data release for acetylene consumption and dechlorination in a groundwater enrichment culture. The article cites this release as reference 89.</span>
+
+                        </td>
+                        <td><span class="role-badge">OTHER</span></td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://doi.org/10.5066/P9BF8LM4" class="term-link" target="_blank" rel="noopener noreferrer">10.5066/P9BF8LM4</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(1)</span></h2>
 
@@ -1512,6 +1610,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

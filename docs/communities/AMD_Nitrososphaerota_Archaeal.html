@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -462,7 +477,7 @@
         <!-- Description -->
 
         <section class="description">
-            <p>A novel archaeal community from acid mine drainage environments dominated by ammonia-oxidizing archaea (AOA) of the phylum Nitrososphaerota (formerly Thaumarchaeota). This community represents a unique nitrogen-cycling system operating at extremely low pH (2.5-4.5) where archaeal nitrifiers outcompete bacterial ammonia oxidizers. The dominant members include acidophilic AOA such as Candidatus Nitrosotalea devanaterra and Nitrososphaera-like archaea that possess extraordinary substrate affinity (Km 0.6-2.8 nM for NH3) and specialized adaptations for acidophily. These archaea oxidize ammonia to nitrite through the copper-containing ammonia monooxygenase (AMO) enzyme while maintaining cytoplasmic pH homeostasis in extremely acidic environments. The community also includes supporting acidophilic archaea from Thermoplasmata (Ferroplasma, Acidiplasma) that provide ecosystem services including organic matter processing and metal tolerance. Unique features include: (1) Amt-type ammonium transporters enabling NH4+ uptake rather than NH3 diffusion, (2) urea hydrolysis pathways providing localized ammonia generation, (3) extensive cell surface glycosylation reducing proton permeability, and (4) metabolic cooperation with nitrite-oxidizing bacteria (Nitrospira, Leptospirillum) completing the nitrification pathway. This system demonstrates how archaeal nitrifiers dominate nitrogen cycling in acidic environments where bacterial counterparts cannot function, with AOA abundance 3-10 fold higher than AOB in AMD sediments. The community thrives in acid sulfate soils, acid mine drainage sediments, and acidic tailings, representing a critical component of nitrogen cycling in the 30% of Earth&#39;s soils with pH &lt;5.5. Based on genomic data from NCBI BioProject PRJNA1261802 and related AMD archaeal community studies.
+            <p>A novel archaeal community from acid mine drainage environments dominated by ammonia-oxidizing archaea (AOA) of the phylum Nitrososphaerota (formerly Thaumarchaeota). This community represents a unique nitrogen-cycling system operating at extremely low pH (2.5-4.5) where archaeal nitrifiers outcompete bacterial ammonia oxidizers. The dominant members include acidophilic AOA such as Candidatus Nitrosotalea devanaterra and Nitrososphaera-like archaea that possess extraordinary substrate affinity (Km 0.6-2.8 nM for NH3) and specialized adaptations for acidophily. These archaea oxidize ammonia to nitrite through the copper-containing ammonia monooxygenase (AMO) enzyme while maintaining cytoplasmic pH homeostasis in extremely acidic environments. The community also includes supporting acidophilic archaea from Thermoplasmata (Ferroplasma, Acidiplasma) that provide ecosystem services including organic matter processing and metal tolerance. Unique features include: (1) Amt-type ammonium transporters enabling NH4+ uptake rather than NH3 diffusion, (2) urea hydrolysis pathways providing localized ammonia generation, (3) extensive cell surface glycosylation reducing proton permeability, and (4) metabolic cooperation with nitrite-oxidizing bacteria (Nitrospira, Leptospirillum) completing the nitrification pathway. This system demonstrates how archaeal nitrifiers dominate nitrogen cycling in acidic environments where bacterial counterparts cannot function, with AOA abundance 3-10 fold higher than AOB in AMD sediments. The community thrives in acid sulfate soils, acid mine drainage sediments, and acidic tailings, representing a critical component of nitrogen cycling in the 30% of Earth&#39;s soils with pH &lt;5.5. BioProject PRJNA1261802 supplies comparative acid mine drainage data. Its deposited genomes do not establish the species or functions proposed here.
 </p>
         </section>
 
@@ -1120,6 +1135,89 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Acid mine drainage metagenomes (comparison data)</strong>
+
+                            <br><span class="dataset-description">ENA reports 31,255,542,000 bases for SRR36842975 and 22,708,623,000 for SRR36842976. The sum describes sequencing yield across both runs. NCBI lists three related assemblies. Archive metadata checked 2027-01-02.</span>
+
+                        </td>
+                        <td><span class="role-badge">METAGENOMICS</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1261802" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1261802</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Thermosulfuris yongpingense metagenome-assembled genome</strong>
+
+                            <br><span class="dataset-description">NCBI Assembly reports 1,569,763 bp for SAMN48438030 under PRJNA1261802. NCBI Taxonomy places taxon 3693717 in Conexivisphaeria, phylum Nitrososphaerota. Released 2025-11-14. Metadata checked 2027-01-02.</span>
+
+                        </td>
+                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td>NCBI_ASSEMBLY</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_053486515.1/" class="term-link" target="_blank" rel="noopener noreferrer">GCA_053486515.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Acidarchaeum fankouense metagenome-assembled genome</strong>
+
+                            <br><span class="dataset-description">NCBI Assembly reports 1,448,496 bp for SAMN48438039 under PRJNA1261802. NCBI Taxonomy places taxon 3693715 in Conexivisphaeria, phylum Nitrososphaerota. Released 2025-11-14. Metadata checked 2027-01-02.</span>
+
+                        </td>
+                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td>NCBI_ASSEMBLY</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_053486495.1/" class="term-link" target="_blank" rel="noopener noreferrer">GCA_053486495.1</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Acidarchaeum fankouense metagenome-assembled genome</strong>
+
+                            <br><span class="dataset-description">NCBI Assembly reports 1,637,578 bp for SAMN48438034 under PRJNA1261802. NCBI Taxonomy places taxon 3693715 in Conexivisphaeria, phylum Nitrososphaerota. Released 2025-11-14. Metadata checked 2027-01-02.</span>
+
+                        </td>
+                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td>NCBI_ASSEMBLY</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_053486475.1/" class="term-link" target="_blank" rel="noopener noreferrer">GCA_053486475.1</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(2)</span></h2>
 
@@ -1322,7 +1420,7 @@
 
                     <tr>
                         <td><strong>Genomic Data</strong></td>
-                        <td>PRJNA1261802: 54 Gbases, 3 archaeal genomes</td>
+                        <td>PRJNA1261802: about 54 Gbases, 3 archaeal assemblies</td>
                         <td>Gbases</td>
                     </tr>
 
@@ -1332,23 +1430,11 @@
 
                                 <li class="evidence-item">
 
-                                    <a href="https://doi.org/10.1093/nar/gkz899"
-                                       class="pmid-link" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkz899</a>
+                                    bioproject:PRJNA1261802
 
-                                    - SUPPORT (COMPUTATIONAL)
+                                    - SUPPORT (OTHER)
 
-                                    <div class="snippet">"The National Center for Biotechnology Information (NCBI) provides a large suite of online resources for biological information and data, including the GenBank® nucleic acid sequence database and the PubMed database of citations and abstracts published in life science journals"</div>
-
-                                </li>
-
-                                <li class="evidence-item">
-
-                                    <a href="https://pubmed.ncbi.nlm.nih.gov/26896134/"
-                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:26896134</a>
-
-                                    - SUPPORT (IN_VITRO)
-
-                                    <div class="snippet">"Analysis of the sequenced genome, transcriptional activity, and lipid content of &#34;Ca Nitrosotalea devanaterra&#34; reveals that previously proposed mechanisms used by AOB for growth at low pH are not essential for archaeal ammonia oxidation in acidic environments"</div>
+                                    <div class="snippet">"Acid mine drainage Metagenomic assembly"</div>
 
                                 </li>
 
@@ -1913,6 +1999,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

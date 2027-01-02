@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1117,9 +1132,9 @@
 
                     <tr>
                         <td>
-                            <strong>Bacillales collection complete-genome BioProject</strong>
+                            <strong>Bacillales isolate genome collection</strong>
 
-                            <br><span class="dataset-description">NCBI BioProject containing complete genomes for Bacillales strains used to assemble the 11-member LDSynCom.</span>
+                            <br><span class="dataset-description">The authors report a library of 121 strains and describe complete genomes. Of the eleven RefSeq assemblies linked here, GCF_030348465.1, GCF_030348595.1, GCF_030348625.1 and GCF_030487755.1 are at Contig level. The other seven are Complete Genome assemblies.</span>
 
                         </td>
                         <td><span class="role-badge">GENOMICS</span></td>
@@ -1133,9 +1148,9 @@
 
                     <tr>
                         <td>
-                            <strong>LDSynCom Oxford Nanopore tuf amplicon BioProject</strong>
+                            <strong>Top-down enrichment biofilm tuf amplicons</strong>
 
-                            <br><span class="dataset-description">NCBI BioProject containing Oxford Nanopore tuf amplicon reads used for Bacillales biofilm community profiling.</span>
+                            <br><span class="dataset-description">MinION tuf amplicons profile biofilms during top-down selection from the starting library in M9 with lignin, before selection of the final eleven-member LDSynCom. ENA lists five runs under one BioSample.</span>
 
                         </td>
                         <td><span class="role-badge">AMPLICON_OTHER</span></td>
@@ -2055,6 +2070,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1076,8 +1091,201 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Sediment-free methane seep enrichment 16S profiles</strong>
+
+                            <br><span class="dataset-description">The paper cites V4–V5 amplicons. The broader public project contains 20 amplicon runs, including source sediment, and five shotgun runs. Three Guaymas and two Caldera samples explicitly name their consortia. The Santa Monica series uses numbered cultures. Those numbers alone cannot establish a specific assay or partner pairing.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA758896" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA758896</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Redox conduction facilitates direct interspecies electron transport in anaerobic methanotrophic consortia.</strong>
+
+                            <br><span class="dataset-description">The article distinguishes three sediment-free enrichment types.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - SUPPORT (OTHER)
+
+                                    <div class="snippet">"Redox conduction facilitates direct interspecies electron transport in anaerobic methanotrophic consortia."</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Guaymas ANME-1/Desulfofervidus I</strong>
+
+                            <br><span class="dataset-description">Guaymas Basin, 50°C. The three amplicon samples I, II and III are SAMN48696123, SAMN48696124 and SAMN48696125 respectively (3 May 2017).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN48696123" class="term-link" target="_blank" rel="noopener noreferrer">SAMN48696123</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"The ANME-1/Desulfofervidus (HotSeep-1) enrichment cultures originated from methane-rich, hydrothermally heated sediments of the Guaymas Basin, Gulf of California, and were cultivated at 50°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Santa Monica Basin culture 2, April 2016</strong>
+
+                            <br><span class="dataset-description">Example from the numbered Santa Monica series. The study describes ANME-2a/Seep-SRB1 at 10°C. The sample identifies Basin and culture number without a partner-specific assignment.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN21109098" class="term-link" target="_blank" rel="noopener noreferrer">SAMN21109098</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"ANME-2a/Seep-SRB1 enrichment cultures originated from cold seep sediments of Santa Monica Basin, CA, USA and were cultivated at 10°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            <strong>Caldera ANME-2a+2c/Seep-SRB1+2 I</strong>
+
+                            <br><span class="dataset-description">Caldera Mud Volcano, 20°C. Amplicon samples I and II are SAMN48696126 and SAMN48696127 respectively (18 March 2021).</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/biosample/SAMN48696126" class="term-link" target="_blank" rel="noopener noreferrer">SAMN48696126</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40845095/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40845095</a>
+
+                                    - PARTIAL (LABORATORY)
+
+                                    <div class="snippet">"The ANME-2a+2c/Seep-SRB1+2 enrichment cultures originated from clastic sediments of Caldera Mud Volcano in the Mediterranean sea and were cultivated at 20°C"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -1675,6 +1883,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

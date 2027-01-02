@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -1012,6 +1027,57 @@
 
         <!-- Associated Datasets -->
 
+        <section>
+            <h2>Associated Datasets</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="Associated Datasets">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>Type</th>
+                        <th>Repository</th>
+                        <th>Accession</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>SynCom compartment 16S amplicons</strong>
+
+                            <br><span class="dataset-description">The amplicon component covers microbial profiles from the SynCom study. The wider project lists 15 amplicon runs and 18 RNA sequencing runs.</span>
+
+                        </td>
+                        <td><span class="role-badge">AMPLICON_16S</span></td>
+                        <td>NCBI_BIOPROJECT</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1175571/" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1175571</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Arabidopsis leaf RNA sequencing</strong>
+
+                            <br><span class="dataset-description">GEO profiles host leaf expression under SynCom and pathogen treatments. The series concerns the plant response to the presence or absence of Bacillus.</span>
+
+                        </td>
+                        <td><span class="role-badge">TRANSCRIPTOMICS</span></td>
+                        <td>NCBI_GEO</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE285599" class="term-link" target="_blank" rel="noopener noreferrer">GSE285599</a>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+            </div>
+        </section>
+
         <section id="discussions">
             <h2>Knowledge gaps &amp; discussions <span class="muted">(3)</span></h2>
 
@@ -1103,94 +1169,6 @@
         </section>
 
         <!-- Environmental Factors -->
-
-        <section>
-            <h2>External Resources</h2>
-            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Repository</th>
-                        <th>Resource ID</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                    <tr>
-                        <td>
-                            <strong>NCBI BioProject PRJNA1175571</strong>
-
-                            <br><span class="dataset-description">NCBI BioProject holding the 16S rRNA gene amplicon sequencing data from the SynCom compartments.</span>
-
-                        </td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1175571/" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA1175571</a>
-
-                        </td>
-                    </tr>
-
-                    <tr class="evidence-row-container">
-                        <td colspan="3">
-                            <ul class="evidence-list">
-
-                                <li class="evidence-item">
-
-                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40590505/"
-                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40590505</a>
-
-                                    - SUPPORT (OTHER)
-
-                                    <div class="snippet">"The 16S rRNA gene amplicon sequencing data associated with this study have been deposited in the NCBI Sequence Read Archive under the project accession PRJNA1175571."</div>
-
-                                </li>
-
-                            </ul>
-                        </td>
-                    </tr>
-
-
-                    <tr>
-                        <td>
-                            <strong>GEO transcriptomic series GSE285599</strong>
-
-                            <br><span class="dataset-description">Gene Expression Omnibus series for raw Arabidopsis RNA-seq data from SynCom and Pto treatments.</span>
-
-                        </td>
-                        <td>OTHER</td>
-                        <td>
-
-                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE285599" class="term-link" target="_blank" rel="noopener noreferrer">GSE285599</a>
-
-                        </td>
-                    </tr>
-
-                    <tr class="evidence-row-container">
-                        <td colspan="3">
-                            <ul class="evidence-list">
-
-                                <li class="evidence-item">
-
-                                    <a href="https://pubmed.ncbi.nlm.nih.gov/40590505/"
-                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:40590505</a>
-
-                                    - SUPPORT (OTHER)
-
-                                    <div class="snippet">"The raw transcriptomic data have been deposited in the Gene Expression Omnibus under the accession GSE285599."</div>
-
-                                </li>
-
-                            </ul>
-                        </td>
-                    </tr>
-
-
-                </tbody>
-            </table>
-            </div>
-        </section>
 
 
 
@@ -1952,6 +1930,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>

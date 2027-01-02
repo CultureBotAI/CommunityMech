@@ -28,7 +28,10 @@
             background: var(--background);
             color: var(--text);
             line-height: 1.6;
-            overflow-wrap: anywhere;
+        }
+
+        a[href^="http"] {
+            overflow-wrap: break-word;
         }
 
         .container {
@@ -48,6 +51,12 @@
             color: var(--primary);
             font-size: 2rem;
             margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 40rem) {
+            h1 {
+                font-size: clamp(1.125rem, 5.75vw, 1.5rem);
+            }
         }
 
         h2 {
@@ -119,8 +128,13 @@
 
         .table-scroll {
             max-width: 100%;
-            overflow-wrap: normal;
             overflow-x: auto;
+        }
+
+        .table-scroll a {
+            display: inline-block;
+            max-width: 65vw;
+            scroll-margin-inline: 0.25rem;
         }
 
         .table-scroll:focus-visible {
@@ -203,8 +217,9 @@
             margin: 0.5rem 0;
         }
 
-        .interaction-description, .causal-description {
-            overflow-wrap: anywhere;
+        /* Keep unbroken source text, such as a taxonomy string, within its card. */
+        .description p, .prewrap, .snippet {
+            overflow-x: auto;
         }
 
         .flow-arrow {
@@ -930,32 +945,48 @@
 
                     <tr>
                         <td>
-                            <strong>Exact-composition publication - Bacteroides thetaiotaomicron VPI-5482 and Eubacterium rectale ATCC 33656</strong>
+                            <strong>Mouse proximal colon expression arrays</strong>
 
-                            <br><span class="dataset-description">Primary publication reporting the exact two-member gnotobiotic mouse model, with microbial transcriptomics, proteomics, metabolite assays, and host-response measurements.</span>
+                            <br><span class="dataset-description">Host colon arrays from germ-free, singly colonized and co-colonized mice.</span>
 
                         </td>
-                        <td><span class="role-badge">PHENOTYPE</span></td>
-                        <td>OTHER</td>
+                        <td><span class="role-badge">TRANSCRIPTOMICS</span></td>
+                        <td>NCBI_GEO</td>
                         <td>
 
-                            <a href="https://pubmed.ncbi.nlm.nih.gov/19321416/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:19321416</a>
+                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE14686" class="term-link" target="_blank" rel="noopener noreferrer">GSE14686</a>
 
                         </td>
                     </tr>
 
                     <tr>
                         <td>
-                            <strong>Bacteroides-Eubacterium gnotobiotic mouse GEO datasets</strong>
+                            <strong>Diet and cecal bacterial expression arrays</strong>
 
-                            <br><span class="dataset-description">GEO accessions deposited with the PNAS study for transcriptional profiling data from the gnotobiotic model.</span>
+                            <br><span class="dataset-description">Cecal bacterial RNA from co-colonized mice fed a polysaccharide-rich diet or simple sugars with low or high fat.</span>
 
                         </td>
-                        <td><span class="role-badge">METATRANSCRIPTOMICS</span></td>
-                        <td>OTHER</td>
+                        <td><span class="role-badge">TRANSCRIPTOMICS</span></td>
+                        <td>NCBI_GEO</td>
                         <td>
 
-                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE14686" class="term-link" target="_blank" rel="noopener noreferrer">GSE14686; GSE14709; GSE14737</a>
+                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE14709" class="term-link" target="_blank" rel="noopener noreferrer">GSE14709</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Bacterial expression arrays in single and paired colonization</strong>
+
+                            <br><span class="dataset-description">Bacterial transcription during monoassociation and co-colonization in mice, plus E. rectale grown in vitro.</span>
+
+                        </td>
+                        <td><span class="role-badge">TRANSCRIPTOMICS</span></td>
+                        <td>NCBI_GEO</td>
+                        <td>
+
+                            <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE14737" class="term-link" target="_blank" rel="noopener noreferrer">GSE14737</a>
 
                         </td>
                     </tr>
@@ -964,7 +995,7 @@
                         <td>
                             <strong>Eubacterium rectale ATCC 33656 complete genome project</strong>
 
-                            <br><span class="dataset-description">NCBI BioProject for the E. rectale ATCC 33656 genome sequenced in the same study.</span>
+                            <br><span class="dataset-description">Genome project for ATCC 33656. ENA links chromosome CP001107.1 to this project. The paper also reports E. eligens sequences from a different strain outside this pair.</span>
 
                         </td>
                         <td><span class="role-badge">GENOMICS</span></td>
@@ -972,6 +1003,22 @@
                         <td>
 
                             <a href="https://www.ncbi.nlm.nih.gov/bioproject/29071" class="term-link" target="_blank" rel="noopener noreferrer">PRJNA29071</a>
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong>Eubacterium rectale ATCC 33656 chromosome</strong>
+
+                            <br><span class="dataset-description">Complete chromosome sequence in PRJNA29071. NCBI currently labels the project Agathobacter rectalis.</span>
+
+                        </td>
+                        <td><span class="role-badge">GENOMICS</span></td>
+                        <td>ENA</td>
+                        <td>
+
+                            <a href="https://www.ebi.ac.uk/ena/browser/view/CP001107.1" class="term-link" target="_blank" rel="noopener noreferrer">CP001107.1</a>
 
                         </td>
                     </tr>
@@ -1002,6 +1049,59 @@
         </section>
 
         <!-- Environmental Factors -->
+
+        <section>
+            <h2>External Resources</h2>
+            <div class="table-scroll" role="region" tabindex="0" aria-label="External Resources">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Repository</th>
+                        <th>Resource ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong>Exact-composition publication - Bacteroides thetaiotaomicron VPI-5482 and Eubacterium rectale ATCC 33656</strong>
+
+                            <br><span class="dataset-description">Primary publication reporting the exact two-member gnotobiotic mouse model, with microbial transcriptomics, proteomics, metabolite assays, and host-response measurements.</span>
+
+                        </td>
+                        <td>OTHER</td>
+                        <td>
+
+                            <a href="https://pubmed.ncbi.nlm.nih.gov/19321416/" class="term-link" target="_blank" rel="noopener noreferrer">PMID:19321416</a>
+
+                        </td>
+                    </tr>
+
+                    <tr class="evidence-row-container">
+                        <td colspan="3">
+                            <ul class="evidence-list">
+
+                                <li class="evidence-item">
+
+                                    <a href="https://pubmed.ncbi.nlm.nih.gov/19321416/"
+                                       class="pmid-link" target="_blank" rel="noopener noreferrer">PMID:19321416</a>
+
+                                    - SUPPORT (IN_VIVO)
+
+                                    <div class="snippet">"Germ-free mice were then colonized with E. rectale and/or a prominent human gut Bacteroidetes, Bacteroides thetaiotaomicron"</div>
+
+                                </li>
+
+                            </ul>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+            </table>
+            </div>
+        </section>
 
 
 
@@ -1618,6 +1718,13 @@
     })();
     </script>
 
+    <script>
+        document.addEventListener('focusin', event => {
+            if (event.target.matches('.table-scroll a')) {
+                event.target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            }
+        });
+    </script>
     <script src="../theme-toggle.js"></script>
 </body>
 </html>
