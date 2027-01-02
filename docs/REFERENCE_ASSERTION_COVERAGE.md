@@ -52,6 +52,8 @@ therefore still gives coverage exit 1. The control never counts omissions as mat
 
 Use the ordinary measurement above for an export. The three-part control is
 kept separately. Both formats go to standard output.
+The “SupportingReference compared” column covers only a subset and shows zero here because
+all 19 quotations in the example are of type `EvidenceItem`.
 
 ```bash
 uv run --no-sync python scripts/export_reference_measurement.py --run "$work/record"
