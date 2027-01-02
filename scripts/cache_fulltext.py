@@ -189,16 +189,8 @@ def _unpaywall_location(doi: str) -> str | None:
 def _doi_cache_path(doi: str) -> Path:
     """The cache file the reference validator reads for this DOI.
 
-    Lowercase ``doi_`` is the canonical form, because that is what the stem
-    convention produces from a ``doi:`` reference::
-
-        reference.replace(":", "_").replace("/", "_")
-
-    This function used to prefer ``DOI_`` and fall back to ``doi_`` last, so a
-    DOI with no cache yet was created as ``DOI_...`` — unreachable on a
-    case-sensitive filesystem the moment anything tried to read it back. That is
-    how 133 of them accumulated (#690). Renaming those without fixing this would
-    have refilled the set on the next fetch.
+    Local readers and the validator wrapper prefer the citation's lowercase
+    prefix. The upstream CLI alone normalizes that prefix to uppercase (#1091).
 
     The uppercase form is still READ, so an old file someone has locally is
     found rather than silently re-fetched; it is never the name a new file gets.

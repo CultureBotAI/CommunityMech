@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Link growth media to CultureMech and MediaIngredientMech.
+"""Link growth media to CultureMech.
 
 Processes all community YAML files and:
 1. Matches media names to CultureMech IDs
-2. Enriches composition with MediaIngredientMech IDs
+2. Reports existing ChEBI identifiers for ingredients
 3. Preserves existing curated data
 
 Usage:
@@ -194,15 +194,15 @@ class IngredientMappingTracker:
 
             f.write(f"Communities processed: {len(self.communities_processed)}\n")
             f.write(f"Total unique ingredients: {len(self.ingredient_records)}\n")
-            f.write(f"Mapped ingredients: {len(mapped_ingredients)}\n")
-            f.write(f"Unmapped ingredients: {len(unmapped_ingredients)}\n")
+            f.write(f"Ingredient names with a ChEBI ID: {len(mapped_ingredients)}\n")
+            f.write(f"Ingredient names without a ChEBI ID: {len(unmapped_ingredients)}\n")
             f.write(f"Total unique media: {len(self.media_records)}\n")
             f.write(f"Mapped media: {len(mapped_media)}\n")
             f.write(f"Unmapped media: {len(unmapped_media)}\n\n")
 
             if unmapped_ingredients:
                 f.write("=" * 80 + "\n")
-                f.write("UNMAPPED INGREDIENTS (need manual curation)\n")
+                f.write("INGREDIENTS WITHOUT A STORED CHEBI ID\n")
                 f.write("=" * 80 + "\n\n")
                 for ingredient_name in sorted(unmapped_ingredients.keys()):
                     records = unmapped_ingredients[ingredient_name]
@@ -217,7 +217,7 @@ class IngredientMappingTracker:
 
             if mapped_ingredients:
                 f.write("=" * 80 + "\n")
-                f.write("SUCCESSFULLY MAPPED INGREDIENTS\n")
+                f.write("INGREDIENTS WITH A STORED CHEBI ID\n")
                 f.write("=" * 80 + "\n\n")
                 for ingredient_name in sorted(mapped_ingredients.keys()):
                     records = mapped_ingredients[ingredient_name]
@@ -316,9 +316,6 @@ def process_single_community(
     # Load all CultureMech media for matching
     all_media = fetcher.list_all_culturemech_media()
 
-    # Load all MediaIngredientMech ingredients for matching
-    all_ingredients = fetcher.list_all_mediaingredientmech_ingredients()
-
     # Get existing growth_media or create empty list
     growth_media = data.get("growth_media", [])
     if not growth_media:
@@ -375,28 +372,6 @@ def process_single_community(
             media["composition"] = []
             updated = True
 
-        # Match and link ingredients to MediaIngredientMech
-        composition = media.get("composition", [])
-        ingredients_matched = 0
-        for ingredient in composition:
-            ingredient_name = ingredient.get("name", "")
-            if ingredient_name and "media_ingredient_mech_id" not in ingredient:
-                # Try to match ingredient to MediaIngredientMech
-                ing_match = matcher.match_ingredient_name(ingredient_name, all_ingredients)
-                if ing_match:
-                    ing_id, matched_name, score = ing_match
-                    ingredient["media_ingredient_mech_id"] = ing_id
-                    ingredient["media_ingredient_mech_url"] = (
-                        f"https://github.com/CultureBotAI/MediaIngredientMech/tree/main/data/ingredients/{ing_id}"
-                    )
-                    ingredients_matched += 1
-                    updated = True
-
-        if ingredients_matched > 0:
-            print(
-                f"  {GREEN}✓ Linked {ingredients_matched} ingredients to MediaIngredientMech{RESET}"
-            )
-
     print(f"\n{BLUE}{yaml_file.stem}:{RESET}")
     print(f"  Media records: {len(growth_media)}")
 
@@ -412,7 +387,7 @@ def process_single_community(
             curator="link_growth_media",
             action="LINK_GROWTH_MEDIA",
             changes=(
-                f"Linked growth media to CultureMech / MediaIngredientMech for "
+                f"Linked growth media to CultureMech for "
                 f"{len(media_names)} media record(s): "
                 + ", ".join(media_names[:5])
                 + (f", +{len(media_names) - 5} more" if len(media_names) > 5 else "")
@@ -502,11 +477,6 @@ def process_all_communities(
     all_media = fetcher.list_all_culturemech_media()
     print(f"Loaded {len(all_media)} CultureMech recipes")
 
-    # Load all MediaIngredientMech ingredients for matching
-    print("Loading MediaIngredientMech ingredient index...")
-    all_ingredients = fetcher.list_all_mediaingredientmech_ingredients()
-    print(f"Loaded {len(all_ingredients)} MediaIngredientMech ingredients\n")
-
     for yaml_file in yaml_files:
         # Load community data
         with open(yaml_file) as f:
@@ -586,28 +556,14 @@ def process_all_communities(
                 if "composition" not in media:
                     media["composition"] = []
 
-                # Match and link ingredients to MediaIngredientMech
-                composition = media.get("composition", [])
-                ingredients_matched = 0
-                for ingredient in composition:
-                    ingredient_name = ingredient.get("name", "")
-                    if ingredient_name and "media_ingredient_mech_id" not in ingredient:
-                        # Try to match ingredient to MediaIngredientMech
-                        ing_match = matcher.match_ingredient_name(ingredient_name, all_ingredients)
-                        if ing_match:
-                            ing_id, matched_name, score = ing_match
-                            ingredient["media_ingredient_mech_id"] = ing_id
-                            ingredient["media_ingredient_mech_url"] = (
-                                f"https://github.com/CultureBotAI/MediaIngredientMech/tree/main/data/ingredients/{ing_id}"
-                            )
-                            ingredients_matched += 1
-                            updated = True
-
-                # Track ingredients
+                # Report only curated ChEBI IDs. Historical numeric ingredient
+                # links have no target, and a name alone cannot establish identity.
+                composition = media["composition"]
                 for ingredient in composition:
                     ingredient_name = ingredient.get("name", "")
                     if ingredient_name:
-                        mapped_id = ingredient.get("media_ingredient_mech_id")
+                        descriptor = ingredient.get("chebi_term") or {}
+                        mapped_id = (descriptor.get("term") or {}).get("id")
                         tracker.record_ingredient(
                             ingredient_name,
                             community_id,
@@ -616,10 +572,6 @@ def process_all_communities(
                         )
 
                 print(f"  Components: {len(composition)}")
-                if ingredients_matched > 0:
-                    print(
-                        f"  {GREEN}✓ Linked {ingredients_matched} ingredients to MediaIngredientMech{RESET}"
-                    )
 
             # Update file if needed
             if updated and not dry_run:
@@ -634,7 +586,7 @@ def process_all_communities(
                     curator="link_growth_media",
                     action="LINK_GROWTH_MEDIA",
                     changes=(
-                        f"Linked growth media to CultureMech / MediaIngredientMech for "
+                        f"Linked growth media to CultureMech for "
                         f"{len(media_names)} media record(s): "
                         + ", ".join(media_names[:5])
                         + (f", +{len(media_names) - 5} more" if len(media_names) > 5 else "")
@@ -661,8 +613,8 @@ def process_all_communities(
     print(f"Total communities: {stats['total']}")
     print(f"Communities with growth_media: {stats['with_media']}")
     print(f"Total unique ingredients: {len(tracker.ingredient_records)}")
-    print(f"Mapped ingredients: {len(tracker.get_mapped_ingredients())}")
-    print(f"Unmapped ingredients: {len(tracker.get_unmapped_ingredients())}")
+    print(f"Ingredient names with a ChEBI ID: {len(tracker.get_mapped_ingredients())}")
+    print(f"Ingredient names without a ChEBI ID: {len(tracker.get_unmapped_ingredients())}")
     print(f"Total unique media: {len(tracker.media_records)}")
     print(f"Mapped media: {len(tracker.get_mapped_media())}")
     print(f"Unmapped media: {len(tracker.get_unmapped_media())}")
@@ -686,9 +638,7 @@ def process_all_communities(
 
 def main():
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Link growth media to CultureMech and MediaIngredientMech"
-    )
+    parser = argparse.ArgumentParser(description="Link growth media to CultureMech")
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -744,10 +694,15 @@ def main():
     parser.add_argument(
         "--mediaingredientmech-index",
         type=str,
-        help="Path to MediaIngredientMech all_ingredients_index.json (default: ../../MediaIngredientMech/data/curated/all_ingredients_index.json)",
+        help="Deprecated. Ingredient reports now use ChEBI IDs stored in the record.",
     )
 
     args = parser.parse_args()
+    if args.mediaingredientmech_index:
+        print(
+            "Ignoring --mediaingredientmech-index. Only stored ChEBI IDs are reported.",
+            file=sys.stderr,
+        )
 
     if args.community_id:
         # Load manual overrides

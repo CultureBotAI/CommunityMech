@@ -114,3 +114,22 @@ def test_browser_counts_taxonomic_map_coverage(tmp_path, monkeypatch):
         assert f"The taxonomic map and network each cover {count} of 2 communities" in browser
         assert 'href="community_graph.html"' in browser
         assert page.read_text() == "pinned taxonomic layout"
+
+
+def test_retained_maps_distinguish_plotted_and_published_counts(tmp_path):
+    from communitymech.visualization.umap_generator import UMAPVisualizationGenerator
+
+    generator = UMAPVisualizationGenerator()
+    for method, title in [
+        ("PaCMAP", "Community Embedding Space"),
+        ("Layout", "Community Graph Layout"),
+    ]:
+        path = tmp_path / f"{method}.html"
+        generator._render_html(
+            [{"id": "one"}, {"id": "two"}], path, projection_label=method, total_records=3
+        )
+        html = path.read_text()
+        assert title in html
+        assert "2 of 3 communities" in html
+        assert "Knowledge Base (3 communities)" in html
+        assert 'id="results-count">2</span> of 2' in html

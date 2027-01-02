@@ -4,7 +4,7 @@
 
 CommunityMech supports two levels of cross-repository linking:
 
-1. **Cultivation linking** (existing) -- `growth_media` connects communities to media actually used for cultivation, with `culturemech_id` and `media_ingredient_mech_id` on components.
+1. **Cultivation linking** (existing) -- `growth_media` connects communities to media actually used for cultivation, with `culturemech_id` and `chebi_term.term.id` on components.
 
 2. **Environmental linking** (new) -- `related_media` and `related_ingredients` connect communities to CultureMech media and MediaIngredientMech ingredients that are *environmentally relevant*, even if not directly used for cultivation.
 
@@ -55,7 +55,7 @@ Links a community to a MediaIngredientMech ingredient through environmental or m
 | Attribute | Required | Description |
 |-----------|----------|-------------|
 | `preferred_term` | Yes | Human-readable ingredient name |
-| `mediaingredientmech_id` | No | MediaIngredientMech ID (format: `MediaIngredientMech:NNNNNN`) |
+| `mediaingredientmech_id` | No | Retired numeric identifier, kept for reading older records only |
 | `chebi_term` | No | CHEBI ontology term for the compound |
 | `relevance` | No | Why this ingredient is relevant |
 | `evidence` | No | Evidence items (multivalued) |
@@ -66,9 +66,12 @@ Links a community to a MediaIngredientMech ingredient through environmental or m
 |------------|---------|---------|
 | CommunityMech | `CommunityMech:NNNNNN` | `CommunityMech:000319` |
 | CultureMech | `CultureMech:NNNNNN` | `CultureMech:010001` |
-| MediaIngredientMech | `MediaIngredientMech:NNNNNN` | `MediaIngredientMech:000523` |
+| Ingredient identity | ChEBI ID | `CHEBI:34818` |
 
-IDs are validated by regex pattern. Cross-repository existence checks (verifying the ID exists in the partner repo) are optional and recommended as a periodic bulk validation step.
+The old six-digit MediaIngredientMech links have no current target.
+For an exact compound join, compare `related_ingredients[].chebi_term.id`
+or `growth_media[].composition[].chebi_term.term.id` with a matching ChEBI
+identifier in the ingredient source. Leave the join open when the identifier is missing.
 
 ## Examples
 
@@ -135,7 +138,6 @@ related_media:
 # New: environmentally relevant ingredients from MediaIngredientMech
 related_ingredients:
   - preferred_term: Humic acid
-    mediaingredientmech_id: MediaIngredientMech:000523
     chebi_term:
       id: CHEBI:34818
       label: humic acid
@@ -147,7 +149,6 @@ related_ingredients:
         snippet: "Humic substances dominate dissolved organic matter in peat porewater"
 
   - preferred_term: Ferrous sulfate
-    mediaingredientmech_id: MediaIngredientMech:000089
     chebi_term:
       id: CHEBI:75832
       label: iron(2+) sulfate
@@ -205,13 +206,13 @@ WHERE {
 ```sparql
 PREFIX cm: <https://w3id.org/communitymech/>
 
-SELECT ?community_name ?ingredient ?mim_id ?relevance
+SELECT ?community_name ?ingredient ?chebi_id ?relevance
 WHERE {
   ?community cm:environment_term/cm:term/cm:id "ENVO:00000044" ;
              cm:name ?community_name ;
              cm:related_ingredients ?ri .
   ?ri cm:preferred_term ?ingredient ;
-      cm:mediaingredientmech_id ?mim_id .
+      cm:chebi_term/cm:id ?chebi_id .
   OPTIONAL { ?ri cm:relevance ?relevance }
 }
 ```
@@ -275,7 +276,6 @@ rm = RelatedMedia(
 # Create a related ingredient
 ri = RelatedIngredient(
     preferred_term="Humic acid",
-    mediaingredientmech_id="MediaIngredientMech:000523",
     chebi_term=Term(id="CHEBI:34818", label="humic acid"),
     relevance="Major peat organic matter component",
 )
@@ -315,28 +315,24 @@ Test data files are in `tests/data/test_cross_repo_linking/`:
 
 ### Cross-repo ID validator
 
-`just validate-cross-repo-ids FILE` checks that `culturemech_id` /
-`mediaingredientmech_id` values match their CURIE patterns and, when
-sibling-repo paths are configured, that the referenced IDs actually
-exist in those repos.
+`just validate-cross-repo-ids FILE` checks the format of `related_media[].culturemech_id`.
+It checks existence when you supply a CultureMech directory. The command
+skips ingredients. The ID and label validator checks ChEBI terms separately.
 
 ```bash
 # Pattern check only (no sibling-repo paths)
 just validate-cross-repo-ids kb/communities/SPRUCE_Peatland_Methane_Cycling_Community.yaml
 
 # Pattern + existence check
-COMMUNITYMECH_SIBLING_REPOS="CultureMech=../CultureMech/kb/media,MediaIngredientMech=../MediaIngredientMech/kb/ingredients" \
+COMMUNITYMECH_SIBLING_REPOS="CultureMech=../CultureMech/kb/media" \
     just validate-cross-repo-ids-all
 ```
 
-The validator returns:
-- `error` for malformed CURIEs or IDs missing from a configured sibling repo
-- `info` for IDs whose existence check was skipped because the relevant
-  sibling-repo path wasn't configured
-- nothing if a community has no cross-repo IDs at all
+The validator reports `error` for malformed identifiers or missing entries
+in a configured sibling. An `info` result means the existence check was
+skipped. A file with no applicable ID also prints `[ok]`.
 
-Sibling-repo paths can also be passed via `--culturemech` /
-`--mediaingredientmech` flags to `scripts/validate_cross_repo_ids.py`.
+You can also pass `--culturemech PATH` to `scripts/validate_cross_repo_ids.py`.
 
 ## See Also
 

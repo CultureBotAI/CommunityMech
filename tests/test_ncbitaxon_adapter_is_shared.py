@@ -92,19 +92,16 @@ def test_every_gated_module_is_covered_here():
 
 
 def _outage_env(tmp_path: pathlib.Path) -> dict[str, str]:
-    """An environment in which NCBITaxon cannot be reached, without a network.
-
-    Two independent things, because either alone is unreliable. `PYSTOW_HOME`
-    moves OAK's download cache to an empty directory, so an already-downloaded
-    `ncbitaxon.db` cannot satisfy the request -- this machine has one, CI
-    increasingly does too. The unroutable proxy then makes the re-download fail
-    in milliseconds instead of pulling 13 GB the day the upstream 403 is fixed.
-    """
+    """Block the OAK store before a downloader can run, even without a proxy."""
+    home = tmp_path / "pystow"
+    home.mkdir()
+    # OAK creates its module directory before fetching. A regular file in
+    # that spot also keeps the local .db lookup from finding a real build.
+    store = home / "oaklib"
+    store.touch()
     env = dict(os.environ)
-    env["PYSTOW_HOME"] = str(tmp_path / "pystow")
-    env["HTTP_PROXY"] = env["HTTPS_PROXY"] = "http://127.0.0.1:1"
-    env.pop("NO_PROXY", None)
-    env.pop("no_proxy", None)
+    env["PYSTOW_HOME"] = str(home)
+    env["OAKLIB_HOME"] = str(store)
     return env
 
 
@@ -206,18 +203,12 @@ def test_the_check_can_actually_fail(tmp_path):
     ) == 1, "the mutation target moved; re-point it rather than deleting this test"
 
     control = _run_copy_of(module, tmp_path / "control")
-    if "skipped" not in control.stdout:
-        pytest.skip(
-            "the control run skipped nothing, so nothing below would mean "
-            "anything. Either the ontology was still reachable or the harness "
-            "itself is broken -- the tail says which, and a fixture-not-found "
-            f"error means the conftest copy above stopped working:\n"
-            f"{control.stdout[-1200:]}"
-        )
     assert control.returncode == 0, (
         "the control arm is red, so this test cannot attribute anything to the "
         f"mutation:\n{control.stdout[-3000:]}"
     )
+
+    assert "skipped" in control.stdout, control.stdout[-1200:]
 
     mutated = _run_copy_of(
         module,
@@ -294,3 +285,16 @@ def test_without_a_local_build_it_still_asks_obo(monkeypatch, tmp_path):
     """
     seen = _selector_seen(monkeypatch, tmp_path, create=False)
     assert seen == ["sqlite:obo:ncbitaxon"], seen
+
+
+def test_outage_cannot_create_an_ontology_store(tmp_path, monkeypatch):
+    """Even with a module override, OAK must fail before it can download (#1227)."""
+    monkeypatch.setenv("OAKLIB_HOME", str(tmp_path / "outside"))
+    result = subprocess.run(
+        [sys.executable, "-c", "import pystow; pystow.module('oaklib')"],
+        env=_outage_env(tmp_path),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0 and "FileExistsError" in result.stderr, result.stderr
+    assert not (tmp_path / "outside").exists()
