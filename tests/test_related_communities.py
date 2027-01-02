@@ -143,6 +143,32 @@ def test_duplicate_record_id_fails():
     ]
 
 
+def test_related_links_only_target_pages_in_this_build(tmp_path, monkeypatch):
+    from communitymech import paths
+    from communitymech.render import CommunityRenderer
+
+    communities = tmp_path / "communities"
+    isolates = tmp_path / "isolates"
+    pages = tmp_path / "pages"
+    communities.mkdir()
+    isolates.mkdir()
+    monkeypatch.setattr(paths, "default_record_roots", lambda: [communities, isolates])
+    (communities / "peer.yaml").write_text(f"id: {A}\nname: Peer\n")
+    (isolates / "solo.yaml").write_text(f"id: {B}\nname: Solo\n")
+    (communities / "source.yaml").write_text(
+        "id: CommunityMech:900003\nname: Source\nrelated_communities:\n"
+        f"- identifier: {A}\n- identifier: {B}\n"
+    )
+    renderer = CommunityRenderer()
+    monkeypatch.setattr(renderer, "_generate_index", lambda *_: None)
+    assert renderer.render_all(communities, pages) == []
+    html = (pages / "source.html").read_text()
+    assert (pages / "peer.html").is_file()
+    assert f'<a href="peer.html">{A}</a>' in html
+    assert not (pages / "solo.html").exists()
+    assert B in html and "solo.html" not in html
+
+
 def test_host_template_omits_empty_parentheses_when_optional_term_missing():
     from communitymech.render import CommunityRenderer
 

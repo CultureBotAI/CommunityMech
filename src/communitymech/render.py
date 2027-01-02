@@ -17,7 +17,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from communitymech.downstream_diagram import downstream_diagram
-from communitymech.paths import DOCS, REPO_ROOT, record_files
+from communitymech.paths import DOCS, KB_COMMUNITIES, REPO_ROOT
 from communitymech.record_content import (
     FACETS,
     configure_browser,
@@ -65,13 +65,14 @@ class CommunityRenderer:
     """Render community YAML files to HTML pages."""
 
     def __init__(self, template_dir: Path | None = None):
-        self._record_stems: dict[str, str] | None = None
         """
         Initialize renderer with Jinja2 environment.
 
         Args:
             template_dir: Path to templates directory (default: src/communitymech/templates)
         """
+        self._page_files: Iterable[Path] = KB_COMMUNITIES.glob("*.yaml")
+        self._record_stems: dict[str, str] | None = None
         if template_dir is None:
             # Default to templates directory relative to this file
             template_dir = Path(__file__).parent / "templates"
@@ -146,7 +147,7 @@ class CommunityRenderer:
             return {}
         if self._record_stems is None:
             self._record_stems = {}
-            for path in record_files():
+            for path in self._page_files:
                 with open(path) as f:
                     doc = yaml.safe_load(f) or {}
                 if doc.get("id"):
@@ -174,6 +175,9 @@ class CommunityRenderer:
         """
         output_dir = output_dir if output_dir is not None else DOCS / "communities"
         yaml_files = sorted(communities_dir.glob("*.yaml"))
+        # Only these records receive pages. The validation corpus also includes isolates.
+        self._page_files = yaml_files
+        self._record_stems = None
 
         print(f"\nRendering {len(yaml_files)} communities to HTML...")
 
