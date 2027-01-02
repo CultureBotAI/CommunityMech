@@ -48,3 +48,11 @@ omit only the opening section label up to the source parenthesis. The source
 attribution, both sides of the boundary and all article bytes are compared.
 The guard verifies the historical bytes from Git against the review digest
 before returning them to any test that inspects an old prefix.
+
+The follow-up in `licence-successor.json` links the first header correction
+for PMID 32855308 to its version-specific notes. The earlier OpenAlex lookup
+concerned the [EPFL submitted version](http://infoscience.epfl.ch/record/280191).
+[Cambridge](https://doi.org/10.17863/CAM.60679) marks the accepted manuscript
+as open access and states “All rights reserved”. The verifier reconstructs
+the first correction from the baseline and checks both receipts, both file
+digests and the unchanged article body before returning the review input.

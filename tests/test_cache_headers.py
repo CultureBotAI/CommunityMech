@@ -64,7 +64,7 @@ def test_append_updates_only_header(tmp_path, monkeypatch, writer, route, kind, 
 
 
 @pytest.mark.parametrize("route", ["pmid", "file"])
-def test_mixed_cache_keeps_its_earlier_licence_separate(writer, monkeypatch, tmp_path, route):
+def test_append_keeps_lookup_and_manuscript_notes_separate(writer, monkeypatch, tmp_path, route):
     monkeypatch.setattr(writer, "CACHE_DIR", tmp_path)
     cache = tmp_path / "PMID_32855308.md"
     original = (Path(__file__).resolve().parents[1] / "references_cache" / cache.name).read_bytes()
@@ -86,12 +86,38 @@ def test_mixed_cache_keeps_its_earlier_licence_separate(writer, monkeypatch, tmp
     header, body = cache.read_bytes().split(b"\n---\n", 1)
     meta = yaml.safe_load(header)
     assert meta["before_full_text"] == "abstract_with_selected_author_manuscript_excerpts"
-    assert meta["before_full_text_license"] == "cc-by-nc-nd"
+    assert "before_full_text_license" not in meta
+    assert meta["provider_lookup_note"] == {
+        "provider": "OpenAlex",
+        "version": "submittedVersion",
+        "url": "http://infoscience.epfl.ch/record/280191",
+        "reported_oa_status": "green",
+        "reported_license": "cc-by-nc-nd",
+    }
+    assert meta["cambridge_manuscript"] == {
+        "version": "acceptedVersion",
+        "url": "https://doi.org/10.17863/CAM.60679",
+        "access": "open.access",
+        "rights": "All rights reserved",
+    }
     assert body.startswith(original.split(b"\n---\n", 1)[1])
     if route == "pmid":
         assert meta["is_open_access"] is True and meta["license"] == "cc by"
     else:
         assert "is_open_access" not in meta and "license" not in meta
+
+
+@pytest.mark.parametrize("source", ["Europe PMC PMC42", "local file"])
+def test_unscoped_licence_on_a_selection_requires_review(writer, tmp_path, source):
+    cache = tmp_path / "PMID_42.md"
+    original = (
+        b"---\ncontent_type: selected_excerpts\nlicense: cc-by-nc-nd\n---\n"
+        b"Selected passage from another version.\n"
+    )
+    cache.write_bytes(original)
+    with pytest.raises(ValueError, match="review the version"):
+        writer._append(cache, source, "New article.", "cc by")
+    assert cache.read_bytes() == original
 
 
 @pytest.mark.parametrize("suffix", [".md", ".txt"])
