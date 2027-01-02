@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261008-four-records-batch121.yaml"
@@ -180,9 +181,7 @@ def test_review_accounts_for_nodes_arrows_and_append_only_cache():
     assert not ledger["independent_approval"] and ledger["edison"]["new_nodes_or_directions"] == 0
     (change,) = ledger["cache_changes"]
     assert change["old_prefix_preserved"] and change["added_quotation_words"] == 21
-    assert (
-        hashlib.sha256((ROOT / change["path"]).read_bytes()).hexdigest() == change["after_sha256"]
-    )
+    reviewed_cache(ROOT, change["path"], change["after_sha256"])
     assert ledger["unresolved_non_graph_issues"] == [1943, 1944, 1945]
     successor_files = [
         ROOT / "reports/causal_graph_review/decisions/20261111-c15s5-review-remediation.yaml",

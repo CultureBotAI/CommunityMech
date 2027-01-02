@@ -13,7 +13,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2022'
 doi: 10.3389/fmicb.2022.820052
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Bioleaching of Chalcopyrite Waste Rock in the Presence of the Copper Solvent Extractant LIX984N

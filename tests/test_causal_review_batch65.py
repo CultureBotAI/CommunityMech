@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-soil-mucin-batch65.yaml"
@@ -113,7 +114,7 @@ def test_muc2_preserves_outcomes_without_common_treatment_arrow():
 def test_batch65_caches_and_canonical_participants_are_not_rewritten():
     ledger, _, docs = records()
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     for doc in docs.values():
         canonical = {
             t["taxon_term"]["preferred_term"]: t["taxon_term"]["term"] for t in doc["taxonomy"]

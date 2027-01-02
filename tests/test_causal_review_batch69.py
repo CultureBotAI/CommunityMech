@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261006-four-records-batch69.yaml"
@@ -130,7 +131,7 @@ def test_batch69_caches_and_history_are_bound_to_reviewed_content():
     assert ledger["independent_approval"] is False
     assert ledger["primary_graph_snippet_count"] == 19
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
     for stem, row in rows.items():
         assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == row["record_sha256"]
         assert len(row["history_files"]) == 1

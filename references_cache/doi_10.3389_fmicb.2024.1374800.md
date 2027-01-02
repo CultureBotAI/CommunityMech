@@ -14,7 +14,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2024'
 doi: 10.3389/fmicb.2024.1374800
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Acidophilic heterotrophs: basic aspects and technological applications

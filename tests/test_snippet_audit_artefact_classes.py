@@ -36,6 +36,7 @@ import pathlib
 import sys
 
 import pytest
+import yaml
 
 REPO = pathlib.Path(__file__).parent.parent
 SCRIPT = REPO / "scripts/evidence_snippet_audit.py"
@@ -153,6 +154,114 @@ def test_selected_excerpts_do_not_hide_independently_retrieved_text(audit, tmp_p
     monkeypatch.setattr(audit, "CACHE", cache)
 
     assert audit.cache_text("PMID:1") == ("Independent retrieved abstract.", True)
+
+
+@pytest.mark.parametrize(
+    "layout",
+    [
+        "## Cached Evidence Snippets",
+        "## Content",
+        "## Introduction\nNotes\n## Methods\nNotes\n## Results",
+        "## Retained Abstract\nNotes\n## Selected Results Excerpt",
+    ],
+)
+@pytest.mark.parametrize("in_article", [False, True])
+def test_append_keeps_curated_snippets_out_of_the_article(
+    audit, tmp_path, monkeypatch, layout, in_article
+):
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import cache_fulltext
+
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    cache = tmp_path / "PMID_1.md"
+    quote = "A distinctive quotation from the selection."
+    selection = f"{layout}\n{quote}\n"
+    cache.write_text("---\ncontent_type: selected_excerpts\n---\n" + selection)
+    cache.with_suffix(".txt").write_text("Independent companion abstract.")
+    article = "Independent article text. " * 12 + (quote if in_article else "")
+    cache_fulltext._append(cache, "local file paper.txt", article)
+    body, found = audit.cache_text("PMID:1")
+    assert found and "Independent article text." in body
+    record = tmp_path / "companion.yaml"
+    _write_record(record, "Independent companion abstract.")
+    report = audit.audit_records([record])
+    if hasattr(report, "file_shadowed"):
+        # The validator sees only the trusted Markdown, even when a TXT also exists.
+        assert "Independent companion abstract." not in body
+        assert report.stats == {"SHADOWED": 1}
+    else:
+        assert "Independent companion abstract." in body
+        assert report.stats == {"MATCH": 1}
+    assert body.count(quote) == int(in_article)
+    header, retained = cache.read_text().split("\n---\n", 1)
+    assert yaml.safe_load(header) == {
+        "content_type": "full_text",
+        "before_full_text": "selected_excerpts",
+    }
+    assert retained.startswith(selection)
+
+
+@pytest.mark.parametrize(
+    "filename, abstract",
+    [
+        ("PMID_32855308.md", "Microbial consortia are a promising alternative"),
+        (
+            "doi_10.3389_fmars.2022.962071.md",
+            "We describe an assembled marine bacterial consortium",
+        ),
+    ],
+)
+def test_mixed_cache_credits_only_independent_text(
+    audit, tmp_path, monkeypatch, filename, abstract
+):
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import cache_fulltext
+
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    cache = tmp_path / filename
+    original = (REPO / "references_cache" / filename).read_text()
+    header, retained = original.split("\n---\n", 1)
+    metadata = yaml.safe_load(header)
+    ref = metadata["reference_id"].replace("DOI:", "doi:")
+    abstract_body, marker, selected = retained.partition("\n===== OPEN-ACCESS FULL TEXT")
+    assert marker
+    quote = selected.rstrip().splitlines()[-1].removeprefix("> ")
+    record = tmp_path / "sample.yaml"
+    record.write_text(yaml.safe_dump({"evidence": [{"reference": ref, "snippet": quote}]}))
+
+    cache.write_text(original)
+    assert abstract in audit.cache_text(ref)[0]
+    assert audit.audit_records([record]).stats == {"MISMATCH": 1}
+    for in_article in (False, True):
+        cache.write_text(original)
+        article = "Independently retrieved article. " * 12 + (quote if in_article else "")
+        cache_fulltext._append(cache, "local file paper.txt", article)
+        updated, body = cache.read_text().split("\n---\n", 1)
+        assert yaml.safe_load(updated)["before_full_text"] == metadata["content_type"]
+        assert body.startswith(retained)
+        source, found = audit.cache_text(ref)
+        assert found and abstract in source and article in source
+        assert source.count(quote) == int(in_article)
+        expected = "MATCH" if in_article else "MISMATCH"
+        assert audit.audit_records([record]).stats == {expected: 1}
+        if not in_article:
+            companion = cache.with_suffix(".txt")
+            companion.write_text(quote)
+            assert audit.audit_records([record]).stats == {"MATCH": 1}
+            companion.unlink()
+        # Removing just the original selection must leave the same evidence.
+        cache.write_text(cache.read_text().replace(retained, abstract_body, 1))
+        assert audit.norm(audit.cache_text(ref)[0]) == audit.norm(source)
+        assert audit.audit_records([record]).stats == {expected: 1}
+
+
+def test_000136_article_matches_after_normalization_only(audit, tmp_path):
+    record = REPO / "kb/communities/Oak_Ridge_FRC_Uranium_Nitrate_Groundwater_Community.yaml"
+    evidence = yaml.safe_load(record.read_text())["environmental_factors"][2]["evidence"][0]
+    assert evidence["reference"] == "PMID:30523276"
+    sample = tmp_path / "sample.yaml"
+    sample.write_text(yaml.safe_dump({"evidence": [evidence]}))
+    assert audit.audit_records([sample]).stats == {"RENDERING": 1}
 
 
 SELECTED_MARKERS = [
@@ -500,3 +609,68 @@ def test_photopha_pdf_ligature_is_only_a_rendering_difference(audit, tmp_path, m
 
     _write_record(record, quote.replace("specific", "different"))
     assert audit.audit_records([record]).stats == {"MISMATCH": 1}
+
+
+@pytest.mark.parametrize(
+    "filename, boundary",
+    [
+        ("PMID_26885935.md", "## Primary-source excerpts"),
+        ("PMID_29061492.md", "## Primary-source identity excerpt"),
+        ("PMID_33125214.md", "## Public Supplement"),
+        ("PMID_35435700.md", "## Source-Checked Excerpts"),
+        ("doi_10.1016_j.jece.2025.120403.md", "## Content"),
+        ("doi_10.3390_biology12111411.md", "## Primary-Source Excerpts"),
+        ("doi_10.64898_2025.12.19.695487.md", "## Primary-source excerpts"),
+        ("doi_10.64898_2026.05.29.728681.md", "## Primary-Source Excerpts"),
+        ("PMID_38273328.md", "## Primary Table S4"),
+        ("PMID_32414793.md", "## Selected Author Manuscript"),
+        ("PMID_42217804.md", "## Selected main-article"),
+    ],
+)
+def test_markdown_selection_adds_no_support(audit, tmp_path, monkeypatch, filename, boundary):
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import cache_fulltext
+
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    monkeypatch.setattr(cache_fulltext, "CACHE_DIR", tmp_path)
+    original = (REPO / "references_cache" / filename).read_text()
+    ref = yaml.safe_load(original.split("\n---\n", 1)[0])["reference_id"].replace("DOI:", "doi:")
+    retained, marker, selected = original.partition("\n" + boundary)
+    assert marker and selected.strip()
+    cache = tmp_path / filename
+    cache.write_text(retained)
+    independent = audit.norm(audit.cache_text(ref)[0])
+    assert independent
+    cache.write_text(original)
+    assert audit.norm(audit.cache_text(ref)[0]) == independent
+    if "===== OPEN-ACCESS FULL TEXT (" in retained:
+        assert audit.norm(retained.split("=====\n", 1)[1].strip())[-100:] in independent
+        return
+
+    article = tmp_path / "article.txt"
+    quote = selected.rstrip().splitlines()[-1].removeprefix("> ")
+    for text in ("Unrelated article. " * 30, "Independent article. " * 30 + quote):
+        cache.write_text(original)
+        article.write_text(text)
+        assert cache_fulltext.cache_from_file(ref, article).startswith("[cached]")
+        assert audit.norm(audit.cache_text(ref)[0]) == audit.norm(text + " " + independent)
+
+
+def test_selected_primary_text_keeps_only_the_independent_abstract(audit):
+    original = (REPO / "references_cache/PMID_38269098.md").read_text()
+    abstract, selection = original.split("## Abstract\n")[1].split(
+        "## Selected primary-text excerpts"
+    )
+    body, found = audit.cache_text("PMID:38269098")
+    assert found and audit.norm(abstract) in audit.norm(body)
+    assert audit.norm(selection)[:120] not in audit.norm(body)
+
+
+@pytest.mark.parametrize("ref", ["doi:10.1093/femsec/fiw077", "doi:10.1111/lam.12403"])
+def test_selection_from_an_incomplete_abstract_is_not_independent(
+    audit, monkeypatch, tmp_path, ref
+):
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    path = tmp_path / (ref.replace(":", "_").replace("/", "_") + ".md")
+    path.write_bytes((REPO / "references_cache" / path.name).read_bytes())
+    assert audit.cache_text(ref) == ("", False)

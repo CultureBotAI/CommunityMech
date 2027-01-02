@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 from dataset_successor import dataset_digest
 from gtdb_successor import reviewed_bytes
 
@@ -122,4 +123,4 @@ def test_batch18_ledger_accounts_for_every_node_and_arrow():
     assert removed_count == 1
     assert len(ledger["reference_cache_original_hashes"]) == 7
     for path, expected in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected
+        reviewed_cache(ROOT, path, expected)

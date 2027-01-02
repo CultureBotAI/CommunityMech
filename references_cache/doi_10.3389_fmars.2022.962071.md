@@ -12,7 +12,7 @@ authors:
 journal: Frontiers in Marine Science
 year: '2022'
 doi: 10.3389/fmars.2022.962071
-content_type: abstract_only
+content_type: abstract_and_methods_excerpts
 ---
 
 # Oil-degrading bacterial consortium from Gulf of Mexico designed by a factorial method, reveals stable population dynamics

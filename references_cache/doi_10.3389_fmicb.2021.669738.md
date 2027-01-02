@@ -9,7 +9,7 @@ authors:
 journal: Frontiers in Microbiology
 year: '2021'
 doi: 10.3389/fmicb.2021.669738
-content_type: abstract_only
+content_type: abstract_and_full_text
 ---
 
 # Bioleaching of E-Waste: Influence of Printed Circuit Boards on the Activity of Acidophilic Iron-Oxidizing Bacteria

@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from cache_header_successor import reviewed_cache
 from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,7 +148,7 @@ def test_batch35_complete_original_arrow_accounting():
             (e["source"], e["target"]) for e in row["edges_after"]
         } | {remap(e) for e in row["removed_edge_decisions"]}
     for path, digest in ledger["reference_cache_original_hashes"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        reviewed_cache(ROOT, path, digest)
 
 
 def test_batch35_non_graph_metadata_and_source_access_are_not_certified():
