@@ -104,9 +104,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.data/oaklib
-          key: oaklib-${{ runner.os }}-${{ steps.oak-cache-stamp.outputs.month }}
+          # Match label-correspondence. Bump both versions together to discard a bad cache.
+          key: oaklib-${{ runner.os }}-v1-${{ steps.oak-cache-stamp.outputs.month }}
           restore-keys: |
-            oaklib-${{ runner.os }}-
+            oaklib-${{ runner.os }}-v1-
 
       - name: Run validate-strict (closed-schema LinkML validation)
         run: just validate-strict
