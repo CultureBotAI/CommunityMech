@@ -77,6 +77,14 @@ validate-taxa:
     done
     exit $rc
 
+# The shared label workflow groups and logs each recipe separately (#1073).
+# Bound each whole command on Ubuntu, including preflight and subprocesses.
+ci-validate-terms-taxa:
+    timeout --verbose --kill-after=1m 60m just validate-terms-taxa
+
+ci-validate-terms-all:
+    timeout --verbose --kill-after=1m 60m just validate-terms-all
+
 # id↔label gate for kb/taxa/ CommonTaxon records (enforces the GeneAnnotation.go_terms
 # binding: go_terms[].label must be the canonical GO label). Needs --target-class
 # CommonTaxon since these files are not MicrobialCommunity (the schema tree_root).
