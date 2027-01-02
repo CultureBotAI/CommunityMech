@@ -115,6 +115,27 @@ def classify(message: str) -> tuple[str, str]:
     return "other", ""
 
 
+def _misplaced_terms(record: object) -> Iterable[tuple[str, str]]:
+    """The two lists share a shape, so a lost YAML key can move valid terms (#758)."""
+    interactions = record.get("ecological_interactions") if isinstance(record, dict) else None
+    if not isinstance(interactions, list):
+        return
+    for i, interaction in enumerate(interactions):
+        if not isinstance(interaction, dict):
+            continue
+        for key, prefix in (("metabolites", "CHEBI:"), ("biological_processes", "GO:")):
+            items = interaction.get(key)
+            if not isinstance(items, list):
+                continue
+            for j, item in enumerate(items):
+                term = item.get("term") if isinstance(item, dict) else None
+                if not isinstance(term, dict) or "id" not in term:
+                    continue  # LinkML reports malformed or missing terms.
+                identifier = term["id"]
+                if not isinstance(identifier, str) or not identifier.startswith(prefix):
+                    yield f"ecological_interactions[{i}].{key}[{j}].term.id", prefix
+
+
 def validate_one(path: Path) -> list[dict]:
     """Validate a single YAML file. Returns one dict per ERROR result."""
     validator = _get_validator()
@@ -167,6 +188,17 @@ def validate_one(path: Path) -> list[dict]:
                 "detail": detail,
                 "path": result.instance_index or "",
                 "message": result.message[:300],
+            }
+        )
+
+    for field, prefix in _misplaced_terms(instance):
+        rows.append(
+            {
+                "file": str(path),
+                "category": "interaction_term_prefix",
+                "detail": prefix,
+                "path": field,
+                "message": f"{field} must start with {prefix}",
             }
         )
 
