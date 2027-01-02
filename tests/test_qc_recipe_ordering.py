@@ -1,15 +1,7 @@
 """`just qc` must reach `lint` and `test` (#417).
 
-`just` stops at the first failing dependency. `qc` listed
-`validate-references-all` eighth of ten, and that recipe **cannot pass**: it
-needs the network, and it reports ~320 errors on a clean `main` for reasons
-already tracked (#259, no DOI full-text cache path; #347, snippets that
-paraphrase rather than quote).
-
-So the command named "check everything" stopped there every time and never ran
-`lint` or `test` — the only two checks CI actually enforces. It failed loudly
-enough to look like it had done its job, which is the worst way for a check to
-be broken.
+`just` stops at the first failing dependency. Keep the network-dependent
+reference sweep in `qc-references` so it cannot prevent local gates from running.
 
 These tests read the recipe text rather than running it. Running `qc` takes
 ~15 minutes and needs the kg-microbe checkout; the property worth guarding is a
@@ -26,9 +18,8 @@ import pytest
 REPO = Path(__file__).parent.parent
 JUSTFILE = REPO / "justfile"
 
-# Recipes that cannot pass offline or do not pass on `main` today. Keeping one
-# of these ahead of a gate hides the gate.
-_CANNOT_PASS = ("validate-references-all",)
+# Reference validation may require network access.
+_REFERENCE_SWEEPS = ("validate-references-all",)
 
 # What CI enforces. These must be reachable in a local `qc`.
 _CI_GATES = ("lint", "test")
@@ -67,12 +58,11 @@ def test_qc_runs_the_checks_ci_enforces(gate):
     )
 
 
-@pytest.mark.parametrize("recipe", _CANNOT_PASS)
-def test_qc_does_not_depend_on_a_recipe_that_cannot_pass(recipe):
+@pytest.mark.parametrize("recipe", _REFERENCE_SWEEPS)
+def test_qc_does_not_depend_on_the_reference_sweep(recipe):
     """The actual regression: one of these back in `qc` re-breaks it."""
     assert recipe not in _recipe_dependencies("qc"), (
-        f"`{recipe}` is back in `qc`. It fails on a clean `main` (#259, #347) and "
-        f"needs the network, so `just` stops there and never reaches lint or test "
+        f"`{recipe}` is back in `qc`. A network failure can prevent later checks "
         f"(#417). Put it in `qc-references` instead."
     )
 

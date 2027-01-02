@@ -10,15 +10,8 @@ sends the reader to `cache-fulltext` after a gap that does not exist — which c
 a full canary cycle on #259 and happened again on #622.
 
 `scripts/annotate_reference_errors.py` rewrites the note with what the cache
-actually supports. These tests pin each branch, because the value of the tool is
-entirely in telling the four cases apart:
-
-* no full text cached — the note is true, fetching may help
-* a stitched quote (`..`) — legitimate; this validator matches whole substrings
-  only, and `evidence_snippet_audit.py` accepts it
-* a gap left by the validator stripping `[bracketed]` text (#622) — the quote is
-  fine and the tool is not
-* genuinely absent — the only case worth a curator's time
+actually supports. The configured validator preserves bracket contents. A gap
+in the reported text cannot establish what the original quote said (#2785).
 """
 
 from __future__ import annotations
@@ -96,21 +89,22 @@ def test_a_stitched_quote_is_identified_as_fine(annotator):
     assert "nothing to do" in note
 
 
-def test_a_bracket_gap_is_blamed_on_the_validator(annotator):
-    """The #622 case: the validator strips `[NiFe]` and quotes the wreckage back."""
+@pytest.mark.parametrize("middle", ["[NiFe]", "unrelated words"])
+def test_two_spaces_do_not_establish_a_faithful_quote(annotator, middle):
     module, cache = annotator
-    _write(
-        cache,
-        "PMID_3.md",
-        "expression of genes for [NiFe]-hydrogenases, pyruvate",
-        full_text=True,
-    )
-
-    # What the validator reports, with the brackets already removed.
+    body = f"expression of genes for {middle}-hydrogenases"
+    _write(cache, "PMID_3.md", body, full_text=True)
     note = module.diagnose("PMID:3", "expression of genes for  -hydrogenases")
+    assert "absent from the cached full text" in note
+    assert "original snippet" in note
+    assert "strips" not in note and "quote is fine" not in note
 
-    assert "#622" in note
-    assert "the quote is fine and the tool is not" in note
+
+def test_unavailable_excerpt_is_not_diagnosed_as_spacing(annotator):
+    module, cache = annotator
+    _write(cache, "PMID_3.md", "Some other words", full_text=True)
+    note = module.diagnose("PMID:3", "")
+    assert "original snippet" in note and "RENDERING" not in note
 
 
 def test_a_genuine_absence_is_still_reported_as_one(annotator):
@@ -125,11 +119,7 @@ def test_a_genuine_absence_is_still_reported_as_one(annotator):
 
 
 def test_a_bracket_gap_whose_fragments_are_absent_is_not_excused(annotator):
-    """Two spaces alone must not clear a snippet.
-
-    A fabricated quote can contain a double space too. The fragments either side
-    of the gap have to be present, and in order, or this stays an absence.
-    """
+    """Two spaces alone must not clear a snippet."""
     module, cache = annotator
     _write(cache, "PMID_5.md", "an unrelated body of text", full_text=True)
 
@@ -168,50 +158,25 @@ def test_the_stream_rewrites_only_the_note(annotator, capsys, monkeypatch):
     assert "[ERROR] Text part not found as substring: 'absent phrase'" in out
 
 
-def test_a_bracket_gap_survives_non_breaking_spaces_in_the_source(annotator):
-    """The #642 case: the gap is real but the fragments carry U+00A0.
-
-    Every other test in this file uses plain spaces, which is precisely why the
-    branch looked correct while failing on real sources — many publisher
-    extractions put a non-breaking space between value and unit. `cached()`
-    normalises the cache, so an un-normalised fragment is looked up in text that
-    no longer contains U+00A0 and is never found.
-    """
+def test_a_missing_citation_stays_missing_across_whitespace_changes(annotator):
     module, cache = annotator
-    _write(
-        cache,
-        "PMID_8.md",
-        "ASW composition followed the recipe of Kester et al. [ 50 ], adjusted to 5-ppt salinity.",
-        full_text=True,
-    )
-
-    # What the validator reports: brackets stripped, U+00A0 still present.
-    note = module.diagnose(
-        "PMID:8",
-        "ASW composition followed the recipe of Kester et al.  , adjusted to 5-ppt salinity.",
-    )
-
-    assert "#622" in note, note
-    assert "the quote is fine and the tool is not" in note
+    quote = "the recipe of Kester et\u00a0al. [ 50 ], adjusted to 5-ppt"
+    _write(cache, "PMID_8.md", quote, full_text=True)
+    assert "reported text is present" in module.diagnose("PMID:8", quote)
+    for gap in (" ", "  "):
+        note = module.diagnose("PMID:8", quote.replace(" [ 50 ]", gap))
+        assert "absent from the cached full text" in note
 
 
-def test_normalising_the_gap_away_would_not_be_the_fix(annotator):
-    """Collapsing whitespace kills the very signal the branch reads.
-
-    Guards the specific wrong repair: `" ".join(snippet.split())` unifies U+00A0
-    but also turns the double space into one, leaving a single fragment that
-    still lacks the stripped bracket. A snippet whose gap has been collapsed must
-    NOT be excused.
-    """
+def test_diagnose_reports_the_file_hiding_the_quote(annotator):
     module, cache = annotator
-    _write(
-        cache, "PMID_9.md", "the recipe of Kester et al. [ 50 ], adjusted to 5-ppt", full_text=True
-    )
-
-    collapsed = " ".join(
-        ["the", "recipe", "of", "Kester", "et", "al.", ",", "adjusted", "to", "5-ppt"]
-    )
-    assert "  " not in collapsed
-    note = module.diagnose("PMID:9", collapsed)
-
-    assert "absent from the cached full text" in note, note
+    excerpt = "A sentence from the body"
+    abstract = "An abstract sentence. " * 20
+    _write(cache, "PMID_1.txt", abstract + "\nA sentence\nfrom the body", full_text=True)
+    _write(cache, "PMID_1.md", abstract, full_text=False)
+    note = module.diagnose("PMID:1", excerpt)
+    assert "PMID_1.txt" in note and "shadowed by PMID_1.md" in note
+    assert "RENDERING" not in note and "cache-fulltext" not in note
+    assert module.cached("PMID:1")[1] is False
+    _write(cache, "PMID_1.md", abstract + "\nA sentence from thebody", full_text=True)
+    assert "RENDERING" in module.diagnose("PMID:1", "A sentence from theb ody")

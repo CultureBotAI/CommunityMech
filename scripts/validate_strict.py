@@ -39,6 +39,7 @@ import yaml
 from linkml.validator import Validator
 from linkml.validator.plugins import JsonschemaValidationPlugin
 from linkml.validator.report import Severity
+from linkml_runtime import SchemaView
 
 from communitymech.paths import default_record_roots
 from communitymech.validators.gtdb_coherence import validate_gtdb_coherence
@@ -67,8 +68,17 @@ _VALIDATOR: Validator | None = None
 def _get_validator() -> Validator:
     global _VALIDATOR
     if _VALIDATOR is None:
+        # LinkML emits no JSON type for these implicit strings. Required alone
+        # checks presence, so null passes (#1983). Type the two fields once
+        # for every EvidenceItem attachment, leaving SupportingReference alone.
+        schema = SchemaView(str(SCHEMA_PATH)).schema
+        for name in ("reference", "snippet"):
+            slot = schema.classes["EvidenceItem"].attributes[name]
+            if slot.range is None:
+                slot.range = "string"
+        schema.classes["EvidenceItem"].attributes["snippet"].pattern = r"\S"
         _VALIDATOR = Validator(
-            schema=str(SCHEMA_PATH),
+            schema=schema,
             validation_plugins=[JsonschemaValidationPlugin(closed=True)],
         )
     return _VALIDATOR

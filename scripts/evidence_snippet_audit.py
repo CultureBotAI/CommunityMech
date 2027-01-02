@@ -15,6 +15,7 @@ against real abstract text), normalize whitespace, and classify:
                whole is not: cells joined from a table, or a quote welded from
                two places. Supported content, but not a verbatim quote (#596)
   MISMATCH   - real abstract content exists but the snippet is absent (suspect)
+  SHADOWED   - quote exists only in a .txt hidden by the validator-preferred .md
   NOCONTENT  - cache missing or stub-only (no abstract body to verify against)
 
 Nearly all MISMATCH hits are a *retrieval* gap, not a curation one: 290 of 296
@@ -31,13 +32,18 @@ import difflib
 import re
 import sys
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TextIO
 
 import yaml
 
-from communitymech.paths import REPO_ROOT, record_files
+from communitymech.paths import (
+    REPO_ROOT,
+    record_files,
+    validator_cache_paths,
+    validator_markdown_body,
+)
 
 # Repo-anchored (#407). Tests override this attribute; a relative default also
 # resolved against the cwd, so importing the module from elsewhere read nothing.
@@ -121,6 +127,7 @@ SYMBOLS = {
     "®": "r",
     "™": "tm",
     "©": "c",
+    "ﬁ": "fi",  # PDF extraction (#1863). Leave literal matching unchanged.
 }
 
 
@@ -168,6 +175,7 @@ class AuditReport:
     file_rendering: dict[str, int]
     file_assembled: dict[str, list[AssembledRow]]
     yaml_errors: list[str]
+    file_shadowed: dict[str, list[str]] = field(default_factory=dict)
 
 
 def assembled_parts(snippet: str, content: str) -> list[str] | None:
@@ -188,6 +196,13 @@ def assembled_parts(snippet: str, content: str) -> list[str] | None:
 
 def cache_text(reference: str) -> tuple[str, bool]:
     """Return (real_abstract_text, has_real_content) for a reference."""
+    md, hidden = validator_cache_paths(CACHE, reference)
+    if hidden:
+        primary, trusted = _source_text([md])
+        if trusted:
+            return primary, True
+        # Curated Markdown cannot certify a quote. A separately retrieved
+        # source can, provided that the validator can also see the quote.
     ref = reference.strip()
     if ref.lower().startswith("pmid:"):
         core = ref.split(":", 1)[1].strip()
@@ -205,6 +220,11 @@ def cache_text(reference: str) -> tuple[str, bool]:
     # without it their concatenation order was raw `iterdir` order, i.e. it
     # varied by filesystem (#306).
     hits.sort(key=lambda p: ({".txt": 0, ".md": 1, ".json": 2}.get(p.suffix, 3), p.name))
+    return _source_text(hits)
+
+
+def _source_text(hits: list[Path]) -> tuple[str, bool]:
+    """Remove metadata and curated notes before comparing either cache file."""
     real_bodies = []
     for p in hits:
         try:
@@ -272,6 +292,7 @@ def audit_records(paths: list[Path]) -> AuditReport:
     file_nocontent = defaultdict(int)
     file_rendering = defaultdict(int)
     file_assembled = defaultdict(list)
+    file_shadowed = defaultdict(list)
     yaml_errors: list[str] = []
     cache_cache = {}
     sorted_paths = sorted(paths)
@@ -287,9 +308,24 @@ def audit_records(paths: list[Path]) -> AuditReport:
         walk(data, label, items)
         for path, ref, snip in items:
             if ref not in cache_cache:
-                cache_cache[ref] = cache_text(ref)
-            content, has = cache_cache[ref]
-            if not has:
+                content, _ = cache_text(ref)
+                visible, hidden = validator_cache_paths(CACHE, ref)
+                shown = other = ""
+                if hidden:
+                    shown = norm(validator_markdown_body(visible))
+                    other = norm(_source_text([hidden])[0])
+                cache_cache[ref] = content, shown, other, visible.name
+            content, shown, other, name = cache_cache[ref]
+            # Visibility and source trust are separate. A quote in Markdown
+            # notes can be corroborated by independently retrieved text.
+            if other and norm(snip) in other:
+                if norm(snip) in shown:
+                    stats["MATCH"] += 1
+                else:
+                    stats["SHADOWED"] += 1
+                    file_shadowed[label].append(f"{path} {ref} shadowed by {name}")
+                continue
+            if not content:
                 stats["NOCONTENT"] += 1
                 file_nocontent[label] += 1
                 continue
@@ -335,6 +371,7 @@ def audit_records(paths: list[Path]) -> AuditReport:
         file_nocontent=dict(file_nocontent),
         file_rendering=dict(file_rendering),
         file_assembled=dict(file_assembled),
+        file_shadowed=dict(file_shadowed),
         yaml_errors=yaml_errors,
     )
 
@@ -355,8 +392,11 @@ def write_report(
     stats = report.stats
     total = sum(stats.values())
     print(f"# {total} evidence snippets scanned across {report.record_count} files", file=output)
-    for k in ("MATCH", "RENDERING", "ASSEMBLED", "WEAK", "MISMATCH", "NOCONTENT"):
+    for k in ("MATCH", "RENDERING", "ASSEMBLED", "WEAK", "MISMATCH", "SHADOWED", "NOCONTENT"):
         print(f"  {k:<10} {stats[k]}", file=output)
+    for rows in report.file_shadowed.values():
+        for row in rows:
+            print(f"  [SHADOWED] {row}", file=output)
 
     print(
         "\n# Files with MISMATCH/WEAK (content present but snippet absent)"

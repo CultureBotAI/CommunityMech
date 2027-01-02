@@ -114,7 +114,7 @@ def test_no_md_stub_shadows_a_real_txt_abstract():
     """`.md` wins over `.txt`, so a hand-written `.md` hides a fetched abstract.
 
     `literature.py` caches to `.txt`; the validator reads `.md` first. Any small
-    `.md` with no retrieved-text marker sitting next to a `.txt` is that bug.
+    `.md` can hide an abstract. Even a long abstract can hide full text (#1090).
     """
     shadowing = []
     for md in sorted(CACHE.glob("*.md")):
@@ -125,16 +125,16 @@ def test_no_md_stub_shadows_a_real_txt_abstract():
         if _has_retrieved_full_text(body):
             continue  # carries genuinely retrieved full text; not a stub
         prose = _longest_paragraph(body)
-        if prose < _PROSE_FLOOR and txt.stat().st_size > len(body):
+        if _has_retrieved_full_text(txt.read_text(errors="replace")) or (
+            prose < _PROSE_FLOOR and txt.stat().st_size > len(body)
+        ):
             shadowing.append(
                 f"{md.name} (longest paragraph {prose} chars) shadows "
                 f"{txt.name} ({txt.stat().st_size}B)"
             )
     assert shadowing == [], (
-        "a small `.md` with no retrieved-text marker is sitting on top of a "
-        "larger `.txt`. The validator reads the `.md` and never sees the "
-        "fetched abstract, so faithful quotes are reported as unverifiable "
-        "(#592). Delete the stub, or append real retrieved text to it:\n"
+        "The validator reads Markdown first. Remove or complete any stub hiding "
+        "a retrieved abstract or abstract hiding retrieved full text (#592, #1090):\n"
         + "\n".join(f"  {line}" for line in shadowing)
     )
 
@@ -282,3 +282,21 @@ def test_the_walk_reaches_the_real_corpus():
     assert any(
         _has_retrieved_full_text(p.read_text(errors="replace")) for p in files[:200] + files[-200:]
     ), "no cache file carries retrieved full text; the read is broken"
+
+
+@pytest.mark.parametrize("marker", _FULL_TEXT_MARKERS)
+def test_long_abstract_cannot_hide_full_text(tmp_path, monkeypatch, marker):
+    monkeypatch.setitem(globals(), "CACHE", tmp_path)
+    md = tmp_path / "PMID_1.md"
+    abstract = (
+        "---\ncontent_type: abstract_only\n---\n## Content\n\n" + "An abstract sentence. " * 20
+    )
+    assert _longest_paragraph(abstract) >= _PROSE_FLOOR
+    full = f"{abstract}\n\n{marker}\n\nA sentence from the body."
+    md.with_suffix(".txt").write_text(full)
+    test_no_md_stub_shadows_a_real_txt_abstract()
+    md.write_text(abstract)
+    with pytest.raises(AssertionError, match=r"PMID_1\.md .*shadows PMID_1\.txt"):
+        test_no_md_stub_shadows_a_real_txt_abstract()
+    md.write_text(full)
+    test_no_md_stub_shadows_a_real_txt_abstract()

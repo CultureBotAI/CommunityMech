@@ -65,6 +65,33 @@ UNRESOLVED_CACHE_PREFIXES: frozenset[str] = frozenset(
 )
 
 
+def reference_cache_stem(reference: str) -> str:
+    """Use the validator's filename spelling, preserving case within the citation."""
+    return reference.strip().replace(":", "_").replace("/", "_")
+
+
+def validator_cache_paths(cache: Path, reference: str) -> tuple[Path, Path | None]:
+    """Return the validator's preferred path and any text file hidden by Markdown."""
+    stem = reference_cache_stem(reference)
+    md, txt = cache / f"{stem}.md", cache / f"{stem}.txt"
+    if md.is_file():
+        return md, txt if txt.is_file() else None
+    return txt, None
+
+
+def validator_markdown_body(path: Path) -> str:
+    """Read the validator-visible body, excluding front matter and title metadata."""
+    text = path.read_text(errors="replace")
+    if text.startswith("---"):
+        body = text.split("---", 2)[-1]
+        if "\n## Content" in body:
+            return body.split("\n## Content", 1)[1].partition("\n")[2]
+        return body
+    # Legacy files have a metadata block before the first blank line.
+    header, separator, body = text.partition("\n\n")
+    return body if separator and ":" in header else text
+
+
 def canonical_cache_name(name: str) -> str | None:
     """The name this cache file should have, or None if it is already right.
 

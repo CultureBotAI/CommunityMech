@@ -444,3 +444,59 @@ def test_the_corpus_classification_is_stable(audit):
     assert result.returncode == 0, result.stderr
     for bucket in ("MATCH", "RENDERING", "ASSEMBLED", "MISMATCH", "NOCONTENT"):
         assert bucket in result.stdout, f"{bucket} missing from the summary"
+
+
+def test_only_a_quote_hidden_by_markdown_is_shadowed(audit, tmp_path, monkeypatch):
+    cache = tmp_path / "references_cache"
+    _write_cache(cache)
+    monkeypatch.setattr(audit, "CACHE", cache)
+    md = cache / "PMID_1.md"
+    abstract = md.read_text()
+    full = abstract + "\n===== OPEN-ACCESS FULL TEXT =====\nA sentence\nfrom the body."
+    md.with_suffix(".txt").write_text(full)
+    body = tmp_path / "body.yaml"
+    visible = tmp_path / "abstract.yaml"
+    _write_record(body, "A sentence from the body.")
+    _write_record(visible, "the community quote")
+    md.write_text(full)
+    assert audit.audit_records([body, visible]).stats == {"MATCH": 2}
+    md.write_text(abstract)
+    assert "A sentence" not in audit.cache_text("PMID:1")[0]
+    report = audit.audit_records([body, visible])
+    assert report.stats == {"MATCH": 1, "SHADOWED": 1}
+    out = io.StringIO()
+    audit.write_report(report, out)
+    assert "body.yaml" in out.getvalue() and "shadowed by PMID_1.md" in out.getvalue()
+    md.write_text(full)
+    assert audit.audit_records([body, visible]).stats == {"MATCH": 2}
+
+
+def test_independently_sourced_quote_visible_in_markdown_is_not_shadowed(
+    audit, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(audit, "CACHE", tmp_path)
+    quote = "An independently retrieved sentence."
+    md = tmp_path / "PMID_1.md"
+    md.write_text("---\ncontent_type: selected_excerpts\n---\n## Content\n" + quote)
+    md.with_suffix(".txt").write_text(quote)
+    record = tmp_path / "example.yaml"
+    _write_record(record, quote)
+    assert audit.audit_records([record]).stats == {"MATCH": 1}
+    md.write_text("---\ncontent_type: selected_excerpts\n---\n## Content\nOther notes.")
+    assert audit.audit_records([record]).stats == {"SHADOWED": 1}
+
+
+def test_photopha_pdf_ligature_is_only_a_rendering_difference(audit, tmp_path, monkeypatch):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "PMID_1.txt").write_text(
+        "attri-\nbuting core metabolites to a speci ﬁc co-culture partner is not possible."
+    )
+    monkeypatch.setattr(audit, "CACHE", cache)
+    record = tmp_path / "example.yaml"
+    quote = "attributing core metabolites to a specific co-culture partner is not possible"
+    _write_record(record, quote)
+    assert audit.audit_records([record]).stats == {"RENDERING": 1}
+
+    _write_record(record, quote.replace("specific", "different"))
+    assert audit.audit_records([record]).stats == {"MISMATCH": 1}

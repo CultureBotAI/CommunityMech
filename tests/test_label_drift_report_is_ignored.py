@@ -6,7 +6,7 @@ committed, so .gitignore names it. Unignored, one local run leaves an untracked
 file, and claw's fleet pull skips any checkout whose `git status --porcelain` is
 not empty (`skipped_dirty`), which is how the gap was found.
 
-The rule is deliberately narrow. Five reports/*.tsv files are tracked (#391
+The rule is deliberately narrow. Other reports/*.tsv files are tracked (#391
 weighed ignoring instance_validation_failures.tsv; #406 kept it tracked), so the
 second test pins that no tracked report is ignored: widening the rule to
 reports/*.tsv goes red instead of silently hiding the next TSV deliverable.
