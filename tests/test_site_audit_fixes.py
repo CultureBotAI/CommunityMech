@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -110,8 +111,6 @@ def test_missing_canonical_label_and_unknown_recipe_have_explicit_states(tmp_pat
 
 
 def test_published_sibling_links_use_verified_routes():
-    from html.parser import HTMLParser
-
     published = set((ROOT / "conf/taxonmech_published_ids.txt").read_text().splitlines())
     routes = re.compile(
         r"(?:CultureMech|MediaIngredientMech|TraitMech|proteintraitsmech|TaxonMech|"
@@ -277,6 +276,30 @@ def test_taxonmech_publication_controls_both_link_locations(number, published):
         else:
             assert "/TaxonMech/" not in section
             assert identifier in re.sub(r"<a\b[^>]*>.*?</a>", "", section, flags=re.S)
+
+
+def test_ncbi_links_name_each_taxon_without_a_taxonmech_page():
+    numbers = ("2", "10239")
+    taxonomy = [
+        {"taxon_term": {"term": {"id": f"NCBITaxon:{number}", "label": "Example"}}}
+        for number in numbers
+    ]
+    template = CommunityRenderer().env.get_template("community.html")
+    page = template.render(community={"name": "Example", "taxonomy": taxonomy}, related_pages={})
+    base = "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id="
+    links = []
+
+    class TaxonomyLinks(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            attributes = dict(attrs)
+            href = attributes.get("href") or ""
+            if tag == "a" and href.startswith(base):
+                links.append((href, attributes.get("aria-label")))
+
+    parser = TaxonomyLinks()
+    parser.feed(page)
+    parser.close()
+    assert links == [(base + n, f"NCBI Taxonomy NCBITaxon:{n}") for n in numbers]
 
 
 def test_published_taxa_require_an_exact_index_destination(monkeypatch):

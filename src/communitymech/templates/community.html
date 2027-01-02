@@ -525,7 +525,8 @@
                         </td>
                         <td>
                             <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id={{ taxon.taxon_term.term.id.split(':')[1] }}"
-                               class="term-link" target="_blank" rel="noopener noreferrer">
+                               class="term-link" target="_blank" rel="noopener noreferrer"
+                               {%- if taxon.taxon_term.term.id not in taxonmech_links %} aria-label="NCBI Taxonomy {{ taxon.taxon_term.term.id }}"{% endif %}>
                                 {{ taxon.taxon_term.term.id if taxon.taxon_term.term.id in taxonmech_links else "NCBI" }}
                             </a>
                             {%- if taxon.taxon_term.term.id in taxonmech_links %}
