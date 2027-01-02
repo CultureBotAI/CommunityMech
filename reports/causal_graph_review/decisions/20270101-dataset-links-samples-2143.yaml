@@ -1,0 +1,56 @@
+reviewer: codex
+review_mode: resource_link_correction
+independent_approval: false
+issues:
+- 2143
+records:
+- path: kb/communities/AMD_Nitrososphaerota_Archaeal.yaml
+  id: CommunityMech:000002
+  original_sha256: 4ec75078d1c9fcd32e5fbac218c3d4c48af25be5a0cb76887cc650c570c95e22
+  record_sha256: 18ace983fb3367c53d21856b77c34015743af648aa19a3e333f7d51743e4e57e
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-dataset-links-samples-2143.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261005-seven-records.yaml
+    record_sha256: 4ec75078d1c9fcd32e5fbac218c3d4c48af25be5a0cb76887cc650c570c95e22
+  scope: Project attribution, sequencing yield and deposited assembly metadata. The earlier node and edge decisions
+    carry forward unchanged.
+  summary: Separate PRJNA1261802 read yield and three Conexivisphaeria assemblies from hypotheses about the community.
+    (#2143)
+  issues:
+  - 2143
+  curation_events_added: 1
+  node_decisions:
+  - node: Archaeal Ammonia Oxidation to Nitrite
+    rationale: Separate measured acidic-soil isolate physiology from AMD gene potential; retain only a hypothesized
+      nitrite-supply edge and remove unsupported urea attribution.
+  - node: Nitrite Oxidation to Nitrate by Nitrospira
+    rationale: Retain nxrB-supported potential, remove the unmeasured detoxification feedback and the ammonia-oxidation
+      GO term.
+  - node: Putative Ferroplasma Organic Matter Turnover
+    rationale: Rename to avoid asserting detoxification; distinguish the Leptospirillum culture partner from AOA
+      and remove the unsupported benefit classification.
+  - node: Archaeal Ammonia-Oxidizer Diversity
+    rationale: Retain lineage diversity but remove an untested pH-partitioning mechanism and classification.
+  edges_after:
+  - source: Archaeal Ammonia Oxidation to Nitrite
+    target: Nitrite Oxidation to Nitrate by Nitrospira
+    description: HYPOTHESIZED - ammonia oxidation could supply nitrite to Nitrospira-related NOB. The AMD gene survey
+      supports the potential sequence, but did not measure nitrite flux between these populations.
+  references:
+  - PRJNA1261802
+  - GCA_053486515.1
+  - GCA_053486495.1
+  - GCA_053486475.1
+  - NCBITaxon:3693717
+  - NCBITaxon:3693715
+  - SRR36842975
+  - SRR36842976
+  edges_before:
+  - source: Archaeal Ammonia Oxidation to Nitrite
+    target: Nitrite Oxidation to Nitrate by Nitrospira
+    description: HYPOTHESIZED - ammonia oxidation could supply nitrite to Nitrospira-related NOB. The AMD gene survey
+      supports the potential sequence, but did not measure nitrite flux between these populations.
+  history_files:
+  - history/records/AMD_Nitrososphaerota_Archaeal/2027-01-02T005422Z-codex-02d460.yaml
