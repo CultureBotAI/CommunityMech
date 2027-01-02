@@ -92,6 +92,8 @@ sys.dont_write_bytecode = True
 # leaves scripts/__pycache__ repopulated by the very suite that swept it —
 # which is the same hole, arrived at from outside.
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+# Keep a cold test run offline, including validators started in subprocesses.
+os.environ.setdefault("COMMUNITYMECH_ONTOLOGY_DOWNLOADS", "0")
 
 for _directory in _pycache_dirs():
     if _directory.is_dir():

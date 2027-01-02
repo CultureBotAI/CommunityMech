@@ -100,6 +100,8 @@ def _outage_env(tmp_path: pathlib.Path) -> dict[str, str]:
     store = home / "oaklib"
     store.touch()
     env = dict(os.environ)
+    # Exercise the real download-enabled fallback with the blocked store.
+    env["COMMUNITYMECH_ONTOLOGY_DOWNLOADS"] = "1"
     env["PYSTOW_HOME"] = str(home)
     env["OAKLIB_HOME"] = str(store)
     return env
@@ -283,8 +285,36 @@ def test_without_a_local_build_it_still_asks_obo(monkeypatch, tmp_path):
     trying to fetch the ontology at all — which would mask an outage rather than
     survive one.
     """
+    monkeypatch.setenv("COMMUNITYMECH_ONTOLOGY_DOWNLOADS", "1")
     seen = _selector_seen(monkeypatch, tmp_path, create=False)
     assert seen == ["sqlite:obo:ncbitaxon"], seen
+
+
+@pytest.mark.parametrize("downloads", ["0", "1"])
+def test_empty_cache_only_uses_obo_when_downloads_are_enabled(tmp_path, monkeypatch, downloads):
+    import oaklib
+
+    monkeypatch.setenv("PYSTOW_HOME", str(tmp_path))
+    monkeypatch.setenv("COMMUNITYMECH_ONTOLOGY_DOWNLOADS", downloads)
+    seen = []
+
+    def record(selector):
+        seen.append(selector)
+        return object()
+
+    monkeypatch.setattr(oaklib, "get_adapter", record)
+    ontology_adapters.ncbitaxon_adapter.cache_clear()
+    ontology_adapters.ontology_adapter.cache_clear()
+    try:
+        ncbi = ontology_adapters.ncbitaxon_adapter()
+        go = ontology_adapters.ontology_adapter("GO")
+        assert (ncbi is not None, go is not None) == (downloads == "1", downloads == "1")
+        assert seen == (
+            [ontology_adapters.NCBITAXON_SELECTOR, "sqlite:obo:go"] if downloads == "1" else []
+        )
+    finally:
+        ontology_adapters.ncbitaxon_adapter.cache_clear()
+        ontology_adapters.ontology_adapter.cache_clear()
 
 
 def test_outage_cannot_create_an_ontology_store(tmp_path, monkeypatch):
