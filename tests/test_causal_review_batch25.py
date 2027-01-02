@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-two-records-batch25.yaml"
@@ -135,7 +136,7 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
     assert not any(r["removed_edge_decisions"] for r in rows)
     assert sum(len(r["history_files"]) for r in rows) == 2
     for row, doc in zip(rows, docs, strict=True):
-        expected = row["record_sha256"]
+        parent = row
         if row["id"] == "CommunityMech:000020":
             ledger_path = LEDGER.with_name("20270101-coscinodiscus-ncbi-2715.yaml")
             (successor,) = yaml.safe_load(ledger_path.read_text())["records"]
@@ -143,12 +144,13 @@ def test_batch25_accounts_for_every_node_arrow_history_and_unchanged_cache():
             assert successor["review_file"] == str(ledger_path.relative_to(ROOT))
             assert successor["supersedes_review"] == {
                 "review_file": str(LEDGER.relative_to(ROOT)),
-                "record_sha256": expected,
+                "record_sha256": row["record_sha256"],
             }
-            assert successor["original_sha256"] == expected
+            assert successor["original_sha256"] == row["record_sha256"]
             assert successor["edges_after"] == row["edges_after"]
-            expected = successor["record_sha256"]
-        assert hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest() == expected
+            parent = successor
+        raw = (ROOT / row["path"]).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(parent)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(names)
         edges = [

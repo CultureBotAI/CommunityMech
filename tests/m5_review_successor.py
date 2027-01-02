@@ -5,6 +5,7 @@ import json
 import subprocess
 
 import yaml
+from dataset_successor import dataset_digest
 
 PROVENANCE = "reports/m5-completion-20261114/successor-provenance.yaml"
 BASELINE = "76aa644cd6803ea2c9545d4c704276ede219d354"
@@ -56,6 +57,16 @@ def current_record_sha256(root, predecessor, row, *, provenance=None, current=No
         assert receipt["before_sha256"] == before
         before = receipt["after_sha256"]
     assert before == successor["record_sha256"]
+    if row["id"] == "CommunityMech:000025":
+        # The M5 relationship edit preceded the resource-only correction.
+        ledger = root / "reports/causal_graph_review/decisions/20270101-ecofab-m5-provenance.yaml"
+        (bridge,) = yaml.safe_load(ledger.read_text())["records"]
+        assert bridge["id"] == row["id"] and bridge["path"] == row["path"]
+        assert bridge["supersedes_review"] == successor["supersedes_review"]
+        assert bridge["record_sha256"] == before
+        for key in ("status", "node_decisions", "edges_after"):
+            assert bridge[key] == row[key]
+        before = dataset_digest(bridge)
     current = (root / row["path"]).read_bytes() if current is None else current
     assert digest(current) == before
     return before

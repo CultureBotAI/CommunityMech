@@ -199,7 +199,44 @@ external_resources:
   resource_id: doi:10.1186/s40168-021-01085-y
   url: https://doi.org/10.1186/s40168-021-01085-y
   description: DOI link to the Microbiome paper.
-associated_datasets: []
+- name: c_parapsilosis_analysis analysis repository
+  repository: GITHUB
+  resource_id: patrickwest/c_parapsilosis_analysis
+  url: https://github.com/patrickwest/c_parapsilosis_analysis/tree/49a44a29f99e16fb9f5e14b9f62e450b7a3179ca
+  description: Three analysis notebooks and a brief README for the study. Inspected commit 49a44a29f99e16fb9f5e14b9f62e450b7a3179ca.
+  evidence:
+  - reference: PMID:34154658
+    supports: SUPPORT
+    evidence_source: DATABASE
+    snippet: https://github.com/patrickwest/c_parapsilosis_analysis
+associated_datasets:
+- accession: PRJNA717139
+  title: Infant 06 Candida study
+  description: Focal C. parapsilosis genome and read resource. Project metadata alone does not establish coverage
+    of every assay, patient or sample. The paper also names https://ggkbase.berkeley.edu/project_groups/candida_genomes
+    and specifies that sign-in is required. Anonymous access did not confirm group contents.
+  dataset_type: GENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA717139
+  publication: PMID:34154658
+  evidence:
+  - reference: PMID:34154658
+    supports: SUPPORT
+    evidence_source: full_text
+    snippet: PRJNA717139
+- accession: PRJNA471744
+  title: Earlier infant gut and NICU reference data
+  description: Earlier reconstruction of eukaryotic genomes from preterm infant gut and NICU surface and sink
+    metagenomes, reused here for comparison.
+  dataset_type: METAGENOMICS
+  repository: NCBI_BIOPROJECT
+  url: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA471744
+  publication: PMID:34154658
+  evidence:
+  - reference: PMID:34154658
+    supports: SUPPORT
+    evidence_source: full_text
+    snippet: PRJNA471744
 metals_present: []
 rare_earth_elements_present: []
 metal_relevance: NOT_APPLICABLE
@@ -222,6 +259,12 @@ curation_history:
   action: REVIEW_CAUSAL_GRAPH
   changes: Bound Candida succession and transcript associations without workflow or fitness inference; reports/causal_graph_review/decisions/20261005-ten-records-batch10.yaml;
     https://github.com/CultureBotAI/CommunityMech/issues/1272
+  llm_assisted: true
+- timestamp: '2027-01-01T15:11:00Z'
+  curator: codex
+  action: CURATE_DATASET_LINKS
+  changes: Separate the focal infant genome resource, the earlier comparison collection and the analysis code.
+    (#2475)
   llm_assisted: true
 discussions:
 - discussion_id: candida_resolved_transfer_and_cohort_confounding

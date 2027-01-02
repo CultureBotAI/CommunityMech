@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "reports/causal_graph_review/decisions/20261005-three-records-batch18.yaml"
@@ -79,7 +80,7 @@ def test_batch18_ledger_accounts_for_every_node_and_arrow():
     removed_count = 0
     for row in ledger["records"]:
         raw = (ROOT / row["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(row)
         doc = yaml.safe_load(raw)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert len(names) == 3
