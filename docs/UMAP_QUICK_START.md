@@ -1,179 +1,50 @@
-# UMAP Visualization Quick Start
+# CommunityMech embedding maps
 
-## 🚀 Generate the Visualization
+[Taxonomic map](community_umap.html) · [Network layout](community_graph.html) · [Coverage by community](taxonomic_coverage.json) · [Text map](text_map.html) · [Protein sequence map](sequence_map.html)
 
-```bash
-# Simple one-liner
+Both taxonomic views use the same communities and source vectors. Hover over a point for the number of distinct taxon IDs matched. Click to open the record or use the linked table below the plot. Search and filters can be shared in the URL.
+
+## Reference inputs
+
+[The reference manifest](https://github.com/CultureBotAI/CommunityMech/blob/main/conf/embedding_references.json) gives filenames, byte sizes, model names, dimensions and SHA-256 digests. Keep the original files outside Git. A snapshot can cover fewer records than the current catalogue.
+
+| View | Reference | Unit |
+| --- | --- | --- |
+| Taxonomic map and network | KG-Microbe DeepWalk SkipGram Ensmallen v3, 26 June 2026, 512 dimensions | NCBI taxon |
+| Record text | BAAI/bge-small-en-v1.5, 384 dimensions | 458 saved record descriptions |
+| Protein sequence | facebook/esm2_t33_650M_UR50D, 1,280 dimensions | 27 protein accessions |
+
+The [original KG-Microbe digest](https://github.com/CultureBotAI/CommunityMech/issues/936) identifies the degree-normalized v3 source. The December 2026 structure-only trial uses 64 dimensions and a training split of a May 2026 graph with growth edges removed. Its optional pin supports checking coverage only. It cannot be used to publish these maps.
+
+## Rebuild both taxonomic views
+
+Use the locked Python environment, Just and Graphviz with `sfdp` on PATH. Set the path to a directory containing the original files. The default is `data/embeddings`.
+
+```sh
+export COMMUNITYMECH_EMBEDDINGS=/path/to/references
+just verify-embeddings --plan
+just verify-embeddings
 just gen-umap
+uv run pytest tests/test_embedding
 ```
 
-That's it! The visualization will be generated at `docs/community_umap.html` in ~10-15 seconds (after initial cache).
+The plan checks filenames and sizes. Verification reads the files and checks their digests. For text and protein it checks the archived projections, model, row order, vector norms and nearest neighbors. To check one input, pass `--only taxonomic`, `--only text` or `--only protein`. For a separate comparison directory use `COMMUNITYMECH_EMBEDDINGS=/path/to/trial just verify-embeddings --only structure-only`.
 
-## 📊 View the Visualization
+`just gen-umap` needs only the taxonomic input. It streams the compressed file and bypasses pickle caches. It checks the generated pages against record links before replacing both HTML files and the coverage report. Changes to the source require a reviewed manifest update and a full rebuild. For a template-only change use `uv run python scripts/refresh_retained_map_pages.py` to preserve the verified points. The text and sequence projections have separate refresh cycles. Update their manifest pins when replacing those snapshots.
 
-**Important:** The visualization requires `docs/d3.v7.min.js` (included in repo).
+## What a point means
 
-### Local Browser
-```bash
-open docs/community_umap.html
+Each YAML file in `kb/communities/` contributes at most one point. Divide the number of matched distinct NCBITaxon IDs by the number of distinct IDs declared, including unmatched IDs. A community needs at least one match and at least 50% coverage. The JSON report lists every community in the snapshot, including excluded ones. Missing IDs indicate a coverage gap in the source.
+
+The community vector averages matched declarations, preserving repeats. Both layouts use L2-normalized means and seed 42. PaCMAP uses PCA initialization. The network uses Graphviz sfdp on the union of each community’s 15 nearest neighbors. Nearby points can suggest records to compare. Distances in two dimensions are approximate and positions can change between builds. The historical URL and coordinate field names still say UMAP.
+
+## Browser checks
+
+With Playwright and Google Chrome available, run these commands from the checkout.
+
+```sh
+uv run --with playwright python scripts/adhoc/verify_taxonomic_maps.py --canary
+uv run --with playwright python scripts/adhoc/verify_taxonomic_maps.py
 ```
 
-### GitHub Pages
-1. Push to GitHub
-2. Enable GitHub Pages for the `docs/` directory
-3. Navigate to: `https://[your-username].github.io/[repo-name]/community_umap.html`
-
-### From Index Page
-Click the blue "View Community Embedding Space →" button at the top of the index page.
-
-## 🎯 What You'll See
-
-**73 interactive points** representing microbial communities projected into 2D space based on their taxonomic similarity.
-
-**Interactive features:**
-- **Hover** over points to see metadata
-- **Click** points to navigate to community detail pages
-- **Search** for communities by name
-- **Color** by category, ecological state, or origin (dropdown)
-- **Size** by number of taxa or interactions (dropdown)
-- **Zoom/pan** to explore clusters
-
-## 🔧 Common Use Cases
-
-### Regenerate After Adding Communities
-```bash
-just gen-umap
-```
-
-### Adjust UMAP Parameters
-```bash
-# More local structure (tighter clusters)
-uv run communitymech generate-umap --n-neighbors 30
-
-# More global structure (spread out)
-uv run communitymech generate-umap --n-neighbors 5
-
-# Tighter point spacing
-uv run communitymech generate-umap --min-dist 0.01
-```
-
-### Include Low-Coverage Communities
-```bash
-# Lower coverage threshold from 50% to 30%
-uv run communitymech generate-umap --min-coverage 0.3
-```
-
-### Force Reload Embeddings
-```bash
-# If embeddings file was updated
-uv run communitymech generate-umap --force-reload
-```
-
-## 📈 Interpreting the Visualization
-
-**Communities close together** have similar taxonomic composition:
-- Shared taxa
-- Phylogenetically related taxa
-- Similar functional roles
-
-**Expected clusters:**
-- **AMD communities**: Leptospirillum + Ferroplasma dominated
-- **DIET communities**: Geobacter + methanogen pairs
-- **SynComs**: Designed synthetic communities
-- **Biomining**: Metal-resistant acidophiles
-
-**Outliers** may indicate:
-- Unique taxonomic composition
-- Highly specialized niches
-- Under-sampled community types
-
-## 🎨 Visualization Controls
-
-**Color Dropdown:**
-- `category` - Community type (AMD, DIET, SynCom, etc.)
-- `ecological_state` - Stability (STABLE, TRANSIENT, etc.)
-- `origin` - Natural vs Synthetic
-
-**Size Dropdown:**
-- `num_taxa` - Number of unique taxa (default)
-- `num_interactions` - Number of ecological interactions
-
-**Search Box:**
-- Type any community name or ID
-- Matching points highlighted in yellow
-- Non-matching points fade out
-
-## ⚡ Performance Tips
-
-**First run is slow** (~90-120s):
-- Parsing 3.2GB embeddings file
-- Filtering to 882K NCBITaxon nodes
-- Caching to `.umap_cache/NCBITaxon_embeddings.pkl`
-
-**Subsequent runs are fast** (~10-15s):
-- Loads from pickle cache
-- Only reruns UMAP and HTML generation
-
-**Clean cache if needed:**
-```bash
-rm -rf .umap_cache/
-```
-
-## 📁 Output Files
-
-```
-docs/
-  community_umap.html          # 46 KB interactive visualization
-
-.umap_cache/                   # Untracked (in .gitignore)
-  NCBITaxon_embeddings.pkl     # ~1.8 GB cached embeddings
-```
-
-## 🐛 Troubleshooting
-
-**"Coverage too low" warnings:**
-- Normal: 9 communities skipped due to missing embeddings
-- Reason: Taxa not in KG-Microbe or different taxonomy source
-- Fix: Lower `--min-coverage` threshold or wait for KG-Microbe updates
-
-**"Module not found" errors:**
-- Run: `uv sync` to install dependencies
-
-**Slow first-time generation:**
-- Expected: 90-120s to parse 3.2GB embeddings file
-- Subsequent runs will be fast (cached)
-
-**Empty visualization:**
-- Check that `data/embeddings/DeepWalk*.tsv.gz` exists
-- Verify communities exist in `kb/communities/`
-
-## 📚 More Information
-
-- Full documentation: `docs/UMAP_VISUALIZATION.md`
-- Implementation details: `UMAP_IMPLEMENTATION_SUMMARY.md`
-- Tests: `tests/test_embedding/test_aggregator.py`
-
-## ✨ Example Workflow
-
-```bash
-# 1. Add new community YAML
-vim kb/communities/My_New_Community.yaml
-
-# 2. Validate it
-just validate kb/communities/My_New_Community.yaml
-
-# 3. Regenerate all HTML
-just gen-all
-
-# 4. View UMAP
-open docs/community_umap.html
-
-# 5. Push to GitHub
-git add kb/communities/My_New_Community.yaml docs/
-git commit -m "Add My New Community"
-git push
-```
-
----
-
-**Need help?** See `docs/UMAP_VISUALIZATION.md` for detailed documentation.
+For the released site, append `--base https://culturebotai.github.io/CommunityMech/` to check the same selection and interactions against the local receipt.

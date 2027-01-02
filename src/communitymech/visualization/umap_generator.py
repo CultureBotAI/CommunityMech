@@ -90,7 +90,14 @@ class UMAPVisualizationGenerator:
         # UMAP vs graph-layout wording from the actual reduction method.
         projection_labels = {"pacmap": "PaCMAP", "umap": "UMAP", "sfdp": "Layout"}
         projection_label = projection_labels.get(method, method.upper())
-        self._render_html(community_data, output_path, template_dir, projection_label)
+        self._render_html(
+            community_data,
+            output_path,
+            template_dir,
+            projection_label,
+            total_records=len(community_vectors) + skipped,
+            min_coverage=min_coverage,
+        )
 
         print(f"\n✅ UMAP visualization generated: {output_path}")
         print("=" * 60)
@@ -160,6 +167,8 @@ class UMAPVisualizationGenerator:
                     "origin": origin,
                     "environment": environment,
                     "num_taxa": num_taxa,
+                    "num_taxa_found": metadata["num_taxa_found"],
+                    "num_taxa_missing": metadata["num_taxa_missing"],
                     "num_interactions": num_interactions,
                     "coverage_pct": metadata.get("coverage_pct", 0.0),
                     "url": f"communities/{community_id}.html",
@@ -174,6 +183,10 @@ class UMAPVisualizationGenerator:
         output_path: str | Path,
         template_dir: str | None = None,
         projection_label: str = "PaCMAP",
+        *,
+        total_records: int | None = None,
+        min_coverage: float | None = None,
+        coverage_report: bool = False,
     ):
         """Render HTML template with community data.
 
@@ -197,14 +210,19 @@ class UMAPVisualizationGenerator:
 
         # Render template
         html_content = template.render(
-            community_data_json=json.dumps(community_data, indent=2),
+            community_data_json=json.dumps(community_data, indent=2, allow_nan=False).replace(
+                "<", "\\u003c"
+            ),
             num_communities=len(community_data),
             projection_label=projection_label,
+            total_records=total_records,
+            min_coverage=min_coverage,
+            coverage_report=coverage_report,
         )
 
         # Write output
         output_path_obj = Path(output_path)
         output_path_obj.parent.mkdir(parents=True, exist_ok=True)
-        output_path_obj.write_text(html_content)
+        output_path_obj.write_text(html_content, encoding="utf-8")
 
         print(f"💾 Wrote {len(html_content):,} bytes to {output_path}")

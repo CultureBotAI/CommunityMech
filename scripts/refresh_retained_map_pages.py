@@ -1,46 +1,45 @@
-"""Refresh retained map wrappers without recomputing or changing scientific points.
+"""Reapply the map template to the two pinned layouts without private inputs.
 
-Run from the repository root: python scripts/refresh_retained_map_pages.py
-New embedding builds use the same community_umap.html template through
-communitymech.visualization.umap_generator. This command updates both committed
-historic maps when only their wrapper changes.
+From the repository root, run uv run python scripts/refresh_retained_map_pages.py.
+Rebuild from source with just gen-umap when records or reference vectors change.
 """
 
 import json
-import re
+import tempfile
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader
+from adhoc.community_embedding_references import MAPS, check_page, digest
 
-ROOT = Path(__file__).resolve().parents[1]
+from communitymech.paths import DOCS, REPO_ROOT
+from communitymech.visualization.umap_generator import UMAPVisualizationGenerator
 
 
 def main() -> None:
-    env = Environment(
-        loader=FileSystemLoader(ROOT / "src/communitymech/templates"), autoescape=True
-    )
-    for name, label in [("community_umap.html", "PaCMAP"), ("community_graph.html", "Layout")]:
-        path = ROOT / "docs" / name
-        text = path.read_text()
-        match = re.search(r"const communityData\s*=\s*", text)
-        if match is None:
-            raise ValueError(f"No retained point data in {path}")
-        data, _ = json.JSONDecoder().raw_decode(text[match.end() :])
-        rendered = env.get_template("community_umap.html").render(
-            community_data_json=json.dumps(data, indent=2).replace("</", "<\\/"),
-            num_communities=len(data),
-            projection_label=label,
-        )
-        if label == "Layout":
-            rendered = rendered.replace(
-                "Community Embedding Space", "Community Graph Layout"
-            ).replace("2D projection of", "Retained graph layout of")
-        # Template uses |safe for embedded JSON. Verify exact payload before write.
-        marker = re.search(r"const communityData\s*=\s*", rendered)
-        if marker is None or json.JSONDecoder().raw_decode(rendered[marker.end() :])[0] != data:
-            raise ValueError(f"Point data changed while refreshing {path}")
-        path.write_text(rendered)
-        print(f"{path.relative_to(ROOT)}: preserved {len(data)} points")
+    report = "taxonomic_coverage.json"
+    receipt = json.loads((DOCS / report).read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
+        stage = Path(tmp)
+        for method, name in MAPS.items():
+            page = DOCS / name
+            pin = receipt["pages"][name]
+            if digest(page) != pin["sha256"] or pin["method"] != method:
+                raise ValueError(f"Unverified input {name}. Run just gen-umap.")
+            data = check_page(page, receipt["communities"], DOCS)
+            UMAPVisualizationGenerator()._render_html(
+                data,
+                stage / name,
+                projection_label="PaCMAP" if method == "pacmap" else "Layout",
+                total_records=receipt["community_count"],
+                min_coverage=receipt["min_coverage"],
+                coverage_report=True,
+            )
+            if check_page(stage / name, receipt["communities"], DOCS) != data:
+                raise ValueError(f"Point data changed in {name}")
+            pin["sha256"] = digest(stage / name)
+            print(f"{name}: preserved {len(data)} points")
+        (stage / report).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        for name in [*MAPS.values(), report]:
+            (stage / name).replace(DOCS / name)
 
 
 if __name__ == "__main__":

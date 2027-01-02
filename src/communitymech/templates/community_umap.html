@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community Embedding Space - CommunityMech</title>
+{% set network = projection_label == "Layout" %}
+{% set title = "Community Graph Layout" if network else "Community Embedding Space" %}
+    <title>{{ title }} - CommunityMech</title>
     <style>
         :root {
             --primary: #3D7DD6;
@@ -174,14 +176,15 @@
         }
 
         .tooltip {
-            position: absolute;
+            position: fixed;
+            overflow-wrap: anywhere;
             padding: 0.75rem;
             background: rgba(0, 0, 0, 0.9);
             color: white;
             border-radius: 6px;
             pointer-events: none;
             font-size: 0.85rem;
-            max-width: 300px;
+            width: min(300px, calc(100vw - 20px));
             z-index: 1000;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         }
@@ -461,6 +464,9 @@
 
         /* Responsive: stack facet columns on narrow screens */
         @media (max-width: 700px) {
+            .container { padding: 0.75rem; overflow-wrap: anywhere; }
+            .controls input[type="search"] { min-width: 0; }
+            .controls select { max-width: 100%; }
             .facet-section {
                 flex: 0 0 100%;
             }
@@ -544,13 +550,16 @@
 <body>
     <div class="container">
         <header>
-            <h1>Community Embedding Space</h1>
-            <p class="subtitle">2D projection of {{ num_communities }} microbial communities based on taxonomic composition</p>
+            <h1>{{ title }}</h1>
+            <p class="subtitle">{{ num_communities }}{% if total_records %} of {{ total_records }}{% endif %} communities by taxonomic composition · {{ "Graphviz network layout" if network else projection_label }}</p>
+{% if min_coverage is defined and min_coverage is not none %}
+            <p>Each plotted community has vectors for at least {{ "%g"|format(min_coverage * 100) }}% of its distinct declared NCBI taxon IDs.{% if coverage_report %} <a href="taxonomic_coverage.json">Coverage by community (JSON)</a>{% endif %}</p>
+{% endif %}
             <a href="index.html" class="nav-link">← Back to Community Index</a>
             <a href="browser.html" class="nav-link" style="margin-left:1rem;">Browse</a>
             <a href="text_map.html" class="nav-link" style="margin-left:1rem;">Text Map</a>
             <a href="sequence_map.html" class="nav-link" style="margin-left:1rem;">Sequence Map</a>
-            <a href="community_graph.html" class="nav-link" style="margin-left:1rem;">Network</a>
+            <a href="{{ 'community_umap.html' if network else 'community_graph.html' }}" class="nav-link" style="margin-left:1rem;">{{ 'Taxonomic map' if network else 'Network' }}</a>
             <a href="schema.html" class="nav-link" style="margin-left:1rem;">Schema</a>
             <a href="https://culturebotai.github.io/mechs/" class="nav-link" style="margin-left:1rem;">All Mech projects</a>
         </header>
@@ -673,7 +682,7 @@
         <div class="info-panel">
             <h2>How to Interpret This Visualization</h2>
             <ul>
-                <li><strong>Proximity:</strong> Communities close together have similar taxonomic composition in embedding space</li>
+                <li><strong>Position:</strong> {{ "Graphviz lays out the union of each community’s 15 nearest neighbors." if network else "Nearby points suggest similar taxonomic profiles. Distances in two dimensions are approximate." }}</li>
                 <li><strong>Color:</strong> Categorical grouping (default: community category like AMD, DIET, SynCom)</li>
                 <li><strong>Size:</strong> Metric of interest (default: number of unique taxa)</li>
                 <li><strong>Hover:</strong> View detailed metadata tooltip</li>
@@ -692,11 +701,11 @@
         const communityData = {{ community_data_json | safe }};
         // Populate the accessible data-table fallback (dataviz #10) from the
         // same data the plot renders.
+        const esc = s => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         (function buildDataTable() {
             const tbody = document.getElementById('data-table-body');
             if (!tbody) return;
-            const esc = s => String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const rows = communityData.slice().sort((a, b) => a.name.localeCompare(b.name));
             tbody.innerHTML = rows.map(d =>
                 '<tr>' +
@@ -817,6 +826,7 @@
         // Create SVG
         const svg = d3.select('#umap-plot')
             .append('svg')
+            .attr('viewBox', `0 0 ${width} ${height}`)
             .attr('width', width)
             .attr('height', height);
 
@@ -907,18 +917,18 @@
                 .style('opacity', 1);
 
             tooltip.html(`
-                <div class="tooltip-title">${d.name}</div>
+                <div class="tooltip-title">${esc(d.name)}</div>
                 <div class="tooltip-row">
                     <span class="tooltip-label">Category:</span>
-                    <span>${d.category}</span>
+                    <span>${esc(d.category)}</span>
                 </div>
                 <div class="tooltip-row">
                     <span class="tooltip-label">State:</span>
-                    <span>${d.ecological_state}</span>
+                    <span>${esc(d.ecological_state)}</span>
                 </div>
                 <div class="tooltip-row">
                     <span class="tooltip-label">Origin:</span>
-                    <span>${d.origin}</span>
+                    <span>${esc(d.origin)}</span>
                 </div>
                 <div class="tooltip-row">
                     <span class="tooltip-label">Taxa:</span>
@@ -930,16 +940,20 @@
                 </div>
                 <div class="tooltip-row">
                     <span class="tooltip-label">Coverage:</span>
-                    <span>${d.coverage_pct.toFixed(1)}%</span>
+                    <span>${d.coverage_pct.toFixed(1)}%${d.num_taxa_found == null ? '' : ' (' + d.num_taxa_found + ' of ' + d.num_taxa + ')'}</span>
                 </div>
                 <div style="margin-top: 0.5rem; color: #60a5fa;">Click to view details →</div>
             `);
+            moveTooltip(event);
         }
 
         function moveTooltip(event) {
+            const box = tooltip.node().getBoundingClientRect();
+            const x = event.clientX + 15 + box.width <= innerWidth - 8
+                ? event.clientX + 15 : event.clientX - box.width - 15;
             tooltip
-                .style('left', (event.pageX + 15) + 'px')
-                .style('top', (event.pageY - 28) + 'px');
+                .style('left', Math.max(8, x) + 'px')
+                .style('top', Math.max(8, Math.min(innerHeight - box.height - 8, event.clientY - 28)) + 'px');
         }
 
         function hideTooltip() {

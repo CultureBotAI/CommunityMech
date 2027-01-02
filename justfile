@@ -476,7 +476,7 @@ check-docs-current:
     # (#714). They are checked by
     # tests/test_published_pages_name_real_records.py rather than here, because
     # neither can be regenerated in this recipe: gen-umap needs the embeddings
-    # artefact (see above) and community_graph.html has no generator at all.
+    # artefact (see above) to build both taxonomic views.
     if [ -n "$(git status --porcelain docs/)" ]; then
         echo "❌ docs/ is not what gen-html produces. Run 'just gen-html' and commit:"
         git status --short docs/
@@ -484,10 +484,13 @@ check-docs-current:
     fi
     echo "✅ docs/ matches the KB"
 
-# Generate UMAP visualization of community embedding space
+# Rebuild both taxonomic views with the same verified KG-Microbe source.
 gen-umap:
-    uv run communitymech generate-umap
-    @echo "✅ UMAP visualization generated at docs/community_umap.html"
+    uv run python scripts/adhoc/community_embedding_references.py --source-dir "${COMMUNITYMECH_EMBEDDINGS:-data/embeddings}" --only taxonomic --build
+
+# Check private reference files against public pins and the retained projections.
+verify-embeddings *args:
+    uv run python scripts/adhoc/community_embedding_references.py --source-dir "${COMMUNITYMECH_EMBEDDINGS:-data/embeddings}" {{args}}
 
 # Generate text embeddings for all community records (local ML dependencies)
 embed:
