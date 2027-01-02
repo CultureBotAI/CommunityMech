@@ -1,0 +1,75 @@
+reviewer: codex
+review_mode: identifier_correction
+independent_approval: false
+base_commit: d57b4de6d4eb7d4c9a7b2bc8ebb5660c965b32ec
+issues:
+- 2654
+records:
+- path: kb/communities/Dehalococcoides_Methanosarcina_DMB_Cobalamin_Coculture.yaml
+  id: CommunityMech:000209
+  original_sha256: fbf9a3612c04d172cd46cc210b069e03e627b5dcec722682651abfe6e0e6afb7
+  record_sha256: 65c49a0e5de5385424254237333584e70ffdd5875d2c2e42cc76672bc97f9a12
+  status: reviewed
+  outcome: changed
+  review_file: reports/causal_graph_review/decisions/20270101-cobalamin-process-2654.yaml
+  supersedes_review:
+    review_file: reports/causal_graph_review/decisions/20261006-three-records-batch30.yaml
+    record_sha256: fbf9a3612c04d172cd46cc210b069e03e627b5dcec722682651abfe6e0e6afb7
+  scope: Process identifiers only. The three qualified node descriptions, participants, evidence and both
+    arrows carry forward from batch 30.
+  summary: GO:0070812 redirects to a transporter activity. Omitted this annotation from all three nodes.
+    Kept the respiration wording and evidence from PMID:23479750 and the cobalamin biosynthetic process (GO:0009236).
+  node_decisions:
+  - node: DMB-Guided Cobalamin Support
+    rationale: Retain conditional DMB-associated cofactor support without assigning an exclusive route.
+  - node: Factor III Is Insufficient Without DMB
+    rationale: Retain the negative compatibility result without commensalism or toxicity.
+  - node: Cobalamin-Dependent Reductive Dechlorination
+    rationale: Represent BAV1 dechlorination as a recipient phenotype without reverse cross-feeding.
+  removed_node_decisions: []
+  renamed_nodes: {}
+  edges_before:
+  - source: DMB-Guided Cobalamin Support
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: With externally supplied DMB, the partner-associated corrinoid system supplies compatible
+      cofactor and enables BAV1 dechlorination and growth. This does not assign an exclusive donor-versus-recipient
+      remodeling route or imply that DMB is required when compatible cobalamin is supplied directly.
+  - source: Factor III Is Insufficient Without DMB
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: Failure to supply an adequate compatible cofactor leaves BAV1 dechlorination constrained
+      in the unamended coculture. This denotes a missing nutritional input, not active inhibition by factor
+      III. DMB-associated cofactor production or direct compatible-cobalamin supplementation can overcome
+      that limitation.
+  edges_after:
+  - source: DMB-Guided Cobalamin Support
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: With externally supplied DMB, the partner-associated corrinoid system supplies compatible
+      cofactor and enables BAV1 dechlorination and growth. This does not assign an exclusive donor-versus-recipient
+      remodeling route or imply that DMB is required when compatible cobalamin is supplied directly.
+  - source: Factor III Is Insufficient Without DMB
+    target: Cobalamin-Dependent Reductive Dechlorination
+    description: Failure to supply an adequate compatible cofactor leaves BAV1 dechlorination constrained
+      in the unamended coculture. This denotes a missing nutritional input, not active inhibition by factor
+      III. DMB-associated cofactor production or direct compatible-cobalamin supplementation can overcome
+      that limitation.
+  retained_edge_decisions:
+  - source: DMB-Guided Cobalamin Support
+    target: Cobalamin-Dependent Reductive Dechlorination
+    rationale: With externally supplied DMB, the partner-associated corrinoid system supplies compatible
+      cofactor and enables BAV1 dechlorination and growth. This does not assign an exclusive donor-versus-recipient
+      remodeling route or imply that DMB is required when compatible cobalamin is supplied directly.
+  - source: Factor III Is Insufficient Without DMB
+    target: Cobalamin-Dependent Reductive Dechlorination
+    rationale: Failure to supply an adequate compatible cofactor leaves BAV1 dechlorination constrained in
+      the unamended coculture. This denotes a missing nutritional input, not active inhibition by factor
+      III. DMB-associated cofactor production or direct compatible-cobalamin supplementation can overcome
+      that limitation.
+  removed_edge_decisions: []
+  references:
+  - PMID:23479750
+  - PMID:12840758
+  issues:
+  - 2654
+  curation_events_added: 1
+  history_files:
+  - history/records/Dehalococcoides_Methanosarcina_DMB_Cobalamin_Coculture/2027-01-01T130739Z-codex-ea6bf7.yaml
