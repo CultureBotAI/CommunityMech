@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from dataset_successor import dataset_digest
 from gtdb_successor import reviewed_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -129,7 +130,7 @@ def test_batch28_accounts_for_every_node_arrow_history_and_source_limit():
     assert sum(len(r["history_files"]) for r in rows) == 3
     for row, doc in zip(rows, docs, strict=True):
         raw = reviewed_bytes(ROOT / row["path"])
-        assert hashlib.sha256(raw).hexdigest() == row["record_sha256"]
+        assert hashlib.sha256(raw).hexdigest() == dataset_digest(row)
         names = {n["name"] for n in doc["ecological_interactions"]}
         assert Counter(d["node"] for d in row["node_decisions"]) == Counter(names)
         arrows = [
