@@ -76,7 +76,7 @@ class UMAPReducer:
                 random_state=self.random_state,
             ).fit_transform(normalized_vectors, init="pca")
         elif self.method == "sfdp":
-            # Force-directed (Graphviz sfdp) layout of the mutual-kNN graph over
+            # Force-directed (Graphviz sfdp) layout of the union-kNN graph over
             # the KG embeddings — a global-structure-first graph view.
             from communitymech.embedding.graph_layout import sfdp_layout
 

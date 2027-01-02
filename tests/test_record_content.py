@@ -102,11 +102,15 @@ def test_browser_counts_taxonomic_map_coverage(tmp_path, monkeypatch):
     paths = [tmp_path / f"{name}.yaml" for name in ("one", "two")]
     for path in paths:
         path.write_text(yaml.safe_dump({"name": path.stem, "id": path.stem}))
+    receipt = tmp_path / "taxonomic_coverage.json"
     page = tmp_path / "community_umap.html"
+    page.write_text("pinned taxonomic layout")
     for count in (1, 2):
-        points = [{"id": path.stem} for path in paths[:count]] + [{"id": "retired"}]
-        page.write_text(f"const communityData = {json.dumps(points)};")
+        rows = {path.stem: {"selected": i < count} for i, path in enumerate(paths)}
+        rows["retired"] = {"selected": True}
+        receipt.write_text(json.dumps({"communities": rows}))
         renderer._generate_index(paths, tmp_path / "communities")
         browser = (tmp_path / "browser.html").read_text()
-        assert f"The taxonomic map covers {count} of 2 communities" in browser
-        assert "retired" not in page.read_text()
+        assert f"The taxonomic map and network each cover {count} of 2 communities" in browser
+        assert 'href="community_graph.html"' in browser
+        assert page.read_text() == "pinned taxonomic layout"

@@ -320,7 +320,15 @@ class CommunityRenderer:
         )
 
         # Render the faceted browser (templates/index.html) to docs/browser.html
-        taxonomic_count = self._generate_embedding_maps(yaml_files, output_dir)
+        self._generate_embedding_maps(yaml_files, output_dir)
+        # Both taxonomic layouts use the same selection verified by the map gate.
+        coverage = output_dir.parent / "taxonomic_coverage.json"
+        taxonomic_count = None
+        if coverage.is_file():
+            selected = json.loads(coverage.read_text(encoding="utf-8"))["communities"]
+            taxonomic_count = sum(
+                selected[path.stem]["selected"] for path in yaml_files if path.stem in selected
+            )
         browser_template = self.env.get_template("index.html")
         browser_html = browser_template.render(
             taxonomic_count=taxonomic_count,
@@ -688,28 +696,10 @@ Interactive Community Browser ({num_communities} communities)</a></li>
         self,
         yaml_files: list[Path],
         output_dir: Path,
-    ) -> int | None:
-        """Render the maps and return the taxonomic coverage when the map is available."""
+    ) -> None:
+        """Render text and sequence pages. The paired taxonomic maps have their own gate."""
         repo_root = Path(__file__).resolve().parents[2]
         valid_stems = {p.stem for p in yaml_files}
-
-        taxonomic_count = None
-        umap_path = output_dir.parent / "community_umap.html"
-        if umap_path.exists():
-            existing_umap = umap_path.read_text(encoding="utf-8")
-            m = re.search(r"const communityData = (\[.*?\]);", existing_umap, re.DOTALL)
-            if m:
-                umap_rows = [row for row in json.loads(m.group(1)) if row.get("id") in valid_stems]
-                taxonomic_count = len(umap_rows)
-                umap_template = self.env.get_template("community_umap.html")
-                umap_html = umap_template.render(
-                    num_communities=taxonomic_count,
-                    community_data_json=json.dumps(umap_rows, indent=2, ensure_ascii=False).replace(
-                        "</", "<\\/"
-                    ),
-                )
-                umap_path.write_text(_strip_trailing_whitespace(umap_html) + "\n", encoding="utf-8")
-                print(f"  ✓ Generated taxonomic UMAP at {umap_path}")
 
         corpus_json_path = repo_root / "data" / "embeddings" / "corpus_map.json"
         if corpus_json_path.exists():
@@ -766,7 +756,6 @@ Interactive Community Browser ({num_communities} communities)</a></li>
             seq_map_path = output_dir.parent / "sequence_map.html"
             seq_map_path.write_text(_strip_trailing_whitespace(seq_map_html), encoding="utf-8")
             print(f"  ✓ Generated sequence embedding map at {seq_map_path}")
-        return taxonomic_count
 
 
 def main():
