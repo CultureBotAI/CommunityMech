@@ -65,7 +65,8 @@ def _ids_in_slots(node: object, found: set[str]) -> None:
             _ids_in_slots(item, found)
 
 
-def _curies_by_prefix() -> dict[str, set[str]]:
+@pytest.fixture(scope="module")
+def curies_by_prefix() -> dict[str, set[str]]:
     found: set[str] = set()
     for path in _record_files():
         _ids_in_slots(yaml.safe_load(path.read_text(encoding="utf-8")) or {}, found)
@@ -98,18 +99,17 @@ def _accepted() -> set[str]:
     return accepted
 
 
-def test_the_scan_finds_ids_and_exceptions():
+def test_the_scan_finds_ids_and_exceptions(curies_by_prefix):
     """Guard on the guard: an empty scan would make the check below vacuous."""
-    by_prefix = _curies_by_prefix()
-    total = sum(len(v) for v in by_prefix.values())
+    total = sum(len(v) for v in curies_by_prefix.values())
     assert total > 900, f"only {total} ontology ids found in id slots; the walk is broken"
     assert len(_accepted()) > 20, "no exceptions parsed from conf/id_label_targets.yaml"
 
 
 @pytest.mark.parametrize("prefix", sorted(OBO_DATABASES))
-def test_every_id_resolves_or_is_an_accepted_residual(prefix: str):
+def test_every_id_resolves_or_is_an_accepted_residual(prefix: str, curies_by_prefix):
     """A CURIE that resolves to nothing is a typo unless a curator said otherwise."""
-    curies = _curies_by_prefix().get(prefix)
+    curies = curies_by_prefix.get(prefix)
     if not curies:
         pytest.skip(f"no {prefix} ids in the corpus")
 

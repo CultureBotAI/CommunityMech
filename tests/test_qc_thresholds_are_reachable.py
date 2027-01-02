@@ -53,7 +53,8 @@ def _config() -> dict:
     return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
 
 
-def _coverage(dotted: str) -> float:
+@pytest.fixture(scope="module")
+def records():
     records = [
         document
         for document in (
@@ -63,6 +64,10 @@ def _coverage(dotted: str) -> float:
         if isinstance(document, dict)
     ]
     assert records, "no community records found; this test would pass vacuously"
+    return records
+
+
+def _coverage(records, dotted: str) -> float:
     hits = 0
     for record in records:
         node = record
@@ -80,9 +85,9 @@ def test_the_config_has_slots_to_check():
 
 
 @pytest.mark.parametrize("slot", _config().get("slots") or [], ids=lambda s: s.get("path", "?"))
-def test_every_threshold_is_reachable(slot: dict):
+def test_every_threshold_is_reachable(slot: dict, records):
     """Ambitious is fine; unreachable is not."""
-    actual = _coverage(slot["path"])
+    actual = _coverage(records, slot["path"])
     threshold = float(slot["threshold"])
     if threshold == 0.0 or actual >= threshold:
         return
@@ -97,14 +102,14 @@ def test_every_threshold_is_reachable(slot: dict):
     )
 
 
-def test_curation_history_is_not_asserted_at_a_level_it_cannot_reach():
+def test_curation_history_is_not_asserted_at_a_level_it_cannot_reach(records):
     """The specific slot #325 is about, pinned by name.
 
     Kept separate from the sweep so that raising it back to 0.90 fails with a
     message naming this issue, rather than with the generic reachability one.
     """
     slot = next(s for s in _config()["slots"] if s["path"] == "curation_history")
-    actual = _coverage("curation_history")
+    actual = _coverage(records, "curation_history")
     assert slot["threshold"] <= max(actual, 0.05), (
         f"curation_history is at {actual:.1%}; the config asks "
         f"{slot['threshold']:.0%}. Raise it when coverage is actually growing "

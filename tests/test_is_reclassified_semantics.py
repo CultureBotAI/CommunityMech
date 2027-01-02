@@ -37,6 +37,7 @@ import glob
 import importlib.util
 import pathlib
 import re
+from functools import cache
 
 import pytest
 import yaml
@@ -119,6 +120,7 @@ def classify(ncbi_label: str, gtdb_taxon: str) -> str:
     return "different_name"
 
 
+@cache
 def _blocks():
     """(ncbi_label, gtdb_taxon, gtdb_id) for every block flagged reclassified.
 
@@ -126,23 +128,11 @@ def _blocks():
     documents `gtdb_classification` as also attachable to interaction
     participants, and a block landing there would silently stop being counted.
     """
-    for pattern in RECORD_GLOBS:
-        for path in sorted(glob.glob(str(REPO / pattern))):
-            stack = [yaml.safe_load(pathlib.Path(path).read_text()) or {}]
-            while stack:
-                node = stack.pop()
-                if isinstance(node, dict):
-                    grounding = node.get("gtdb_classification")
-                    if isinstance(grounding, dict) and grounding.get("is_reclassified") is True:
-                        label = (node.get("term") or {}).get("label") or ""
-                        yield (
-                            label,
-                            grounding.get("gtdb_taxon") or "",
-                            grounding.get("gtdb_id") or "",
-                        )
-                    stack.extend(node.values())
-                elif isinstance(node, list):
-                    stack.extend(node)
+    return tuple(
+        (label, taxon, identifier)
+        for label, taxon, identifier, flag in _blocks_with_stored_flag()
+        if flag is True
+    )
 
 
 def _counts() -> dict[str, int]:
