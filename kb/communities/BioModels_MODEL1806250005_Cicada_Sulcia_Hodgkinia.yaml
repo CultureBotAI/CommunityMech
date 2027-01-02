@@ -11,15 +11,21 @@ environment_term:
     id: ENVO:01001002
     label: animal-associated environment
   notes: Multi-compartment metabolic model of the obligate intracellular bacteriome symbiosis in the dog-day cicada Neotibicen canicularis (PMID:30254121).
+host:
+  preferred_term: Neotibicen canicularis
+  term:
+    id: NCBITaxon:1699721
+    label: Neotibicen canicularis
+  microbial_status: NOT_REPORTED
+  description: The cicada host compartment exchanges nutrients with both bacterial symbionts in the computational model.
+  evidence:
+  - reference: PMID:30254121
+    supports: SUPPORT
+    evidence_source: COMPUTATIONAL
+    snippet: 'We studied three xylem-feeding insects: the spittlebug Philaenus spumarius, the sharpshooter Graphocephala coccinea,
+      and the cicada Neotibicen canicularis.'
+    explanation: The cicada model represents Neotibicen canicularis as the insect host.
 taxonomy:
-- taxon_term:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
-    gtdb_grounding_status: NO_GTDB_EQUIVALENT
-  functional_role:
-  - CROSS_FEEDER
 - taxon_term:
     preferred_term: Sulcia
     term:
@@ -67,17 +73,13 @@ ecological_interactions:
     or a host-specific measured percentage. MUTUALISM denotes modeled reciprocal nutrition, not experimentally traced
     transfer.
   interaction_type: MUTUALISM
-  scope: PAIRWISE
-  source_taxon:
-    preferred_term: Sulcia
+  scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Sulcia
     term:
       id: NCBITaxon:336809
       label: Candidatus Karelsulcia
-  target_taxon:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
+  host_participation: RECIPROCAL
   metabolites:
   - preferred_term: L-leucine
     term:
@@ -114,17 +116,13 @@ ecological_interactions:
     Near metabolic segregation is not a universal absence of exchange; direct host regulatory control remains a
     PARTIAL interpretation.
   interaction_type: MUTUALISM
-  scope: PAIRWISE
-  source_taxon:
-    preferred_term: Hodgkinia
+  scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Hodgkinia
     term:
       id: NCBITaxon:573657
       label: Candidatus Hodgkinia
-  target_taxon:
-    preferred_term: Neotibicen canicularis
-    term:
-      id: NCBITaxon:1699721
-      label: Neotibicen canicularis
+  host_participation: RECIPROCAL
   evidence:
   - reference: PMID:30254121
     supports: SUPPORT
@@ -153,6 +151,16 @@ ecological_interactions:
     events.
   interaction_type: MUTUALISM
   scope: COMMUNITY_LEVEL
+  participating_taxa:
+  - preferred_term: Sulcia
+    term:
+      id: NCBITaxon:336809
+      label: Candidatus Karelsulcia
+  - preferred_term: Hodgkinia
+    term:
+      id: NCBITaxon:573657
+      label: Candidatus Hodgkinia
+  host_participation: RECIPROCAL
   biological_processes:
   - preferred_term: biological process involved in interspecies interaction between organisms
     term:
@@ -213,4 +221,9 @@ curation_history:
   curator: antigravity
   action: CURATE_ENVIRONMENT
   changes: 'Populate missing environment_term (ENVO:01001002 animal-associated environment) for the Neotibicen canicularis bacteriome symbiosis model; resolves c2s4-biomodels-missing-environment-term; https://github.com/CultureBotAI/CommunityMech/issues/2072'
+  llm_assisted: true
+- timestamp: '2027-01-01T11:08:25Z'
+  curator: codex
+  action: CURATE_HOST_MEMBERSHIP
+  changes: Count the two symbionts and record the cicada as their host. https://github.com/CultureBotAI/CommunityMech/issues/2419
   llm_assisted: true

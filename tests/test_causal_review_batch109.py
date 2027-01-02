@@ -196,7 +196,9 @@ def test_current_scope_census_tracks_later_source_bounded_repairs(monkeypatch):
     expected = survey_fn()
     assert expected["records"] >= 484
     assert expected["with_community_level"] >= 429
-    assert expected["mixed"] >= 141
+    # Three insect symbiont records no longer list the host as a member (#2411, #2415, #2419).
+    # Their remaining interactions are all community-level, so the floor goes from 141 to 140.
+    assert expected["mixed"] >= 140
     assert expected["community_level_only"] >= 288
     assert expected["mixed"] + expected["community_level_only"] == expected["with_community_level"]
     assert expected["taxa"] >= 1623
