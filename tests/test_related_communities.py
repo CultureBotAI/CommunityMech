@@ -15,6 +15,7 @@ import pytest
 import yaml
 
 from communitymech.paths import REPO_ROOT, record_files, record_path
+from communitymech.validators import related_communities
 from communitymech.validators.related_communities import (
     check_record,
     compute_relation,
@@ -132,6 +133,32 @@ def test_missing_inverse_link_fails():
         ],
     )
     assert _categories(asymmetric, _index(asymmetric, target)) == []
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ambiguous_target_precedes_roster_and_inverse_checks(tmp_path, monkeypatch, reverse):
+    basis = "SHARED_STRAIN_DESIGNATIONS"
+    source = _record(A, ["X"], [{"identifier": B, "relation": "MEMBER_SUBSET_OF", "basis": basis}])
+    matching = _record(
+        B, ["X", "Y"], [{"identifier": A, "relation": "MEMBER_SUPERSET_OF", "basis": basis}]
+    )
+    conflicting = _record(B, ["Z"])
+    first, second = tmp_path / "first.yaml", tmp_path / "second.yaml"
+    first.write_text(yaml.safe_dump(matching))
+    second.write_text(yaml.safe_dump(conflicting))
+
+    # Rebuild the real index on each call without populating the shared corpus cache.
+    paths = [first]
+    monkeypatch.setattr(related_communities, "record_files", lambda: paths)
+    build = related_communities._corpus_index_and_duplicates
+    monkeypatch.setattr(related_communities, "_corpus_index_and_duplicates", build.__wrapped__)
+    assert list(check_record(source)) == []
+    paths.append(second)
+    if reverse:
+        paths.reverse()
+    problems = list(check_record(source))
+    assert [category for category, _ in problems] == ["related_community_ambiguous_target"]
+    assert all(text in problems[0][1] for text in (B, first.name, second.name))
 
 
 def test_duplicate_record_id_fails():
@@ -296,3 +323,73 @@ def test_new_dynamic_enums_keep_their_checked_roots():
         "SoilTerm": ["ENVO:00001998"],
         "UnitTerm": ["UO:0000000"],
     }
+
+
+@pytest.mark.parametrize(
+    "location, expected",
+    [
+        ({"place_name": "Field"}, "Field"),
+        ({"place_name": "Field", "latitude": None, "longitude": None}, "Field"),
+        ({"place_name": "Field", "latitude": 41.5}, "Field (incomplete coordinates)"),
+        ({"longitude": -3}, "Incomplete coordinates"),
+        ({"latitude": None, "longitude": 0}, "Incomplete coordinates"),
+        ({"place_name": "Field", "latitude": 41.5, "longitude": -3}, "Field (41.5, -3)"),
+        ({"latitude": 0, "longitude": 0}, "(0, 0)"),
+        ({"latitude": None}, None),
+        ({}, None),
+    ],
+)
+def test_soil_location_renders_only_complete_coordinate_pairs(location, expected):
+    from communitymech.render import CommunityRenderer
+
+    template = CommunityRenderer().env.get_template("community.html")
+    html = template.render(
+        community={
+            "name": "Field study",
+            "id": A,
+            "soils": [{"preferred_term": "soil", "location": location}],
+        },
+        source_file="field.yaml",
+        related_pages={},
+    )
+    label = "<dt>Location</dt><dd>"
+    if expected is None:
+        assert label not in html
+    else:
+        assert html.split(label, 1)[1].split("</dd>", 1)[0].strip() == expected
+
+
+@pytest.mark.parametrize("grounded", [True, False])
+@pytest.mark.parametrize("described", [True, False])
+def test_host_stage_description_is_escaped_beside_the_stage(grounded, described):
+    from communitymech.render import CommunityRenderer
+
+    stage = {"preferred_term": "seedling"}
+    if grounded:
+        stage["term"] = {"id": "PO:0007131", "label": "seedling stage"}
+    if described:
+        stage["description"] = "Day <5> & <em>early</em>"
+    template = CommunityRenderer().env.get_template("community.html")
+    html = template.render(
+        community={
+            "name": "Field study",
+            "id": A,
+            "host": {
+                "preferred_term": "plant",
+                "term": {"id": "NCBITaxon:33090", "label": "Viridiplantae"},
+                "developmental_stage": stage,
+            },
+        },
+        source_file="field.yaml",
+        related_pages={},
+    )
+    paragraph = html.split("<strong>Developmental stage:</strong>", 1)[1].split("</p>", 1)[0]
+    assert paragraph.strip().startswith("seedling")
+    assert ("PO:0007131" in paragraph) is grounded
+    assert "()" not in paragraph
+    if described:
+        assert "Day &lt;5&gt; &amp; &lt;em&gt;early&lt;/em&gt;" in paragraph
+        assert "<em>" not in paragraph
+    else:
+        assert 'class="muted"' not in paragraph
+        assert "None" not in paragraph
