@@ -2,20 +2,9 @@
 
 `references_cache/` carried two conventions for one prefix -- 133 files named
 `DOI_*` and 79 named `doi_*` -- while every reference in the corpus writes
-`doi:` in lowercase. The stem convention shared by this repo's scripts and by
-the upstream validator is::
-
-    reference.replace(":", "_").replace("/", "_")
-
-which yields `doi_...`. The `DOI_*` half was therefore findable only on a
-filesystem that ignores case. macOS ignores case; Linux does not.
-
-That is not a tidiness problem. `linkml_reference_validator`'s fetcher builds
-the same stem and calls `.exists()`
-(``etl/reference_fetcher.py:204-225``), so on Linux those references were cache
-**misses** -- and per the rationale in ``src/communitymech/paths.py`` a miss is
-not a skip, it sends the fetcher to the network. 117 of 514 distinct references
-(23%) were in that state when this was measured.
+`doi:` in lowercase. Local tools use the citation spelling. The pinned validator
+normalizes the prefix to uppercase first, so the CLI wrapper checks the
+lowercase cache on reads (#1091). The normalizer handles new writes (#697).
 
 It surfaced as a local/CI divergence: #688 scored six records on macOS and
 reported them blind on the runner. The first diagnosis blamed uncommitted files
@@ -196,15 +185,15 @@ def test_the_fetcher_names_a_new_doi_cache_the_way_readers_look_for_it(tmp_path)
 
 
 def test_every_cache_filename_uses_the_canonical_prefix_casing(cache_names):
-    """A `DOI_*` file is a fetch that will be unreachable on Linux (#690)."""
+    """Local readers expect the canonical prefix even on Linux (#690)."""
     wrong = [
         f"  {name}   ->   {canonical_cache_name(name)}"
         for name in sorted(cache_names)
         if canonical_cache_name(name) is not None
     ]
     assert wrong == [], (
-        "these cache files use a prefix casing no reference resolves to, so "
-        "nothing can find them on a case-sensitive filesystem (#690):\n"
+        "these cache files use a noncanonical prefix, so "
+        "local readers may miss them on a case-sensitive filesystem (#690):\n"
         + "\n".join(wrong)
         + "\n\nRename each (via a temporary name — `git mv DOI_x.md doi_x.md` "
         "is a no-op under core.ignorecase=true). If a fetch created it, the "
@@ -224,3 +213,57 @@ def test_the_canonical_prefix_set_still_describes_the_cache(cache_names):
         f"produces, or to UNRESOLVED_CACHE_PREFIXES in communitymech.paths, "
         f"or the casing check passes over them without looking (#690)."
     )
+
+
+@pytest.mark.parametrize("suffix", [".md", ".txt"])
+def test_validator_reads_exact_doi_cache_name_offline(tmp_path, monkeypatch, suffix):
+    """Use actual directory entries even on case-insensitive filesystems (#1091)."""
+    import runpy
+    import sys
+
+    from linkml_reference_validator.etl.reference_fetcher import ReferenceSourceRegistry
+
+    cache = tmp_path / "references_cache"
+    cache.mkdir()
+    path = cache / f"doi_10.9999_MixedCase{suffix}"
+    path.write_text("Title: fixture\n\nMeasured in the sample.\n")
+    record = tmp_path / "sample.yaml"
+    record.write_text(
+        "id: CommunityMech:000001\nname: Example\ntaxonomy:\n- evidence:\n"
+        "  - reference: doi:10.9999/MixedCase\n    snippet: Measured in the sample.\n"
+    )
+    config = tmp_path / "config.yaml"
+    config.write_text("cache_dir: references_cache\nfetch_full_text: false\n")
+    monkeypatch.chdir(tmp_path)
+    exists = pathlib.Path.exists
+
+    def exact_exists(candidate):
+        if candidate.parent.resolve() == cache:
+            return candidate.name in os.listdir(cache)
+        return exists(candidate)
+
+    monkeypatch.setattr(pathlib.Path, "exists", exact_exists)
+    monkeypatch.setattr(
+        ReferenceSourceRegistry, "get_source", lambda ref: pytest.fail(f"cache miss for {ref}")
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "linkml-reference-validator",
+            "validate",
+            "data",
+            str(record),
+            "-s",
+            str(REPO_ROOT / "src/communitymech/schema/communitymech.yaml"),
+            "--config",
+            str(config),
+        ],
+    )
+    with pytest.raises(SystemExit) as result:
+        runpy.run_path(str(REPO_ROOT / "scripts/run_reference_validator.py"), run_name="__main__")
+    assert result.value.code == 0
+    record.write_text(record.read_text().replace("Measured in the sample.", "Invented result."))
+    with pytest.raises(SystemExit) as result:
+        runpy.run_path(str(REPO_ROOT / "scripts/run_reference_validator.py"), run_name="__main__")
+    assert result.value.code == 1

@@ -74,7 +74,7 @@ def test_the_validator_it_calls_can_actually_start(fixer):
     the next batch run.
     """
     result = subprocess.run(
-        ["uv", "run", "linkml-reference-validator", "validate", "data", "--help"],
+        ["uv", "run", "python", "scripts/run_reference_validator.py", "validate", "data", "--help"],
         capture_output=True,
         text=True,
         cwd=REPO,

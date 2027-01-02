@@ -66,7 +66,7 @@ UNRESOLVED_CACHE_PREFIXES: frozenset[str] = frozenset(
 
 
 def reference_cache_stem(reference: str) -> str:
-    """Use the validator's filename spelling, preserving case within the citation."""
+    """Use the local citation spelling. The CLI wrapper handles normalized DOI: reads."""
     return reference.strip().replace(":", "_").replace("/", "_")
 
 

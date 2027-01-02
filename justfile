@@ -170,12 +170,9 @@ cache-supplements *refs:
 # Do not "fix" a RENDERING hit by editing the snippet to match the cache.
 validate-references FILE:
     #!/usr/bin/env bash
-    # The normalise step is not cosmetic. On a cache MISS the validator fetches,
-    # and it names what it fetches `DOI_*` -- a casing no reader here resolves
-    # to, so the next run misses again and re-fetches. Left alone that loop never
-    # converges (#697). The validator's exit code is preserved: normalising must
-    # not turn a failing validation green.
-    uv run linkml-reference-validator validate data {{FILE}} -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml
+    # linkml-reference-validator uppercases DOI: before cache lookup. Use the
+    # local reader for doi_ files and normalize new writes for other tools.
+    uv run python scripts/run_reference_validator.py validate data {{FILE}} -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml
     code=$?
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code
@@ -204,7 +201,7 @@ validate-references-all:
     rc=0
     for file in kb/communities/*.yaml data/isolates/*.yaml; do
         echo "\\nValidating references in $file..."
-        uv run linkml-reference-validator validate data "$file" -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml || rc=1
+        uv run python scripts/run_reference_validator.py validate data "$file" -s src/communitymech/schema/communitymech.yaml --config conf/reference_validator.yaml || rc=1
     done
     # Once for the whole sweep rather than per file: any miss can write a
     # mis-cased name, and renaming after each of 300 files costs more than it
@@ -408,7 +405,7 @@ repair-references FILE:
     # `repair` fetches on a miss exactly as `validate` does, so it can leave a
     # `DOI_*` name behind even in --dry-run: the dry run is about not editing the
     # RECORD, not about not writing a cache (#697).
-    uv run linkml-reference-validator repair data {{FILE}} -s src/communitymech/schema/communitymech.yaml --dry-run
+    uv run python scripts/run_reference_validator.py repair data {{FILE}} -s src/communitymech/schema/communitymech.yaml --dry-run
     code=$?
     PYTHONPATH=src uv run python scripts/normalize_cache_names.py
     exit $code

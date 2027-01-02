@@ -1,17 +1,7 @@
 """A recipe that can fetch must leave the cache in a name the next run can read.
 
-`linkml-reference-validator` normalises a reference id to `DOI:` and builds its
-cache path from that, so every cache MISS it fills writes `DOI_*.md`
-(``etl/reference_fetcher.py:204-225``). Every reader here builds `doi_...` from
-the `doi:` citation, so the file it just wrote is unreachable — and per
-``src/communitymech/paths.py`` an unreachable cache is not a skip, it sends the
-fetcher back to the network. The loop never converges: miss, fetch, write an
-unreadable name, miss again.
-
-133 files accumulated that way before #690. The rename fixed the backlog and
-`scripts/cache_fulltext.py` stopped producing new ones, but the *upstream*
-fetcher was never ours to fix and went on writing them — which is #697, and why
-#690's closure was incomplete.
+The pinned validator writes uppercase DOI_ files on a miss. The CLI wrapper
+locates existing doi_ caches (#1091), and other readers need that spelling too.
 
 So the obligation is on the recipe: whatever fetches must normalise afterwards.
 Two things are asserted, and the second is the one that would go wrong quietly:
@@ -34,7 +24,7 @@ from communitymech.paths import canonical_cache_name
 
 REPO = pathlib.Path(__file__).parent.parent
 NORMALISER = "normalize_cache_names.py"
-FETCHER = "linkml-reference-validator"
+FETCHER = "scripts/run_reference_validator.py"
 
 
 def _recipe_bodies() -> dict[str, str]:
@@ -62,13 +52,21 @@ def _recipe_bodies() -> dict[str, str]:
 
 
 def _fetching_recipes() -> dict[str, str]:
-    return {name: body for name, body in _recipe_bodies().items() if FETCHER in body}
+    return {
+        name: body
+        for name, body in _recipe_bodies().items()
+        if FETCHER in body or "uv run linkml-reference-validator " in body
+    }
 
 
 def test_there_are_fetching_recipes_to_check():
     """Guard: a parse that finds nothing makes both checks below vacuous."""
     found = _fetching_recipes()
-    assert found, (
+    assert {
+        "validate-references",
+        "validate-references-all",
+        "repair-references",
+    } <= found.keys(), (
         "no recipe invokes the reference validator; either the parse in "
         "_recipe_bodies() broke or the recipes were renamed (#697)"
     )
@@ -77,10 +75,10 @@ def test_there_are_fetching_recipes_to_check():
 @pytest.mark.parametrize("recipe", sorted(_fetching_recipes()), ids=str)
 def test_a_fetching_recipe_normalises_afterwards(recipe: str):
     body = _fetching_recipes()[recipe]
+    assert FETCHER in body, f"{recipe} bypasses DOI cache lookup (#1091)"
     assert NORMALISER in body, (
         f"`just {recipe}` runs the reference validator, which writes `DOI_*` on "
-        f"any cache miss -- a name no reader here resolves to, so the next run "
-        f"re-fetches. Add a `{NORMALISER}` step after it (#697)."
+        f"a cache miss. Add a {NORMALISER} step for local readers (#697)."
     )
 
 

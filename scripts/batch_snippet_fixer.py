@@ -121,7 +121,8 @@ def validate_file(yaml_path: Path) -> dict[str, int]:
             [
                 "uv",
                 "run",
-                "linkml-reference-validator",
+                "python",
+                "scripts/run_reference_validator.py",
                 "validate",
                 "data",
                 str(yaml_path.resolve()),
