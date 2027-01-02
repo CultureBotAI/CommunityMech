@@ -2,10 +2,11 @@
 
 import json
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import pytest
 import yaml
@@ -110,7 +111,14 @@ def test_missing_canonical_label_and_unknown_recipe_have_explicit_states(tmp_pat
     assert "/999999.html" not in html
 
 
-def test_published_sibling_links_use_verified_routes():
+def test_published_links_use_verified_routes():
+    # Pages uploads docs/ from a clean checkout. Local exports such as the
+    # ignored docs/data.js cannot satisfy a link in that artifact (#3058).
+    docs = ROOT / "docs"
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=docs, text=True)
+    files = set(tracked.rstrip("\0").split("\0"))
+    assert "index.html" in files
+    site = "https://culturebotai.github.io/CommunityMech/"
     published = set((ROOT / "conf/taxonmech_published_ids.txt").read_text().splitlines())
     routes = re.compile(
         r"(?:CultureMech|MediaIngredientMech|TraitMech|proteintraitsmech|TaxonMech|"
@@ -127,6 +135,13 @@ def test_published_sibling_links_use_verified_routes():
             if tag != "a":
                 return
             href = dict(attrs).get("href") or ""
+            target = urljoin(page_url, href)
+            if target.startswith(site):
+                local = unquote(urlsplit(target).path.removeprefix("/CommunityMech/"))
+                if not local or local.endswith("/"):
+                    local += "index.html"
+                assert local in files, (path, href, "not published in docs/")
+                return
             url = urlsplit(href)
             if url.hostname not in (None, "culturebotai.github.io"):
                 return
@@ -141,7 +156,11 @@ def test_published_sibling_links_use_verified_routes():
                 assert unquote(match[1]) in published, (path, href)
             seen.add(url.path)
 
-    for path in (ROOT / "docs").rglob("*.html"):
+    for name in sorted(files):
+        if not name.endswith(".html"):
+            continue
+        path = docs / name
+        page_url = site + quote(name)
         parser = Links()
         parser.feed(path.read_text(encoding="utf-8"))
         parser.close()
